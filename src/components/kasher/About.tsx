@@ -1,8 +1,9 @@
 import { asset } from "./data";
+import { SiteLink } from "./SiteLink";
 
 const LINKS = [
   { t: "רבני כשר כשר", d: "הרבנים והמשגיחים של המערך, לפי אזור ותחום.", href: "#about" },
-  { t: "בית הדין", d: "פניות, דיונים ובירורים מול הרכב הדיינים.", href: "#about" },
+  { t: "בית הדין", d: "פניות, דיונים ובירורים מול הרכב הדיינים.", href: "/beit-din" },
   { t: "הצטרפות להשגחה", d: "לבעלי עסקים: תהליך מסודר, ליווי צמוד ותעודה.", href: "#contact" },
 ];
 
@@ -39,9 +40,9 @@ export function About() {
 
       <div className="mt-[clamp(96px,11vw,170px)] border-b border-ink/[.16]">
         {LINKS.map((l) => (
-          <a
+          <SiteLink
             key={l.t}
-            href={l.href}
+            to={l.href}
             data-reveal="0"
             className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[clamp(16px,2.4vw,40px)] rounded-[20px] border-t border-ink/[.16] px-[clamp(8px,1.2vw,20px)] py-[clamp(22px,2.4vw,34px)] text-ink transition-[background,color] duration-[350ms] hover:bg-blue hover:text-white"
           >
@@ -52,7 +53,7 @@ export function About() {
             <span aria-hidden="true" className="grid h-[52px] w-[52px] place-items-center rounded-full border-[1.5px] border-current text-xl">
               ←
             </span>
-          </a>
+          </SiteLink>
         ))}
       </div>
     </section>

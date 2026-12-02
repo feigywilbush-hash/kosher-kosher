@@ -74,7 +74,7 @@ export const NAV = [
   { label: "כשרות בעולם", href: "/#world" },
   { label: "שאלות ותשובות", href: "/qa" },
   { label: "רבני כשר כשר", href: "/#about" },
-  { label: "בית הדין", href: "/#about" },
+  { label: "בית הדין", href: "/beit-din" },
 ];
 
 export const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
