@@ -1,0 +1,133 @@
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { ImagePlus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { PRODUCT_CATEGORIES } from "@/data/products";
+
+const COUNTRY_OPTS = ["תאילנד", "קפריסין", "יוון", "הונגריה", "בריטניה", "אוקראינה", "דובאי", "אחר"];
+
+const input =
+  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/[.16] bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink/40 focus:border-blue";
+
+function Field({ id, label, required, className, children }: { id: string; label: string; required?: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      <label htmlFor={id} className="text-sm font-bold">
+        {label}
+        {required && <span className="text-accent"> *</span>}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Select({ id, name, options, placeholder, required, defaultValue = "" }: { id: string; name: string; options: readonly string[]; placeholder: string; required?: boolean; defaultValue?: string }) {
+  return (
+    <span className="relative">
+      <select id={id} name={name} required={required} defaultValue={defaultValue} className={cn(input, "cursor-pointer appearance-none pe-10 invalid:text-[#757575]")}>
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {options.map((o) => (
+          <option key={o} className="text-ink">
+            {o}
+          </option>
+        ))}
+      </select>
+      <span aria-hidden="true" className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-sm">
+        ▾
+      </span>
+    </span>
+  );
+}
+
+/**
+ * "Send a product for kashrut check" form. Used twice on the products page:
+ * at the bottom of the page, and inline when a search or filter finds nothing
+ * (then it arrives pre-filled with what the visitor searched for).
+ */
+export function SubmitProductForm({ compact = false, initialQuery = "", initialCountry = "" }: { compact?: boolean; initialQuery?: string; initialCountry?: string }) {
+  const uid = useId();
+  const id = (k: string) => `${uid}-${k}`;
+  const [sent, setSent] = useState(false);
+  const [files, setFiles] = useState(0);
+  const isBarcode = /^\d{6,}$/.test(initialQuery.trim());
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!e.currentTarget.reportValidity()) return;
+    // TODO: connect to the backend / email service that receives product check requests.
+    setSent(true);
+  };
+
+  if (sent)
+    return (
+      <div role="status" className={cn("flex flex-col items-center justify-center text-center", compact ? "min-h-[360px]" : "min-h-[520px]")}>
+        <span aria-hidden="true" className="grid h-[132px] w-[132px] -rotate-[8deg] place-items-center rounded-full border-[2.5px] border-dashed border-blue">
+          <span className="grid h-[104px] w-[104px] place-items-center rounded-full bg-blue font-display text-[34px] text-white">התקבל</span>
+        </span>
+        <h3 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">תודה, המוצר נשלח לבדיקה</h3>
+        <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">רבני הוועד יבדקו את המוצר ויחזרו אליכם עם תשובה בטלפון שהשארתם.</p>
+        <button type="button" onClick={() => {
+            setSent(false);
+            setFiles(0);
+          }} className="mt-8 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
+          שליחת מוצר נוסף
+        </button>
+      </div>
+    );
+
+  return (
+    <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-x-4 gap-y-5 cmp:grid-cols-2">
+      {!compact && (
+        <div className="cmp:col-span-2">
+          <h3 className="m-0 font-display text-[52px] font-normal leading-[.92] cmp:text-[clamp(32px,2.8vw,44px)] cmp:leading-none">שליחת מוצר לבדיקה</h3>
+          <p className="mb-0 mt-2 text-[15px] text-muted">
+            שדות המסומנים ב-<span className="text-accent">*</span> הם שדות חובה
+          </p>
+        </div>
+      )}
+
+      <Field id={id("name")} label="שם המוצר" required>
+        <input id={id("name")} name="name" required defaultValue={isBarcode ? "" : initialQuery} className={input} />
+      </Field>
+      <Field id={id("brand")} label="מותג / יצרן">
+        <input id={id("brand")} name="brand" className={input} />
+      </Field>
+      <Field id={id("barcode")} label="ברקוד">
+        <input id={id("barcode")} name="barcode" inputMode="numeric" dir="ltr" defaultValue={isBarcode ? initialQuery.trim() : ""} placeholder="המספר שמתחת לפסים" className={cn(input, "text-right font-mono")} />
+      </Field>
+      <Field id={id("country")} label="מדינה" required>
+        <Select id={id("country")} name="country" options={COUNTRY_OPTS} placeholder="בחירת מדינה" required defaultValue={COUNTRY_OPTS.includes(initialCountry) ? initialCountry : ""} />
+      </Field>
+      <Field id={id("category")} label="סוג המוצר">
+        <Select id={id("category")} name="category" options={[...PRODUCT_CATEGORIES, "אחר"]} placeholder="בחירת סוג" />
+      </Field>
+      <Field id={id("photo")} label="תמונה של האריזה והרכיבים">
+        <label htmlFor={id("photo")} className={cn(input, "flex cursor-pointer items-center justify-between gap-3 focus-within:border-blue")}>
+          <span className={cn("truncate", files ? "text-ink" : "text-[#757575]")}>{files ? `${files} תמונות נבחרו` : "בחירת תמונות"}</span>
+          <ImagePlus size={20} strokeWidth={1.8} aria-hidden="true" className="flex-none text-muted" />
+          <input id={id("photo")} name="photo" type="file" accept="image/*" multiple onChange={(e) => setFiles(e.target.files?.length ?? 0)} className="sr-only" />
+        </label>
+      </Field>
+
+      <div className="my-1 border-t-[1.5px] border-dashed border-ink/25 cmp:col-span-2" />
+
+      <Field id={id("contact")} label="שם הפונה" required>
+        <input id={id("contact")} name="contact" required autoComplete="name" className={input} />
+      </Field>
+      <Field id={id("phone")} label="טלפון / וואטסאפ" required>
+        <input id={id("phone")} name="phone" type="tel" required autoComplete="tel" dir="ltr" className={cn(input, "text-right")} />
+      </Field>
+      <Field id={id("notes")} label="הערות" className="cmp:col-span-2">
+        <input id={id("notes")} name="notes" placeholder="איפה קניתם, סמל כשרות על האריזה…" className={input} />
+      </Field>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
+        <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">הפרטים ישמשו רק לבדיקת המוצר ולחזרה אליכם.</p>
+        <button type="submit" className="inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
+          שליחה לבדיקה <span aria-hidden="true">←</span>
+        </button>
+      </div>
+    </form>
+  );
+}
