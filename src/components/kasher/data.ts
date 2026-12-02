@@ -72,7 +72,7 @@ export const NAV = [
   { label: "מוצרים כשרים", href: "/products" },
   { label: "מסעדות כשרות", href: "/restaurants" },
   { label: "כשרות בעולם", href: "/#world" },
-  { label: "שאלות ותשובות", href: "/#qa" },
+  { label: "שאלות ותשובות", href: "/qa" },
   { label: "רבני כשר כשר", href: "/#about" },
   { label: "בית הדין", href: "/#about" },
 ];
