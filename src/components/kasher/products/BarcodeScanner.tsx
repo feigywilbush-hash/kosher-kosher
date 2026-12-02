@@ -113,8 +113,10 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
   };
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="סריקת ברקוד" dir="rtl" lang="he" data-lenis-prevent className="fixed inset-0 z-[100] flex flex-col bg-ink font-body text-paper">
-      <div className="flex items-center justify-between px-5 pb-3 pt-[max(16px,env(safe-area-inset-top))]">
+    <div dir="rtl" lang="he" data-lenis-prevent className="fixed inset-0 z-[100] grid place-items-center p-4 font-body">
+      <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-[6px]" />
+      <div role="dialog" aria-modal="true" aria-label="סריקת ברקוד" className="relative flex w-full max-w-[480px] flex-col overflow-hidden rounded-[28px] bg-ink text-paper shadow-[0_40px_80px_-30px_rgba(5,11,30,.9)]">
+      <div className="flex items-center justify-between px-5 pb-3 pt-5">
         <div>
           <div className="font-display text-[32px] leading-none">סריקת ברקוד</div>
           <div className="mt-1 text-sm text-mist">כוונו את המצלמה לפסים שעל האריזה</div>
@@ -130,12 +132,12 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
         </button>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[640px] flex-1 overflow-hidden cmp:my-4 cmp:rounded-[28px]">
+      <div className="relative mx-4 aspect-[4/3] overflow-hidden rounded-[20px] bg-black">
         <video ref={video} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
         {status === "scanning" && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
             {/* Viewfinder: dims everything outside the frame, red scan line runs inside it. */}
-            <div className="relative h-[34%] max-h-[220px] w-[78%] max-w-[420px] rounded-[22px] shadow-[0_0_0_2000px_rgba(12,23,51,.55)]">
+            <div className="relative h-[42%] w-[80%] rounded-[22px] shadow-[0_0_0_2000px_rgba(12,23,51,.55)]">
               <span className="absolute inset-0 rounded-[22px] border-[3px] border-paper/90" />
               <span className="kk-scan absolute inset-x-4 h-[2px] rounded-full bg-accent shadow-[0_0_14px_2px_rgba(208,65,40,.8)]" />
             </div>
@@ -153,7 +155,7 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
         )}
       </div>
 
-      <form onSubmit={submitManual} className="mx-auto flex w-full max-w-[640px] gap-2 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3">
+      <form onSubmit={submitManual} className="flex gap-2 p-4">
         <label htmlFor="scan-manual" className="sr-only">
           הקלדת ברקוד
         </label>
@@ -170,6 +172,7 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
           חיפוש
         </button>
       </form>
+      </div>
     </div>,
     document.body,
   );
