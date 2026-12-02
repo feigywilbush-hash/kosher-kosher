@@ -24,7 +24,7 @@ export function SubmitProduct() {
           <ol className="m-0 mt-[clamp(32px,3.6vw,56px)] list-none border-t border-paper/[.18] p-0">
             {STEPS.map((s) => (
               <li key={s.n} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 border-b border-paper/[.14] px-1 py-[22px]">
-                <span className="pt-1 font-mono text-[13px] text-sky">{s.n}</span>
+                <span className="pt-1 font-body tabular-nums text-[13px] text-sky">{s.n}</span>
                 <span className="flex flex-col gap-1.5">
                   <span className="font-body text-[clamp(20px,1.6vw,24px)] font-bold leading-tight text-white">{s.t}</span>
                   <span className="text-base leading-[1.5] text-mist">{s.d}</span>

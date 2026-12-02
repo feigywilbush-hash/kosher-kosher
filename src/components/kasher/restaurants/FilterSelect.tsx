@@ -85,7 +85,7 @@ export function FilterSelect<T extends string>({
                     <Check size={16} strokeWidth={2.2} aria-hidden="true" className={cn("text-blue", !on && "invisible")} />
                     {o.label}
                   </span>
-                  <span className="font-mono text-xs text-muted">{o.count}</span>
+                  <span className="font-body tabular-nums text-xs text-muted">{o.count}</span>
                 </button>
               </li>
             );

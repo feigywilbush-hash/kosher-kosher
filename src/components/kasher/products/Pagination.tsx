@@ -13,18 +13,19 @@ function pages(cur: number, total: number): (number | "…")[] {
   return out;
 }
 
-const btn = "grid h-10 min-w-10 cursor-pointer place-items-center rounded-full border-none px-2.5 font-mono text-sm cmp:h-12 cmp:min-w-12 cmp:px-3 cmp:text-[15px] transition-colors duration-[250ms]";
+const btn = "grid h-11 min-w-11 cursor-pointer place-items-center rounded-full border-none px-3 font-body text-lg tabular-nums cmp:h-12 cmp:min-w-12 cmp:text-xl transition-colors duration-[250ms]";
+const arrow = "grid h-12 w-10 cursor-pointer place-items-center border-none bg-transparent p-0 font-body text-[28px] leading-none text-ink transition-colors duration-[250ms] hover:text-blue disabled:cursor-default disabled:text-ink/25 disabled:hover:text-ink/25";
 
 export function Pagination({ page, total, onChange }: { page: number; total: number; onChange: (p: number) => void }) {
   if (total < 2) return null;
   return (
     <nav aria-label="מעבר בין עמודי המוצרים" className="mt-[clamp(32px,3.6vw,56px)] flex items-center justify-center gap-1 cmp:gap-1.5">
-      <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="העמוד הקודם" className={cn(btn, "bg-paper text-ink hover:bg-ink hover:text-white disabled:cursor-default disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink")}>
+      <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="העמוד הקודם" className={arrow}>
         <span aria-hidden="true">→</span>
       </button>
       {pages(page, total).map((n, i) =>
         n === "…" ? (
-          <span key={`gap${i}`} aria-hidden="true" className="px-1 text-muted">
+          <span key={`gap${i}`} aria-hidden="true" className="px-1 text-lg text-muted">
             …
           </span>
         ) : (
@@ -40,7 +41,7 @@ export function Pagination({ page, total, onChange }: { page: number; total: num
           </button>
         ),
       )}
-      <button type="button" onClick={() => onChange(page + 1)} disabled={page === total} aria-label="העמוד הבא" className={cn(btn, "bg-paper text-ink hover:bg-ink hover:text-white disabled:cursor-default disabled:opacity-35 disabled:hover:bg-paper disabled:hover:text-ink")}>
+      <button type="button" onClick={() => onChange(page + 1)} disabled={page === total} aria-label="העמוד הבא" className={arrow}>
         <span aria-hidden="true">←</span>
       </button>
     </nav>

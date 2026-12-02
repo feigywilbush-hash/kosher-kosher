@@ -26,7 +26,7 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
           className="absolute inset-0 h-full w-full object-contain p-[12%] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]"
         />
         {p.certification && (
-          <span className="absolute right-3 top-3 inline-flex h-7 items-center rounded-full bg-paper px-3 font-mono text-xs text-ink">{p.certification}</span>
+          <span className="absolute right-3 top-3 inline-flex h-7 items-center rounded-full bg-paper px-3 font-body tabular-nums text-xs text-ink">{p.certification}</span>
         )}
       </div>
 
@@ -47,7 +47,7 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
           {notes.slice(0, 1).map((n) => (
             <span key={n} title={notes.join(" · ")} className="flex h-8 min-w-0 items-center rounded-full border border-ink/[.12] px-3 text-[13px] text-muted">
               <span className="truncate">{n}</span>
-              {notes.length > 1 && <span className="ms-1 flex-none font-mono text-[11px]">+{notes.length - 1}</span>}
+              {notes.length > 1 && <span className="ms-1 flex-none font-body tabular-nums text-[11px]">+{notes.length - 1}</span>}
             </span>
           ))}
         </div>
