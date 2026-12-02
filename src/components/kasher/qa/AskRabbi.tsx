@@ -74,7 +74,7 @@ function AskForm({ prefill }: { prefill: AskPrefill }) {
       <Field id={id("topic")} label="נושא" className="cmp:col-span-2">
         <span className="relative">
           <select id={id("topic")} name="topic" defaultValue={prefill.topic ?? ""} className={cn(input, "cursor-pointer appearance-none pe-10")}>
-            <option value="">לא בטוח/ה, שהרב יחליט</option>
+            <option value="">כללי</option>
             {QA_TOPICS.map((t) => (
               <option key={t}>{t}</option>
             ))}

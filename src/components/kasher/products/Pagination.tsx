@@ -16,11 +16,11 @@ function pages(cur: number, total: number): (number | "…")[] {
 const btn = "grid h-11 min-w-11 cursor-pointer place-items-center rounded-full border-none px-3 font-body text-lg tabular-nums cmp:h-12 cmp:min-w-12 cmp:text-xl transition-colors duration-[250ms]";
 const arrow = "grid h-12 w-10 cursor-pointer place-items-center border-none bg-transparent p-0 font-body text-[28px] leading-none text-ink transition-colors duration-[250ms] hover:text-blue disabled:cursor-default disabled:text-ink/25 disabled:hover:text-ink/25";
 
-export function Pagination({ page, total, onChange, label = "מעבר בין עמודי המוצרים" }: { page: number; total: number; onChange: (p: number) => void; label?: string }) {
+export function Pagination({ page, total, onChange, label = "מעבר בין עמודי המוצרים", compact = false }: { page: number; total: number; onChange: (p: number) => void; label?: string; /** Smaller arrows with a little air next to the numbers. */ compact?: boolean }) {
   if (total < 2) return null;
   return (
     <nav aria-label={label} className="mt-[clamp(32px,3.6vw,56px)] flex items-center justify-center gap-1 cmp:gap-1.5">
-      <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="העמוד הקודם" className={arrow}>
+      <button type="button" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="העמוד הקודם" className={cn(arrow, compact && "me-2 w-8 text-[22px]")}>
         <span aria-hidden="true">→</span>
       </button>
       {pages(page, total).map((n, i) =>
@@ -41,7 +41,7 @@ export function Pagination({ page, total, onChange, label = "מעבר בין ע�
           </button>
         ),
       )}
-      <button type="button" onClick={() => onChange(page + 1)} disabled={page === total} aria-label="העמוד הבא" className={arrow}>
+      <button type="button" onClick={() => onChange(page + 1)} disabled={page === total} aria-label="העמוד הבא" className={cn(arrow, compact && "ms-2 w-8 text-[22px]")}>
         <span aria-hidden="true">←</span>
       </button>
     </nav>

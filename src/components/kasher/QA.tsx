@@ -42,9 +42,7 @@ const STACKED = "(max-width: 1026px)";
 export function QA() {
   const reduced = useReducedMotion();
   const [openQ, setOpenQ] = useState(0);
-  const [custom, setCustom] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
-  const [draft, setDraft] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const typeT = useRef<number>();
   // Below the two-column breakpoint the chat opens right under the chosen question.
@@ -74,21 +72,11 @@ export function QA() {
     setOpenQ(i);
     // The chat moves under the new question, which can shift it up; bring it back into view.
     if (stacked) requestAnimationFrame(() => li?.scrollIntoView({ block: "start" }));
-    setCustom(null);
     showTyping(reduced ? 0 : 1100);
   };
 
-  const send = (e: React.FormEvent) => {
-    e.preventDefault();
-    const t = draft.trim();
-    if (!t) return;
-    setCustom(t);
-    setDraft("");
-    showTyping(1300);
-  };
-
-  const q = custom ?? QS[openQ].q;
-  const a = custom != null ? "קיבלנו את השאלה. רב מהמחלקה יחזור אליכם בהקדם, ואפשר להמשיך גם בוואטסאפ." : QS[openQ].a;
+  const q = QS[openQ].q;
+  const a = QS[openQ].a;
 
   const chat = (
       <div data-reveal={stacked ? undefined : "200"} className={cn("flex flex-col overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgba(5,11,30,.8)]", stacked ? "mb-5 mt-1" : "min-h-[500px]")}>
@@ -117,22 +105,17 @@ export function QA() {
           </div>
           {typing ? <TypingDots /> : <Answer key={q + openQ} text={a} />}
         </div>
-        <form onSubmit={send} className="flex gap-2.5 border-t border-paper/10 p-3.5">
-          <label htmlFor="ask-q" className="sr-only">
-            שאלה לרב
-          </label>
-          <input
-            id="ask-q"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="כתבו שאלה משלכם…"
-            autoComplete="off"
-            className="h-[54px] min-w-0 flex-1 rounded-full border border-paper/[.14] bg-navy px-[22px] text-base text-paper outline-none focus:border-sky"
-          />
-          <button type="submit" aria-label="שליחת השאלה" className="h-[54px] w-[54px] flex-none cursor-pointer rounded-full border-none bg-accent text-xl text-white hover:bg-accent-hover">
-            ←
-          </button>
-        </form>
+        <div className="border-t border-paper/10 p-3.5">
+          <SiteLink
+            to="/qa#ask"
+            className="flex h-[54px] items-center justify-between gap-3 rounded-full bg-accent pe-2 ps-[22px] text-base text-white transition-colors duration-[250ms] hover:bg-accent-hover hover:text-white"
+          >
+            שאלו את הרב
+            <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl">
+              ←
+            </span>
+          </SiteLink>
+        </div>
       </div>
   );
 
@@ -160,7 +143,7 @@ export function QA() {
       <div className="mt-[clamp(40px,4.4vw,64px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-stretch gap-[clamp(32px,4vw,64px)]">
         <ol data-reveal="100" className="m-0 flex list-none flex-col border-t border-paper/[.18] p-0">
           {QS.map((x, i) => {
-            const on = custom == null && openQ === i;
+            const on = openQ === i;
             return (
               <li key={i} className="flex flex-1 scroll-mt-[90px] flex-col">
                 <button

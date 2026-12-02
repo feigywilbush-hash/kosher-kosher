@@ -16,7 +16,7 @@ const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long"
 const TOPIC_ORDER = new Map<string, number>(QA_TOPICS.map((t, i) => [t, i]));
 const TOPICS = QA_TOPICS.filter((t) => QA.some((x) => x.topic === t));
 
-function QaRow({ item, open, onToggle, terms, onAsk }: { item: QaItem; open: boolean; onToggle: () => void; terms: string[]; onAsk: (item: QaItem) => void }) {
+function QaRow({ item, n, open, onToggle, terms, onAsk }: { item: QaItem; n: number; open: boolean; onToggle: () => void; terms: string[]; onAsk: (item: QaItem) => void }) {
   const [copied, setCopied] = useState(false);
   const panel = `qa-a-${item.id}`;
   const copy = async () => {
@@ -31,32 +31,26 @@ function QaRow({ item, open, onToggle, terms, onAsk }: { item: QaItem; open: boo
   };
 
   return (
-    <li id={`q-${item.id}`} className="scroll-mt-28 border-b border-ink/[.1]">
+    <li id={`q-${item.id}`} className="scroll-mt-28 border-b border-ink/[.12]">
       <h3 className="m-0 font-body text-[length:inherit] font-normal">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={panel}
-          className="group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_32px] items-center gap-x-4 gap-y-1.5 border-none bg-transparent px-1 py-[clamp(18px,1.8vw,26px)] text-right text-ink cmp:grid-cols-[150px_minmax(0,1fr)_32px] dsk:grid-cols-[190px_minmax(0,1fr)_32px]"
+          className={cn(
+            "group grid w-full cursor-pointer grid-cols-[44px_minmax(0,1fr)_14px] items-center gap-3.5 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink",
+            open ? "text-ink" : "text-muted",
+          )}
         >
-          <span className="col-span-2 text-sm text-muted cmp:col-span-1">{item.topic}</span>
-          <span className={cn("text-[clamp(18px,1.45vw,23px)] font-bold leading-[1.4] transition-colors duration-[250ms] [text-wrap:pretty] group-hover:text-blue", open && "text-blue")}>
+          <span className="font-body tabular-nums text-[13px] text-blue">{String(n).padStart(2, "0")}</span>
+          <span className="[text-wrap:pretty]">
             <Highlight text={item.q} terms={terms} />
           </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              "relative grid h-8 w-8 place-items-center rounded-full transition-[background,transform] duration-300",
-              open ? "rotate-45 bg-ink text-white" : "bg-paper text-ink group-hover:bg-tint",
-            )}
-          >
-            <span className="absolute h-[1.5px] w-3 bg-current" />
-            <span className="absolute h-3 w-[1.5px] bg-current" />
-          </span>
+          <span aria-hidden="true" className={cn("h-2.5 w-2.5 rounded-full transition-[background] duration-[250ms]", open ? "bg-accent" : "bg-ink/[.18]")} />
         </button>
       </h3>
-      <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)] cmp:ps-[calc(150px+16px)] dsk:ps-[calc(190px+16px)] cmp:pe-12">
+      <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)] cmp:pe-8 cmp:ps-[62px]">
         <div className="max-w-[760px] rounded-[22px_22px_22px_6px] bg-paper px-[clamp(18px,1.8vw,26px)] py-[clamp(16px,1.6vw,22px)]">
           <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
             <span className="font-bold text-blue">רבני הוועד</span>
@@ -67,6 +61,7 @@ function QaRow({ item, open, onToggle, terms, onAsk }: { item: QaItem; open: boo
           </p>
         </div>
         <div className="mt-3.5 flex max-w-[760px] flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+          <span>{item.topic}</span>
           <span className="tabular-nums">{dateFmt.format(new Date(item.date))}</span>
           <button type="button" onClick={copy} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 text-muted hover:text-blue">
             <Link2 size={16} strokeWidth={2} aria-hidden="true" />
@@ -227,25 +222,20 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
           )}
         </div>
 
-        {QA.some((x) => x.placeholder) && (
-          <p role="note" className="mb-0 mt-4 rounded-[18px] border-[1.5px] border-dashed border-accent/40 px-5 py-3.5 text-[15px] leading-[1.6] text-ink">
-            <strong className="text-accent">תוכן לדוגמה.</strong> התשובות כאן נכתבו כדי להדגים את העמוד, ויוחלפו בתשובות המאושרות של רבני הוועד. אין להסתמך עליהן למעשה.
-          </p>
-        )}
-
         {filtered.length > 0 ? (
-          <ul className="m-0 mt-4 list-none border-t border-ink/[.1] p-0">
-            {shown.map((item) => (
+          <ol className="m-0 mt-4 list-none border-t border-ink/[.16] p-0">
+            {shown.map((item, i) => (
               <QaRow
                 key={item.id}
                 item={item}
+                n={(cur - 1) * PER + i + 1}
                 terms={terms}
                 open={isOpen(item.id)}
                 onToggle={() => setOpenId(isOpen(item.id) ? "" : item.id)}
                 onAsk={(x) => onAsk({ topic: x.topic })}
               />
             ))}
-          </ul>
+          </ol>
         ) : (
           <div className="-mx-[calc(20px-2.5vw)] mt-4 rounded-[28px] bg-paper p-[clamp(20px,3vw,44px)] cmp:mx-0">
             <div className="font-display text-[clamp(36px,3.6vw,56px)] leading-[.95]">
@@ -277,6 +267,7 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
           page={cur}
           total={totalPages}
           label="מעבר בין עמודי השאלות"
+          compact
           onChange={(n) => {
             setPage(n);
             document.getElementById("qa-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
