@@ -69,7 +69,7 @@ export const QS = [
 ];
 
 export const NAV = [
-  { label: "מוצרים כשרים", href: "/#scan" },
+  { label: "מוצרים כשרים", href: "/products" },
   { label: "מסעדות כשרות", href: "/restaurants" },
   { label: "כשרות בעולם", href: "/#world" },
   { label: "שאלות ותשובות", href: "/#qa" },

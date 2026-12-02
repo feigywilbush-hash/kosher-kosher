@@ -72,7 +72,8 @@
 
 /* Restaurants page on phones sits on white, so the band above the donate box follows. */
 @media (max-width: 759px) {
-  body:has(#add-restaurant) #contact {
+  body:has(#add-restaurant) #contact,
+  body:has(#submit-product) #contact {
     --footer-top: #fff;
   }
 }
