@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link2, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { QA, QA_TOPICS, type QaItem, type QaTopic } from "@/data/qa";
 import { SiteLink } from "../SiteLink";
@@ -16,20 +16,8 @@ const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long"
 const TOPIC_ORDER = new Map<string, number>(QA_TOPICS.map((t, i) => [t, i]));
 const TOPICS = QA_TOPICS.filter((t) => QA.some((x) => x.topic === t));
 
-function QaRow({ item, n, open, onToggle, terms, onAsk }: { item: QaItem; n: number; open: boolean; onToggle: () => void; terms: string[]; onAsk: (item: QaItem) => void }) {
-  const [copied, setCopied] = useState(false);
+function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; onToggle: () => void; terms: string[] }) {
   const panel = `qa-a-${item.id}`;
-  const copy = async () => {
-    const url = `${window.location.origin}${window.location.pathname}#q-${item.id}`;
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      window.history.replaceState(null, "", `#q-${item.id}`);
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
   return (
     <li id={`q-${item.id}`} className="scroll-mt-28 border-b border-ink/[.12]">
       <h3 className="m-0 font-body text-[length:inherit] font-normal">
@@ -39,37 +27,27 @@ function QaRow({ item, n, open, onToggle, terms, onAsk }: { item: QaItem; n: num
           aria-expanded={open}
           aria-controls={panel}
           className={cn(
-            "group grid w-full cursor-pointer grid-cols-[44px_minmax(0,1fr)_14px] items-center gap-3.5 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink",
+            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[140px_minmax(0,1fr)_14px]",
             open ? "text-ink" : "text-muted",
           )}
         >
-          <span className="font-body tabular-nums text-[13px] text-blue">{String(n).padStart(2, "0")}</span>
+          <span className="col-span-2 text-sm text-blue cmp:col-span-1">{item.topic}</span>
           <span className="[text-wrap:pretty]">
             <Highlight text={item.q} terms={terms} />
           </span>
           <span aria-hidden="true" className={cn("h-2.5 w-2.5 rounded-full transition-[background] duration-[250ms]", open ? "bg-accent" : "bg-ink/[.18]")} />
         </button>
       </h3>
-      <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)] cmp:pe-8 cmp:ps-[62px]">
-        <div className="max-w-[760px] rounded-[22px_22px_22px_6px] bg-paper px-[clamp(18px,1.8vw,26px)] py-[clamp(16px,1.6vw,22px)]">
+      <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)]">
+        <div className="rounded-[22px] bg-paper px-[clamp(18px,2.2vw,36px)] py-[clamp(16px,1.8vw,28px)]">
           <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
             <span className="font-bold text-blue">רבני הוועד</span>
             {item.placeholder && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-accent">תשובה לדוגמה, ממתינה לאישור</span>}
+            <span className="ms-auto tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</span>
           </div>
           <p className="m-0 text-[17px] leading-[1.7] text-ink [text-wrap:pretty]">
             <Highlight text={item.a} terms={terms} />
           </p>
-        </div>
-        <div className="mt-3.5 flex max-w-[760px] flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-          <span>{item.topic}</span>
-          <span className="tabular-nums">{dateFmt.format(new Date(item.date))}</span>
-          <button type="button" onClick={copy} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-none bg-transparent p-0 text-muted hover:text-blue">
-            <Link2 size={16} strokeWidth={2} aria-hidden="true" />
-            <span aria-live="polite">{copied ? "הקישור הועתק" : "העתקת קישור"}</span>
-          </button>
-          <button type="button" onClick={() => onAsk(item)} className="ms-auto inline-flex min-h-11 cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-blue hover:text-accent">
-            שאלת המשך לרב <span aria-hidden="true">←</span>
-          </button>
         </div>
       </div>
     </li>
@@ -224,15 +202,13 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
 
         {filtered.length > 0 ? (
           <ol className="m-0 mt-4 list-none border-t border-ink/[.16] p-0">
-            {shown.map((item, i) => (
+            {shown.map((item) => (
               <QaRow
                 key={item.id}
                 item={item}
-                n={(cur - 1) * PER + i + 1}
                 terms={terms}
                 open={isOpen(item.id)}
                 onToggle={() => setOpenId(isOpen(item.id) ? "" : item.id)}
-                onAsk={(x) => onAsk({ topic: x.topic })}
               />
             ))}
           </ol>
