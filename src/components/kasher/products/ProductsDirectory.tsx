@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ScanBarcode, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GENERAL_NOTE, PRODUCTS, PRODUCT_CATEGORIES, type KosherType, type Product } from "@/data/products";
+import { PRODUCTS, PRODUCT_CATEGORIES, type KosherType, type Product } from "@/data/products";
 import { SiteLink } from "../SiteLink";
 import { TYPE_DOT } from "../data";
 import { FilterSelect } from "../restaurants/FilterSelect";
@@ -90,7 +90,6 @@ export function ProductsDirectory() {
     setPage(1);
   };
   const filtersOn = !!q || cat !== ALL || country !== ALL || ktype !== ALL;
-  const note = GENERAL_NOTE[country] ?? (COUNTRIES.length === 1 ? GENERAL_NOTE[COUNTRIES[0]] : undefined);
 
   return (
     <section id="products" data-screen-label="Products directory" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
@@ -117,7 +116,7 @@ export function ProductsDirectory() {
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
               מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים.
               <br />
-              חפשו לפי שם או ברקוד, וסננו לפי סוג מוצר ומדינה.
+              המוצרים מאושרים בכשרות רגילה ולימות השנה בלבד (לא לפסח). מוצרי חלב מאושרים לאוכלי חלב נכרי.
             </p>
           </div>
         </div>
@@ -204,16 +203,9 @@ export function ProductsDirectory() {
           />
         </div>
 
-        {note && (
-          <p className="mb-0 mt-5 flex items-start gap-2.5 text-[15px] leading-[1.5] text-muted">
-            <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 flex-none rounded-full bg-accent" />
-            {note}
-          </p>
-        )}
-
         <div id="prod-results" className="mt-6 flex scroll-mt-28 items-center justify-between gap-4">
           <p aria-live="polite" className="m-0 text-[15px] text-muted">
-            <span className="font-mono text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
+            <span className="font-body tabular-nums text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
           </p>
           {filtersOn && filtered.length > 0 && (
             <button type="button" onClick={reset} className="cursor-pointer border-none bg-transparent p-0 text-[15px] text-blue underline underline-offset-4 hover:text-accent">

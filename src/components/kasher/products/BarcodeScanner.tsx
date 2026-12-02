@@ -166,7 +166,7 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
           value={manual}
           onChange={(e) => setManual(e.target.value)}
           placeholder="או הקלידו את מספר הברקוד"
-          className="h-14 min-w-0 flex-1 rounded-full border-[1.5px] border-paper/20 bg-paper/10 px-5 text-right font-mono text-[17px] text-paper outline-none placeholder:font-body placeholder:text-mist focus:border-sky"
+          className="h-14 min-w-0 flex-1 rounded-full border-[1.5px] border-paper/20 bg-paper/10 px-5 text-right font-body tabular-nums text-[17px] text-paper outline-none placeholder:font-body placeholder:text-mist focus:border-sky"
         />
         <button type="submit" className="h-14 flex-none cursor-pointer rounded-full border-none bg-accent px-6 text-base text-white hover:bg-accent-hover">
           חיפוש

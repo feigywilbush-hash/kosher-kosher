@@ -94,7 +94,7 @@ export function SubmitProductForm({ compact = false, initialQuery = "", initialC
         <input id={id("brand")} name="brand" className={input} />
       </Field>
       <Field id={id("barcode")} label="ברקוד">
-        <input id={id("barcode")} name="barcode" inputMode="numeric" dir="ltr" defaultValue={isBarcode ? initialQuery.trim() : ""} placeholder="המספר שמתחת לפסים" className={cn(input, "text-right font-mono")} />
+        <input id={id("barcode")} name="barcode" inputMode="numeric" dir="ltr" defaultValue={isBarcode ? initialQuery.trim() : ""} placeholder="המספר שמתחת לפסים" className={cn(input, "text-right font-body tabular-nums")} />
       </Field>
       <Field id={id("country")} label="מדינה" required>
         <Select id={id("country")} name="country" options={COUNTRY_OPTS} placeholder="בחירת מדינה" required defaultValue={COUNTRY_OPTS.includes(initialCountry) ? initialCountry : ""} />

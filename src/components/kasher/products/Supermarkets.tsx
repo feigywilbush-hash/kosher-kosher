@@ -107,7 +107,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                             {b.address ?? b.chain.country}
                           </span>
                         </span>
-                        <span className="flex flex-none items-center gap-2 font-mono text-sm">
+                        <span className="flex flex-none items-center gap-2 font-body tabular-nums text-sm">
                           {b.km < 1 ? `${Math.round(b.km * 1000)} מ׳` : `${b.km.toFixed(1)} ק״מ`}
                           <Navigation size={16} aria-hidden="true" />
                         </span>
