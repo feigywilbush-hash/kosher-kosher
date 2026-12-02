@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { QS } from "./data";
+import { SiteLink } from "./SiteLink";
 
 const timeFmt = new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jerusalem" });
 
@@ -147,13 +148,13 @@ export function QA() {
             שאלות <span className="text-sky">ותשובות</span>
           </h2>
         </div>
-        <a
+        <SiteLink
           data-reveal="150"
-          href="#qa"
+          to="/qa"
           className="inline-flex h-[52px] items-center gap-2.5 rounded-full border-[1.5px] border-paper/40 px-[26px] font-normal text-paper hover:bg-paper hover:text-navy"
         >
           לכל השאלות <span aria-hidden="true">←</span>
-        </a>
+        </SiteLink>
       </div>
 
       <div className="mt-[clamp(40px,4.4vw,64px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-stretch gap-[clamp(32px,4vw,64px)]">

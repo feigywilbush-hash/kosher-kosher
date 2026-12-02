@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Index from "./pages/Index";
 import RestaurantsPage from "./pages/Restaurants";
 import ProductsPage from "./pages/Products";
+import QAPage from "./pages/QA";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 
@@ -13,6 +14,7 @@ const App = () => {
       <Routes>
         <Route path="/restaurants" element={<RestaurantsPage />} />
         <Route path="/products" element={<ProductsPage />} />
+        <Route path="/qa" element={<QAPage />} />
         <Route path="*" element={<Index />} />
       </Routes>
     </BrowserRouter>
