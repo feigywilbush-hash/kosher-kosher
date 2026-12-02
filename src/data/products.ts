@@ -2,7 +2,7 @@
  * Kosher products database.
  * Initial list: products approved for Thailand (source: the "כשר באירופה והמזרח" magazine, Kislev 5787).
  * To add a product: copy an entry, give it a unique id, and drop its photo into public/images/products/.
- * barcode: digits only (EAN/UPC); leave "" when unknown. Search matches it by prefix.
+ * barcodes: digits only (EAN/UPC), one per pack size; [] when unknown. Search and the camera scanner match them.
  */
 export type KosherType = "חלבי" | "פרווה" | "בשרי";
 
@@ -15,7 +15,7 @@ export type Product = {
   kosherType: KosherType;
   /** Certification symbol printed on the pack (e.g. OU), when the approval relies on one. */
   certification: string;
-  barcode: string;
+  barcodes: string[];
   notes: string[];
   image: string;
 };
@@ -37,7 +37,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -51,7 +51,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -65,7 +65,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -79,7 +79,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -93,7 +93,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -107,7 +107,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "K",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -121,7 +121,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -135,7 +135,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -149,7 +149,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -163,7 +163,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -177,7 +177,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "אבקת חלב נכרי"
@@ -192,7 +192,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -206,7 +206,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -220,7 +220,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -234,7 +234,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -248,7 +248,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -262,7 +262,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -276,7 +276,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -290,7 +290,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -304,7 +304,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -318,7 +318,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -332,7 +332,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -346,7 +346,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -360,7 +360,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -374,7 +374,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -388,7 +388,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -402,7 +402,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -416,7 +416,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "לא לפסח"
@@ -431,7 +431,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "לא לפסח"
@@ -446,7 +446,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "לא לפסח",
@@ -462,7 +462,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -476,7 +476,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -490,7 +490,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -504,7 +504,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -518,7 +518,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -532,7 +532,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "לא לפסח"
@@ -547,7 +547,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -561,7 +561,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "אבקת חלב נכרי"
@@ -576,7 +576,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -590,7 +590,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -604,7 +604,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -618,7 +618,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -632,7 +632,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -646,7 +646,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -660,7 +660,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -674,7 +674,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -688,7 +688,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -702,7 +702,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -716,7 +716,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -730,7 +730,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "Makro ו-Tops"
@@ -745,7 +745,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -759,7 +759,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -773,7 +773,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -787,7 +787,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -801,7 +801,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -815,7 +815,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "חלב נכרי"
@@ -830,7 +830,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -844,7 +844,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -858,7 +858,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -872,7 +872,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -886,7 +886,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -900,7 +900,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -914,7 +914,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "אבקת חלב נכרי"
@@ -929,7 +929,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "סופר Makro"
@@ -944,7 +944,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -958,7 +958,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -972,7 +972,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -986,7 +986,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -1000,7 +1000,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -1014,7 +1014,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -1028,7 +1028,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד",
       "חלב נכרי"
@@ -1043,7 +1043,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "לימות השנה בלבד"
     ],
@@ -1057,7 +1057,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1071,7 +1071,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1085,7 +1085,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1099,7 +1099,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1113,7 +1113,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1127,7 +1127,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חמאת נכרי"
     ],
@@ -1141,7 +1141,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1155,7 +1155,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1169,7 +1169,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חמאת נכרי",
       "סופר Tops"
@@ -1184,7 +1184,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [],
     "image": "images/products/strawberry-extract.webp"
   },
@@ -1196,7 +1196,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חמאת נכרי"
     ],
@@ -1210,7 +1210,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חמאת נכרי"
     ],
@@ -1224,7 +1224,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "OU",
-    "barcode": "",
+    "barcodes": [],
     "notes": [],
     "image": "images/products/california-milk.webp"
   },
@@ -1236,7 +1236,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "חלבי",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "חלב נכרי"
     ],
@@ -1250,7 +1250,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [
       "כשרות רגילה",
       "סופר Makro"
@@ -1265,7 +1265,7 @@ export const PRODUCTS: Product[] = [
     "country": "תאילנד",
     "kosherType": "פרווה",
     "certification": "",
-    "barcode": "",
+    "barcodes": [],
     "notes": [],
     "image": "images/products/kunafa-dough.webp"
   }

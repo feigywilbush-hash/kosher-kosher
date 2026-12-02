@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { ScanBarcode, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GENERAL_NOTE, PRODUCTS, PRODUCT_CATEGORIES, type KosherType, type Product } from "@/data/products";
@@ -6,6 +6,8 @@ import { SiteLink } from "../SiteLink";
 import { FilterSelect } from "../restaurants/FilterSelect";
 import { ProductCard } from "./ProductCard";
 import { SubmitProductForm } from "./SubmitProductForm";
+
+const BarcodeScanner = lazy(() => import("./BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
 
 const ALL = "הכל";
 const CATEGORIES = PRODUCT_CATEGORIES.filter((c) => PRODUCTS.some((p) => p.category === c));
@@ -27,7 +29,7 @@ const index = new Map<string, string>(PRODUCTS.map((p) => [p.id, norm([p.name, p
 /** Digits-only queries are barcodes (prefix match, spaces ignored); anything else must match every word. */
 function matchesQuery(p: Product, raw: string) {
   const digits = raw.replace(/[\s-]/g, "");
-  if (/^\d{3,}$/.test(digits)) return p.barcode.startsWith(digits) || p.barcode.includes(digits);
+  if (/^\d{3,}$/.test(digits)) return p.barcodes.some((b) => b.includes(digits));
   const words = norm(raw).split(" ").filter(Boolean);
   const hay = index.get(p.id)!;
   return words.every((w) => hay.includes(w));
@@ -39,6 +41,7 @@ export function ProductsDirectory() {
   const [cat, setCat] = useState<string>(ALL);
   const [country, setCountry] = useState<string>(ALL);
   const [ktype, setKtype] = useState<(typeof KTYPES)[number]>(ALL);
+  const [scanning, setScanning] = useState(false);
   const [page] = useState(pageSize);
   const [limit, setLimit] = useState(page);
 
@@ -57,6 +60,15 @@ export function ProductsDirectory() {
       set(v);
       setLimit(page);
     };
+  const onScan = useCallback((code: string) => {
+    setScanning(false);
+    setRq(code);
+    setCat(ALL);
+    setCountry(ALL);
+    setKtype(ALL);
+    setLimit(pageSize());
+    requestAnimationFrame(() => document.getElementById("prod-results")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, []);
   const reset = () => {
     setRq("");
     setCat(ALL);
@@ -115,7 +127,7 @@ export function ProductsDirectory() {
                 enterKeyHint="search"
                 className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-white pe-12 ps-[52px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
               />
-              {rq ? (
+              {rq && (
                 <button
                   type="button"
                   onClick={() => withReset(setRq)("")}
@@ -124,23 +136,29 @@ export function ProductsDirectory() {
                 >
                   <X size={16} strokeWidth={2} />
                 </button>
-              ) : (
-                <ScanBarcode size={20} strokeWidth={1.8} aria-hidden="true" className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-mist" />
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => setScanning(true)}
+              className="inline-flex h-14 flex-none cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-6 text-base font-bold text-white shadow-[0_14px_30px_-14px_rgba(208,65,40,.9)] transition-colors duration-[250ms] hover:bg-accent-hover max-cmp:w-full max-cmp:justify-center"
+            >
+              <ScanBarcode size={22} strokeWidth={2} aria-hidden="true" />
+              סריקת ברקוד
+            </button>
             <FilterSelect
               label="מדינה:"
               value={country}
               onChange={withReset(setCountry)}
               options={[ALL, ...COUNTRIES].map((c) => ({ value: c, label: c === ALL ? "כל המדינות" : c, count: countBy("country", (p) => c === ALL || p.country === c) }))}
-              className="min-w-[150px] flex-1 cmp:min-w-[200px] cmp:flex-none"
+              className="min-w-[200px] flex-1 cmp:flex-none"
             />
             <FilterSelect<(typeof KTYPES)[number]>
               label="כשרות:"
               value={ktype}
               onChange={withReset(setKtype)}
               options={KTYPES.map((t) => ({ value: t, label: t === ALL ? "חלבי ופרווה" : t, count: countBy("ktype", (p) => t === ALL || p.kosherType === t) }))}
-              className="min-w-[150px] flex-1 cmp:min-w-[200px] cmp:flex-none"
+              className="min-w-[200px] flex-1 cmp:flex-none"
             />
           </div>
 
@@ -176,7 +194,7 @@ export function ProductsDirectory() {
           </p>
         )}
 
-        <div className="mt-6 flex items-center justify-between gap-4">
+        <div id="prod-results" className="mt-6 flex scroll-mt-28 items-center justify-between gap-4">
           <p aria-live="polite" className="m-0 text-[15px] text-muted">
             <span className="font-mono text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
           </p>
@@ -231,6 +249,12 @@ export function ProductsDirectory() {
           </div>
         )}
       </div>
+
+      {scanning && (
+        <Suspense fallback={null}>
+          <BarcodeScanner onResult={onScan} onClose={() => setScanning(false)} />
+        </Suspense>
+      )}
     </section>
   );
 }

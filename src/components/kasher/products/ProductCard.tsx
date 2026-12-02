@@ -51,7 +51,6 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
             </span>
           ))}
         </div>
-        {p.barcode && <div className="mt-3 font-mono text-xs tracking-wider text-muted">{p.barcode}</div>}
       </div>
     </article>
   );
