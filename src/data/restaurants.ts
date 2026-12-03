@@ -27,6 +27,12 @@ export type Restaurant = {
   certValidUntil: string;
   /** Path under public/ (e.g. "images/restaurants/x.jpg"); empty shows the branded placeholder. */
   img: string;
+  /** The restaurant's own site or Google business page. */
+  website?: string;
+  /** Link to a photo of the kashrut certificate. */
+  certImg?: string;
+  /** The mashgiach's direct phone (WhatsApp-capable), when the council publishes it. */
+  mashgiachPhone?: string;
 };
 
 /** Imported from the previous kosher-kosher.com site. */
@@ -245,7 +251,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/5d133c.webp"
+    "img": "images/restaurants/5d133c.webp",
+    "website": "https://share.google/vWuqZnsepKOLVoh9F"
   },
   {
     "id": "6aa7eeef5786b8faf635e4c6",
@@ -278,7 +285,7 @@ export const RESTAURANTS: Restaurant[] = [
     "countryCode": "CY",
     "city": "פאפוס",
     "description": "מסעדה כשרה בפאפוס, קפריסין. מסעדת בראון קיצ'ן החלבית — מטבח חלבי כשר של מלונות בראון בפאפוס. ארוחות חלביות כשרות לנופשים ולמטיילים בקפריסין.",
-    "address": "",
+    "address": "מלון בראון פאפוס הילס, פאפוס, קפריסין",
     "phone": "",
     "whatsapp": "https://wa.me/35794305152",
     "hours": "",
@@ -317,7 +324,9 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "אילנה",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/5d133b.webp"
+    "img": "images/restaurants/5d133b.webp",
+    "website": "https://share.google/utC9OebszdoysjKZz",
+    "certImg": "https://base44.app/api/apps/6a853f36d12db2c5835b134c/files/mp/public/6a853f36d12db2c5835b134c/4876fdead_1002097032.jpg"
   },
   {
     "id": "6aab2680fbab841e9ff4f3e1",
@@ -365,7 +374,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "שמעון בלחסן",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d25.webp"
+    "img": "images/restaurants/ee7d25.webp",
+    "website": "https://share.google/Vy3jVu4MdR9MfEkBz"
   },
   {
     "id": "6a95fc40235dc97a03ee7d28",
@@ -921,7 +931,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     "id": "6a95fc40235dc97a03ee7d0c",
-    "name": "מסעדה הופה יוון",
+    "name": "מסעדת הופה יוון",
     "country": "יוון",
     "countryCode": "GR",
     "city": "אתונה",

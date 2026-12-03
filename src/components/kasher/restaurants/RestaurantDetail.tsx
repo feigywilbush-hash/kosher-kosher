@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag } from "lucide-react";
+import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
@@ -28,7 +28,50 @@ const actionsFor = (r: Restaurant) =>
     r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: MessageCircle },
     r.wolt && { href: r.wolt, label: "הזמנה ב-Wolt", Icon: ShoppingBag },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
+    r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];
+
+const digits = (p: string) => p.replace(/[^\d]/g, "");
+
+/** The mashgiach on site: name, and a direct line when one is published (else the restaurant's WhatsApp). */
+function MashgiachContact({ r }: { r: Restaurant }) {
+  const wa = r.mashgiachPhone ? `https://wa.me/${digits(r.mashgiachPhone)}` : r.whatsapp;
+  if (!r.mashgiach && !wa) return null;
+  const btn =
+    "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
+  return (
+    <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white p-4 cmp:p-5">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper font-display text-[22px] leading-none text-blue">
+          {(r.mashgiach || "מ").replace(/^(הרב|ר['׳])\s*/, "").trim().charAt(0)}
+        </span>
+        <div className="min-w-0">
+          <div className="text-[13px] text-muted">{r.mashgiach ? "המשגיח האחראי במקום" : "בירורי כשרות"}</div>
+          <div className="truncate text-[17px] font-bold">{r.mashgiach || "צרו קשר בוואטסאפ"}</div>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {wa && (
+          <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`וואטסאפ${r.mashgiach ? ` ל${r.mashgiach}` : ""}`} className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
+            <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
+            וואטסאפ
+          </a>
+        )}
+        {r.mashgiachPhone && (
+          <a href={`tel:+${digits(r.mashgiachPhone)}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+            <Phone size={17} strokeWidth={2} aria-hidden="true" />
+            <span className="[direction:ltr]">{r.mashgiachPhone}</span>
+          </a>
+        )}
+        {!wa && (
+          <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+            שאלה לרב
+          </SiteLink>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function ActionLink({ a, className }: { a: Action; className?: string }) {
   return (
@@ -116,7 +159,8 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
     { k: "סוג", v: r.type },
     { k: "גוף מפקח", v: r.supervisor },
     { k: "הרב האחראי", v: r.rabbi },
-    { k: "משגיח", v: r.mashgiach },
+    // The mashgiach gets his own contact card below when there is a way to reach him.
+    { k: "משגיח", v: r.whatsapp || r.mashgiachPhone ? "" : r.mashgiach },
     { k: "סוג פיקוח", v: r.supervisionType },
     { k: "תעודה בתוקף עד", v: r.certValidUntil && fmtDate(r.certValidUntil) + (expired ? " (פג תוקף)" : ""), tone: expired ? ("warn" as const) : undefined },
   ].filter((x) => x.v);
@@ -233,6 +277,18 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
                 ))}
               </dl>
               <div className="relative mt-1 border-t-[1.5px] border-dashed border-ink/25" />
+              <MashgiachContact r={r} />
+              {r.certImg && (
+                <a
+                  href={r.certImg}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative mt-5 inline-flex items-center gap-2 text-base font-bold text-blue hover:text-accent"
+                >
+                  <FileCheck2 size={18} strokeWidth={2} aria-hidden="true" />
+                  צפייה בתעודת הכשרות
+                </a>
+              )}
               <p className="relative mb-0 mt-5 text-[15px] leading-[1.6] text-muted [text-wrap:pretty]">
                 {vaad
                   ? "המסעדה בפיקוח ועד רבני אירופה. בכל ביקור אפשר לבקש לראות את תעודת הכשרות המקורית."
