@@ -129,7 +129,7 @@ export const DESTINATIONS: Destination[] = [
       { name: "אבו דאבי", aliases: ["abu dhabi", "אבו דאבי", "אבו דהבי"] },
     ],
     blurb: "המדריך בהכנה. אפשר לשאול את הרב לפני הנסיעה.",
-    img: "",
+    img: "images/place-ae.jpg",
     pos: [65.4, 39.6],
   },
 ];
