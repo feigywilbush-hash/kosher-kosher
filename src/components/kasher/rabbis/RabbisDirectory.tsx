@@ -31,11 +31,13 @@ function President() {
         )}
       </div>
       <div className="flex flex-col gap-4">
-        <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-sm text-blue">נשיא ועד רבני אירופה</span>
         <h3 id="president-name" className="m-0 font-display text-[clamp(36px,3.4vw,56px)] font-normal leading-[.95]">
           {PRESIDENT.name}
         </h3>
-        <p className="-mt-2 mb-0 font-display text-[clamp(36px,3.4vw,56px)] leading-[.95] text-blue">הרב הראשי של קפריסין ויוון</p>
+        <p className="-mt-2 mb-0 font-display text-[clamp(36px,3.4vw,56px)] leading-[1.02] text-blue">
+          <span className="block">הרב הראשי של קפריסין ויוון</span>
+          <span className="block">נשיא ועד רבני אירופה</span>
+        </p>
         <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{PRESIDENT.bio}</p>
       </div>
     </article>
