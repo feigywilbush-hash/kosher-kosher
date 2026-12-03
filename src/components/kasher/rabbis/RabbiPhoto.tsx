@@ -17,7 +17,7 @@ export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: 
     >
       <span
         className={cn(
-          "grid place-items-center overflow-hidden rounded-full font-display leading-none",
+          "relative grid place-items-center overflow-hidden rounded-full font-display leading-none",
           size === "lg" ? "h-[80px] w-[80px] text-[30px]" : "h-[68px] w-[68px] text-[26px]",
           dark ? "bg-sky text-ink" : "bg-white text-blue",
         )}
@@ -29,7 +29,15 @@ export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: 
             loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
+            className={cn(rabbi.face ? "absolute max-w-none" : "h-full w-full object-cover")}
+            style={
+              rabbi.face && {
+                width: `${rabbi.face.zoom * 100}%`,
+                height: `${rabbi.face.zoom * 100}%`,
+                left: `${50 - rabbi.face.x * rabbi.face.zoom * 100}%`,
+                top: `${50 - rabbi.face.y * rabbi.face.zoom * 100}%`,
+              } || undefined
+            }
           />
         ) : (
           rabbi.initials

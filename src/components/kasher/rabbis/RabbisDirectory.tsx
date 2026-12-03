@@ -74,9 +74,9 @@ function RabbiCard({ r, i }: { r: Rabbi; i: number }) {
       </div>
       <div>
         <h3 className="m-0 font-display text-[clamp(28px,2.3vw,36px)] font-normal leading-[1.02]">{r.name}</h3>
-        <p className="mb-0 mt-2 text-[17px] font-bold leading-snug">{r.title}</p>
+        <p className="mb-0 mt-2 text-[19px] leading-snug text-blue">{r.title}</p>
       </div>
-      {r.bio && <p className="m-0 text-base leading-[1.65] text-muted [text-wrap:pretty]">{r.bio}</p>}
+      {r.bio && <p className="m-0 text-[17px] leading-[1.65] text-muted [text-wrap:pretty]">{r.bio}</p>}
       {r.regions && (
         <ul aria-label="אזור פעילות" className="m-0 mt-auto flex list-none flex-wrap gap-2 p-0 pt-1">
           {r.regions.map((g) => (
@@ -188,9 +188,6 @@ export function RabbisDirectory() {
                 שאלה בכשרות, בקשה להשגחה או תיאום עם רב באזור שלכם. כותבים לנו ונחזור אליכם.
               </p>
             </div>
-            <SiteLink to="/qa" className="inline-flex h-12 items-center gap-2.5 rounded-full border-[1.5px] border-ink px-[22px] font-bold text-ink hover:bg-ink hover:text-white">
-              שליחת שאלה לרב <span aria-hidden="true">←</span>
-            </SiteLink>
           </div>
           <dl className="mb-0 mt-6 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-ink/[.12] pt-6 cmp:grid-cols-2 dsk:grid-cols-4">
             {RABBI_CONTACT.map((c) => (
