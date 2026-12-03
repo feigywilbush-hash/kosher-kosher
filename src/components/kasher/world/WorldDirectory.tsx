@@ -14,7 +14,6 @@ import { DestinationCard } from "./DestinationCard";
 import { countryPath } from "./paths";
 import { norm, searchWorld } from "./search";
 
-const POPULAR = ["קוסמוי", "אתונה", "פאפוס", "בודפשט", "בשרי בתאילנד", "חלבי ביוון"];
 /** Destinations with restaurants first (most first), then the ones still being prepared. */
 const ORDERED = [...DESTINATIONS].sort((a, b) => RESTAURANTS.filter((r) => r.country === b.name).length - RESTAURANTS.filter((r) => r.country === a.name).length);
 const REST_LIMIT = 8;
@@ -261,24 +260,6 @@ export function WorldDirectory() {
             </div>
           </div>
 
-          {!query && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
-              <span className="text-[13px] text-muted">חיפושים נפוצים:</span>
-              {POPULAR.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => {
-                    setRq(p);
-                    setOpen(false);
-                  }}
-                  className="h-8 cursor-pointer rounded-full border-none bg-white px-3.5 text-[14px] text-ink transition-colors hover:bg-ink hover:text-white"
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         <p aria-live="polite" className="sr-only">
