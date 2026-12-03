@@ -11,7 +11,8 @@ import { presetDirectoryCountry } from "../restaurants/Directory";
 import { restaurantPath } from "../restaurants/paths";
 import { Highlight } from "../qa/Highlight";
 import { DestinationCard } from "./DestinationCard";
-import { norm, searchWorld, type PlaceHit } from "./search";
+import { countryPath } from "./paths";
+import { norm, searchWorld } from "./search";
 
 const POPULAR = ["קוסמוי", "אתונה", "פאפוס", "בודפשט", "בשרי בתאילנד", "חלבי ביוון"];
 /** Destinations with restaurants first (most first), then the ones still being prepared. */
@@ -23,7 +24,7 @@ type Option = { key: string; label: string; sub: string; kind: "place" | "restau
 
 export function WorldDirectory() {
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const [rq, setRq] = useState(params.get("q") ?? "");
   const [region, setRegion] = useState<"הכל" | Region>("הכל");
   const [open, setOpen] = useState(false);
@@ -32,16 +33,17 @@ export function WorldDirectory() {
   const boxRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
-  // Keep the search in the address, so a search can be shared or survive a back-navigation.
+  // Keep the search in the address, so it can be shared or survive a Back. Written straight to history:
+  // a router navigation would make the page scroll back to the top on every keystroke.
   useEffect(() => {
     const t = window.setTimeout(() => {
-      const next = new URLSearchParams(params);
-      if (rq.trim()) next.set("q", rq.trim());
-      else next.delete("q");
-      if (next.toString() !== params.toString()) setParams(next, { replace: true });
+      const url = new URL(window.location.href);
+      if (rq.trim()) url.searchParams.set("q", rq.trim());
+      else url.searchParams.delete("q");
+      if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
     }, 350);
     return () => window.clearTimeout(t);
-  }, [rq]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rq]);
 
   useEffect(() => {
     const close = (e: PointerEvent) => !boxRef.current?.contains(e.target as Node) && setOpen(false);
@@ -61,11 +63,6 @@ export function WorldDirectory() {
   const restaurants = res?.restaurants ?? [];
   const terms = query ? norm(query).split(" ").filter((w) => w.length > 1) : [];
 
-  const pick = (p: PlaceHit) => {
-    setRq(p.city ? p.city.name : p.dest.name);
-    setOpen(false);
-    setActive(-1);
-  };
   const options: Option[] = res
     ? [
         ...res.places.slice(0, 5).map((p) => ({
@@ -73,7 +70,7 @@ export function WorldDirectory() {
           label: p.city ? p.city.name : p.dest.name,
           sub: `${p.city ? `${p.dest.name} · ` : ""}${p.count ? `${p.count} מסעדות${res.type ? ` ${PLURAL[res.type]}` : ""}` : "המדריך בהכנה"}`,
           kind: "place" as const,
-          go: () => pick(p),
+          go: () => navigate(countryPath(p.dest, p.city?.name)),
         })),
         ...restaurants.slice(0, 4).map((r) => ({
           key: `r-${r.id}`,

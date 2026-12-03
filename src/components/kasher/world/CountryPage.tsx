@@ -1,0 +1,552 @@
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation, Search, ShoppingBasket, Store, Utensils, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { Destination } from "@/data/destinations";
+import { RESTAURANTS } from "@/data/restaurants";
+import { GENERAL_NOTE, PRODUCTS, PRODUCT_CATEGORIES, type Product } from "@/data/products";
+import { SUPERMARKETS, type SupermarketChain } from "@/data/supermarkets";
+import { BRANCHES } from "@/data/supermarket-branches";
+import { TYPE_DOT, asset, type KType } from "../data";
+import { SiteLink } from "../SiteLink";
+import { RestaurantCard } from "../restaurants/RestaurantCard";
+import { ProductCard } from "../products/ProductCard";
+import { citiesWithRestaurants, norm } from "./search";
+
+const TYPES: ("הכל" | KType)[] = ["הכל", "בשרי", "חלבי", "פרווה"];
+const REST_STEP = 12;
+const PROD_STEP = 12;
+const NEAR_KM = 25;
+
+function km(a: [number, number], b: [number, number]) {
+  const r = (d: number) => (d * Math.PI) / 180;
+  const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+type Branch = { key: string; name: string; chain: SupermarketChain; lat: number; lon: number; km: number };
+const branchesNear = (at: [number, number], chains: SupermarketChain[], limit = 6): Branch[] =>
+  BRANCHES.map(([id, name, lat, lon]) => ({ key: `${id}-${lat}-${lon}`, name, chain: chains.find((c) => c.id === id)!, lat, lon, km: km(at, [lat, lon]) }))
+    .filter((b) => b.chain && b.km <= NEAR_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
+const sellsAt = (p: Product, c: SupermarketChain) => p.notes.some((n) => n.includes(c.productKeyword));
+const fmtKm = (n: number) => (n < 1 ? `${Math.round(n * 1000)} מ׳` : `${n.toFixed(1)} ק״מ`);
+
+function SectionHead({ id, icon, title, count, children }: { id: string; icon: React.ReactNode; title: string; count: number; children?: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <div>
+        <div className="flex items-center gap-2 text-[15px] text-muted">
+          {icon}
+          <span className="font-mono text-[13px] tabular-nums">{String(count).padStart(2, "0")}</span>
+        </div>
+        <h2 id={id} className="m-0 mt-2 font-display text-[clamp(46px,6vw,96px)] font-normal leading-[.92]">
+          {title}
+        </h2>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Empty({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("mt-[clamp(24px,2.6vw,40px)] rounded-[24px] bg-paper px-[clamp(20px,3vw,44px)] py-[clamp(28px,3.4vw,52px)]", className)}>
+      <div className="font-display text-[clamp(28px,2.6vw,40px)] leading-none">{title}</div>
+      <p className="mb-0 mt-3 max-w-[560px] text-base leading-[1.6] text-muted [text-wrap:pretty]">{children}</p>
+    </div>
+  );
+}
+
+const chip = (on: boolean) =>
+  cn(
+    "inline-flex h-11 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-none px-4 text-[15px] font-normal transition-colors duration-[250ms]",
+    on ? "bg-ink text-white" : "bg-paper text-ink hover:bg-tint",
+  );
+
+export function CountryPage({ d }: { d: Destination }) {
+  const [params] = useSearchParams();
+  const rests = useMemo(() => RESTAURANTS.filter((r) => r.country === d.name), [d]);
+  const products = useMemo(() => PRODUCTS.filter((p) => p.country === d.name), [d]);
+  const chains = useMemo(() => SUPERMARKETS.filter((c) => c.country === d.name), [d]);
+  const cities = useMemo(() => citiesWithRestaurants(d.name), [d]);
+  const cityOf = (city: string) => d.cities.find((c) => c.name === city || c.aliases.some((a) => norm(a) === norm(city)))?.name ?? city;
+
+  // Restaurants
+  const cityParam = params.get("city");
+  // A town with no restaurants yet (from the search) shows the whole country.
+  const [city, setCityState] = useState(() => (cityParam && cities.some(([c]) => c === cityParam) ? cityParam : "הכל"));
+  const setCity = (c: string) => {
+    setCityState(c);
+    setRLimit(REST_STEP);
+    // Straight to history: a router navigation would scroll the page back to the top.
+    const url = new URL(window.location.href);
+    if (c === "הכל") url.searchParams.delete("city");
+    else url.searchParams.set("city", c);
+    window.history.replaceState(window.history.state, "", url);
+  };
+  const [rtype, setRtype] = useState<"הכל" | KType>("הכל");
+  const [rLimit, setRLimit] = useState(REST_STEP);
+  const shownRests = rests
+    .filter((r) => (city === "הכל" || cityOf(r.city) === city) && (rtype === "הכל" || r.type === rtype))
+    .sort((a, b) => Number(b.status === "פעיל") - Number(a.status === "פעיל") || Number(b.authority === "vaad") - Number(a.authority === "vaad"));
+
+  // Products
+  const [pq, setPq] = useState("");
+  const [cat, setCat] = useState("הכל");
+  const [chainF, setChainF] = useState<string>("");
+  const [pLimit, setPLimit] = useState(PROD_STEP);
+  const cats = PRODUCT_CATEGORIES.filter((c) => products.some((p) => p.category === c));
+  const q = norm(pq);
+  const shownProducts = products.filter(
+    (p) =>
+      (cat === "הכל" || p.category === cat) &&
+      (!chainF || sellsAt(p, chains.find((c) => c.id === chainF)!)) &&
+      (!q || norm(`${p.name} ${p.brand} ${p.category} ${p.certification}`).includes(q) || p.barcodes.some((b) => b.includes(pq.trim()))),
+  );
+  const showChainProducts = (c: SupermarketChain) => {
+    setChainF(c.id);
+    setCat("הכל");
+    setPq("");
+    setPLimit(PROD_STEP);
+    requestAnimationFrame(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  // Supermarkets: branches near the towns travellers go to, or near the visitor.
+  const towns = d.cities.filter((c) => c.at && chains.length);
+  const [town, setTown] = useState(() => towns.find((t) => cities.some(([c]) => c === t.name))?.name ?? towns[0]?.name ?? "");
+  const [geo, setGeo] = useState<{ status: "idle" | "locating" | "done" | "denied" | "error"; at?: [number, number] }>({ status: "idle" });
+  const origin = geo.status === "done" ? geo.at : towns.find((t) => t.name === town)?.at;
+  const near = origin ? branchesNear(origin, chains) : [];
+  const locate = () => {
+    if (!navigator.geolocation) return setGeo({ status: "error" });
+    setGeo({ status: "locating" });
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => setGeo({ status: "done", at: [coords.latitude, coords.longitude] }),
+      (err) => setGeo({ status: err.code === err.PERMISSION_DENIED ? "denied" : "error" }),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+    );
+  };
+
+  const stats = [
+    { id: "restaurants", label: "מסעדות", n: rests.length, icon: Utensils },
+    { id: "products", label: "מוצרים כשרים", n: products.length, icon: ShoppingBasket },
+    { id: "supermarkets", label: "רשתות סופר", n: chains.length, icon: Store },
+  ];
+
+  const soon = !rests.length && !products.length && !chains.length;
+
+  return (
+    <>
+      {/* Hero */}
+      <section data-screen-label="Country" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
+        <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(32px,4vw,64px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
+          <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+            <SiteLink to="/" className="text-muted hover:text-blue">
+              דף הבית
+            </SiteLink>
+            <span aria-hidden="true">/</span>
+            <SiteLink to="/world" className="text-muted hover:text-blue">
+              כשרות בעולם
+            </SiteLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="text-ink">
+              {d.name}
+            </span>
+          </nav>
+
+          <div className="relative -mx-[calc(20px-2.5vw)] mt-[clamp(24px,3vw,44px)] overflow-hidden rounded-[28px] bg-ink text-white cmp:mx-0">
+            <div data-map className="absolute inset-0">
+              {d.img ? <img src={asset(d.img)} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-deep" />}
+            </div>
+            <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,23,51,.92)_0,rgba(12,23,51,.35)_55%,rgba(12,23,51,.15)_100%)]" />
+            <div className="relative flex min-h-[clamp(340px,38vw,560px)] flex-col justify-end gap-6 p-[clamp(20px,3.4vw,56px)]">
+              <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+                <h1 className="m-0 font-display text-[clamp(72px,12vw,210px)] font-normal leading-[.84]">
+                  <span className="block overflow-hidden pb-[.06em]">
+                    <span data-line className="block">
+                      {d.name}
+                    </span>
+                  </span>
+                </h1>
+                <div data-hero-in="100" className="mb-2 flex flex-col items-start gap-1 cmp:items-end">
+                  <span className="font-mono text-[13px] font-bold tracking-[.18em] text-sky">{d.code}</span>
+                  <span className="text-lg text-white/80">{d.en}</span>
+                </div>
+              </div>
+              <p data-hero-in="150" className="m-0 max-w-[560px] text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-mist [text-wrap:pretty]">
+                {rests.length || products.length
+                  ? `כל מה שכשר ב${d.name} במקום אחד: מסעדות בפיקוח ובהמלצה, מוצרים מאושרים לסופר, והרשתות שבהן קונים אותם.`
+                  : d.blurb}
+              </p>
+            </div>
+          </div>
+
+          {/* Section switcher with counts */}
+          {!soon && (
+          <nav aria-label={`מה יש ב${d.name}`} data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-3 gap-2 cmp:mx-0 cmp:gap-3">
+            {stats.map(({ id, label, n, icon: Icon }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="group flex flex-col gap-2 rounded-[20px] bg-paper px-[clamp(12px,1.6vw,24px)] py-[clamp(12px,1.4vw,20px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white cmp:flex-row cmp:items-center cmp:justify-between"
+              >
+                <span className="flex items-center gap-2 text-[14px] cmp:text-[16px]">
+                  <Icon size={18} strokeWidth={2} aria-hidden="true" className="hidden text-blue group-hover:text-sky cmp:block" />
+                  {label}
+                </span>
+                <span className="font-display text-[clamp(30px,3vw,46px)] leading-none">{n}</span>
+              </a>
+            ))}
+          </nav>
+          )}
+        </div>
+      </section>
+
+      {soon ? (
+        <section aria-labelledby="h-soon" className="bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
+          <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+            <h2 id="h-soon" className="m-0 font-display text-[clamp(46px,6vw,96px)] font-normal leading-[.92]">
+              המדריך <span className="text-blue">בהכנה</span>
+            </h2>
+            <p className="mb-0 mt-5 max-w-[620px] text-[clamp(16px,1.2vw,19px)] leading-[1.6] text-muted [text-wrap:pretty]">
+              עוד אין לנו ב{d.name} מסעדות, מוצרים או סופרים ברשימה. עד שהמדריך יהיה מוכן, יש שלוש דרכים להיעזר:
+            </p>
+            <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0">
+              {[
+                { icon: Utensils, t: "שאלה לרב", s: `איפה אוכלים כשר ב${d.name}, ומה מותר לקנות בסופר. התשובה נשלחת אישית.`, to: "/qa", cta: "שליחת שאלה" },
+                { icon: MapPin, t: "מכירים מסעדה?", s: `ספרו לנו על מקום כשר ב${d.name} ונבדוק את ההשגחה שלו.`, to: "/restaurants#add-restaurant", cta: "הוספת מסעדה" },
+                { icon: ShoppingBasket, t: "מצאתם מוצר?", s: "שלחו צילום של האריזה והרכיבים, ונבדוק אם אפשר להוסיף אותו לרשימה.", to: "/products#submit-product", cta: "שליחת מוצר" },
+              ].map(({ icon: Icon, t, s: sub, to, cta }) => (
+                <SiteLink key={t} to={to} className="group flex flex-col rounded-[24px] bg-paper p-[clamp(20px,2.2vw,30px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-white text-blue">
+                    <Icon size={20} aria-hidden="true" />
+                  </span>
+                  <span className="mt-5 font-display text-[clamp(30px,2.6vw,40px)] leading-none">{t}</span>
+                  <span className="mt-3 flex-1 text-[15px] leading-[1.6] text-muted group-hover:text-mist">{sub}</span>
+                  <span className="mt-5 inline-flex items-center gap-2 text-[15px]">
+                    {cta} <span aria-hidden="true">←</span>
+                  </span>
+                </SiteLink>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : (
+      <>
+      {/* Restaurants */}
+      <section id="restaurants" aria-labelledby="h-restaurants" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
+        <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+          <SectionHead id="h-restaurants" icon={<Utensils size={18} aria-hidden="true" />} title="מסעדות כשרות" count={rests.length}>
+            {rests.length > 0 && (
+              <div role="group" aria-label="סינון לפי סוג" className="flex gap-1 rounded-full bg-paper p-1">
+                {TYPES.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={rtype === t}
+                    onClick={() => {
+                      setRtype(t);
+                      setRLimit(REST_STEP);
+                    }}
+                    className={cn(
+                      "flex h-11 cursor-pointer items-center gap-2 rounded-full border-none px-3.5 text-[15px] transition-all duration-[250ms]",
+                      rtype === t ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
+                    )}
+                  >
+                    <span className={cn("h-2 w-2 rounded-full", t === "הכל" ? (rtype === t ? "bg-white" : "bg-ink") : TYPE_DOT[t])} />
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
+          </SectionHead>
+
+          {rests.length > 0 ? (
+            <>
+              {cities.length > 1 && (
+                <div role="group" aria-label="סינון לפי עיר" className="-mx-[calc(20px-2.5vw)] mt-6 flex gap-2 overflow-x-auto px-[calc(20px-2.5vw)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
+                  {[["הכל", rests.length] as [string, number], ...cities].map(([c, n]) => (
+                    <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>
+                      {c === "הכל" ? "כל הערים" : c}
+                      <span className={cn("font-mono text-[12px]", city === c ? "text-white/60" : "text-muted")}>{n}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {shownRests.length ? (
+                <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
+                  {shownRests.slice(0, rLimit).map((r) => (
+                    <RestaurantCard key={r.id} r={r} />
+                  ))}
+                </div>
+              ) : (
+                <Empty title="אין מסעדות בסינון הזה">נסו עיר אחרת או סוג אחר.</Empty>
+              )}
+              {shownRests.length > rLimit && (
+                <div className="mt-[clamp(28px,3vw,48px)] flex justify-center">
+                  <button type="button" onClick={() => setRLimit((l) => l + REST_STEP)} className="inline-flex h-[52px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-ink px-[26px] text-base text-white hover:bg-blue">
+                    הצגת עוד מסעדות <span className="font-mono text-[13px] text-white/60">{shownRests.length - rLimit}</span>
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <Empty title={`עוד אין מסעדות ב${d.name} ברשימה`}>
+              המדריך ל{d.name} בהכנה. נוסעים לשם? <SiteLink to="/qa" className="text-blue underline underline-offset-4">שלחו שאלה לרב</SiteLink> ונבדוק עבורכם מה כשר ביעד, או{" "}
+              <SiteLink to="/restaurants#add-restaurant" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
+            </Empty>
+          )}
+        </div>
+      </section>
+
+      {/* Products */}
+      <section id="products" aria-labelledby="h-products" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px] cmp:bg-paper">
+        <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+          <SectionHead id="h-products" icon={<ShoppingBasket size={18} aria-hidden="true" />} title="מוצרים כשרים" count={products.length}>
+            {products.length > 0 && (
+              <div className="relative w-full cmp:w-[min(100%,380px)]">
+                <label htmlFor="country-pq" className="sr-only">
+                  חיפוש מוצר
+                </label>
+                <Search size={20} aria-hidden="true" className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-muted" />
+                <input
+                  id="country-pq"
+                  type="search"
+                  value={pq}
+                  onChange={(e) => {
+                    setPq(e.target.value);
+                    setPLimit(PROD_STEP);
+                  }}
+                  placeholder="שם מוצר, מותג או ברקוד"
+                  autoComplete="off"
+                  className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-paper pe-12 ps-[52px] text-[17px] text-ink outline-none focus:border-blue cmp:bg-white [&::-webkit-search-cancel-button]:hidden"
+                />
+                {pq && (
+                  <button type="button" onClick={() => setPq("")} aria-label="ניקוי החיפוש" className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white">
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+            )}
+          </SectionHead>
+
+          {products.length > 0 ? (
+            <>
+              {GENERAL_NOTE[d.name] && <p className="mb-0 mt-5 max-w-[720px] rounded-[16px] bg-tint px-4 py-3 text-[15px] leading-[1.6] text-ink">{GENERAL_NOTE[d.name]}</p>}
+              <div role="group" aria-label="סינון לפי קטגוריה" className="-mx-[calc(20px-2.5vw)] mt-5 flex gap-2 overflow-x-auto px-[calc(20px-2.5vw)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
+                {chainF && (
+                  <button type="button" onClick={() => setChainF("")} className="inline-flex h-11 flex-none cursor-pointer items-center gap-2 rounded-full border-none bg-blue px-4 text-[15px] text-white">
+                    נמכר ב־{chains.find((c) => c.id === chainF)?.name} <X size={15} aria-label="הסרה" />
+                  </button>
+                )}
+                {["הכל", ...cats].map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={cat === c}
+                    onClick={() => {
+                      setCat(c);
+                      setPLimit(PROD_STEP);
+                    }}
+                    className={cn(chip(cat === c), cat !== c && "cmp:bg-white")}
+                  >
+                    {c === "הכל" ? "כל המוצרים" : c}
+                  </button>
+                ))}
+              </div>
+              {shownProducts.length ? (
+                <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-2 gap-[clamp(10px,1.4vw,22px)] cmp:mx-0 cmp:grid-cols-3 dsk:grid-cols-6">
+                  {shownProducts.slice(0, pLimit).map((p) => (
+                    <ProductCard key={p.id} p={p} />
+                  ))}
+                </div>
+              ) : (
+                <Empty title="לא מצאנו מוצר כזה" className="cmp:bg-white">
+                  לא כל מוצר מופיע ברשימה. <SiteLink to="/products#submit-product" className="text-blue underline underline-offset-4">שלחו לנו את המוצר</SiteLink> ונבדוק אותו.
+                </Empty>
+              )}
+              <div className="mt-[clamp(28px,3vw,48px)] flex flex-wrap items-center justify-center gap-3">
+                {shownProducts.length > pLimit && (
+                  <button type="button" onClick={() => setPLimit((l) => l + PROD_STEP * 2)} className="inline-flex h-[52px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-ink px-[26px] text-base text-white hover:bg-blue">
+                    הצגת עוד מוצרים <span className="font-mono text-[13px] text-white/60">{shownProducts.length - pLimit}</span>
+                  </button>
+                )}
+                <SiteLink to="/products" className="inline-flex h-[52px] items-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] text-base text-ink hover:bg-ink hover:text-white">
+                  סריקת ברקוד ומאגר המוצרים <span aria-hidden="true">←</span>
+                </SiteLink>
+              </div>
+            </>
+          ) : (
+            <Empty title={`עוד אין רשימת מוצרים ל${d.name}`}>
+              אנחנו בונים את הרשימה. מצאתם מוצר עם הכשר ב{d.name}?{" "}
+              <SiteLink to="/products#submit-product" className="text-blue underline underline-offset-4">שלחו לנו צילום</SiteLink> ונבדוק אותו.
+            </Empty>
+          )}
+        </div>
+      </section>
+
+      {/* Supermarkets */}
+      <section id="supermarkets" aria-labelledby="h-supermarkets" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
+        <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+          <SectionHead id="h-supermarkets" icon={<Store size={18} aria-hidden="true" />} title="איפה קונים?" count={chains.length} />
+          {chains.length > 0 ? (
+            <>
+              <p className="mb-0 mt-5 max-w-[620px] text-[clamp(16px,1.2vw,19px)] leading-[1.6] text-muted [text-wrap:pretty]">
+                רשתות הסופר ב{d.name} שבהן נמכרים מוצרים מהרשימה הכשרה. בחרו עיר כדי לראות את הסניפים הקרובים.
+              </p>
+              <div className="mt-[clamp(20px,2.4vw,36px)] grid gap-[clamp(14px,1.6vw,24px)] dsk:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+                {/* Chains */}
+                <div className="grid content-start gap-[clamp(14px,1.6vw,24px)]">
+                  {chains.map((c) => {
+                    const n = products.filter((p) => sellsAt(p, c)).length;
+                    const total = BRANCHES.filter(([id]) => id === c.id).length;
+                    return (
+                      <article key={c.id} className="rounded-[24px] bg-paper p-[clamp(20px,2.2vw,30px)]">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <h3 className="m-0 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none" dir="ltr">
+                              {c.name}
+                            </h3>
+                            <div className="mt-2 text-[14px] text-muted">{total} סניפים ב{d.name}</div>
+                          </div>
+                          {c.website && (
+                            <a href={c.website} target="_blank" rel="noopener noreferrer" aria-label={`האתר של ${c.name}`} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-white text-ink hover:bg-ink hover:text-white">
+                              <ExternalLink size={18} aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
+                        <p className="mb-0 mt-3 text-[15px] leading-[1.6] text-muted">{c.description}</p>
+                        {n > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => showChainProducts(c)}
+                            className="mt-4 inline-flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-[15px] text-ink hover:text-blue [&>span]:transition-transform hover:[&>span]:-translate-x-1"
+                          >
+                            {n} מוצרים מהרשימה מצוינים ברשת <span aria-hidden="true">←</span>
+                          </button>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {/* Branches near a town / near me */}
+                <div className="self-start rounded-[24px] bg-ink p-[clamp(18px,2.2vw,32px)] text-paper">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[15px] text-mist">
+                      <MapPin size={18} aria-hidden="true" className="text-accent" />
+                      {geo.status === "done" ? "סניפים קרובים אליך" : `סניפים ליד ${town}`}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={locate}
+                      disabled={geo.status === "locating"}
+                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-paper/40 bg-transparent px-4 text-[15px] text-paper hover:bg-paper hover:text-ink disabled:cursor-wait"
+                    >
+                      {geo.status === "locating" ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={17} aria-hidden="true" />}
+                      קרוב אליי
+                    </button>
+                  </div>
+                  {towns.length > 0 && (
+                    <div role="group" aria-label="בחירת עיר" className="mt-4 flex flex-wrap gap-2">
+                      {towns.map((t) => {
+                        const on = geo.status !== "done" && town === t.name;
+                        return (
+                          <button
+                            key={t.name}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => {
+                              setTown(t.name);
+                              setGeo({ status: "idle" });
+                            }}
+                            className={cn(
+                              "h-9 cursor-pointer rounded-full border-none px-3.5 text-[14px] transition-colors",
+                              on ? "bg-accent text-white" : "bg-white/10 text-paper hover:bg-white/20",
+                            )}
+                          >
+                            {t.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                  <div aria-live="polite" className="mt-5">
+                    {geo.status === "denied" && <p className="m-0 text-[15px] leading-[1.6] text-mist">לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור עיר.</p>}
+                    {geo.status === "error" && <p className="m-0 text-[15px] leading-[1.6] text-mist">לא הצלחנו לאתר מיקום כרגע. בחרו עיר מהרשימה.</p>}
+                    {(geo.status === "idle" || geo.status === "done") &&
+                      (near.length ? (
+                        <ul className="m-0 grid list-none gap-2 p-0 cmp:grid-cols-2">
+                          {near.map((b) => (
+                            <li key={b.key}>
+                              <a
+                                href={`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-between gap-3 rounded-[16px] bg-white/[.07] px-4 py-3 text-paper transition-colors hover:bg-white hover:text-ink"
+                              >
+                                <span className="truncate font-bold" dir="auto">
+                                  {b.name}
+                                </span>
+                                <span className="flex flex-none items-center gap-2 text-sm tabular-nums">
+                                  {fmtKm(b.km)}
+                                  <Navigation size={15} aria-hidden="true" />
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="m-0 text-[15px] leading-[1.6] text-mist">
+                          לא מצאנו סניפים של הרשתות ברדיוס {NEAR_KM} ק״מ. אפשר לחפש במפה:{" "}
+                          {chains.map((c, i) => (
+                            <span key={c.id}>
+                              {i > 0 && " · "}
+                              <a href={`https://www.google.com/maps/search/${encodeURIComponent(`${c.name} ${d.en}`)}`} target="_blank" rel="noopener noreferrer" className="text-sky underline underline-offset-4">
+                                {c.name}
+                              </a>
+                            </span>
+                          ))}
+                        </p>
+                      ))}
+                  </div>
+                  <p className="mb-0 mt-4 text-xs text-mist/70">מיקומי הסניפים: © OpenStreetMap contributors. כדאי לוודא שעות פתיחה לפני שיוצאים.</p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <Empty title={`עוד אין רשימת סופרים ל${d.name}`}>
+              כשתהיה רשימת מוצרים מאושרים ל{d.name}, נציין כאן גם באילו רשתות קונים אותם. בינתיים אפשר{" "}
+              <SiteLink to="/qa" className="text-blue underline underline-offset-4">לשאול את הרב</SiteLink>.
+            </Empty>
+          )}
+        </div>
+      </section>
+
+      </>
+      )}
+
+      {/* Ask before you fly */}
+      <section className="bg-white pb-[clamp(40px,5vw,88px)] cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px] cmp:bg-transparent cmp:pb-0">
+        <div data-reveal="0" className="relative mx-[clamp(20px,4.6vw,80px)] grid items-center gap-6 overflow-hidden rounded-[28px] bg-ink px-[clamp(22px,4vw,64px)] py-[clamp(32px,4vw,64px)] text-paper cmp:mx-0 cmp:grid-cols-[1fr_auto]">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-[10%] -top-[60%] aspect-square w-[min(60vw,560px)] rounded-full border border-dashed border-sky/25" />
+          <div className="relative">
+            <h2 className="m-0 font-display text-[clamp(38px,4.4vw,72px)] font-normal leading-[.95] [text-wrap:balance]">
+              נוסעים ל{d.name}? <span className="text-sky">שאלו לפני.</span>
+            </h2>
+            <p className="mb-0 mt-4 max-w-[560px] text-[17px] leading-[1.6] text-mist [text-wrap:pretty]">מקום שלא ברשימה, מוצר בלי סימון, או שאלה על כלים במלון: הרב עונה אישית, גם במהלך הנסיעה.</p>
+          </div>
+          <div className="relative flex flex-wrap gap-3">
+            <SiteLink to="/qa" className="inline-flex h-[52px] items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-[26px] font-bold text-white hover:bg-accent-hover hover:text-white">
+              <span className="font-normal">שאלה לרב</span> <span aria-hidden="true">←</span>
+            </SiteLink>
+            <SiteLink to="/world" className="inline-flex h-[52px] items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] border-paper/40 px-[24px] text-paper hover:bg-paper hover:text-ink">
+              יעדים נוספים
+            </SiteLink>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
