@@ -19,7 +19,7 @@ export function SubmitProduct() {
             לא מצאתם? <span className="text-sky">שלחו לבדיקה</span>
           </h2>
           <div className="mt-6 max-w-[480px] text-[clamp(17px,1.3vw,20px)] leading-[1.65] text-mist [text-wrap:pretty]">
-            <p className="m-0">מוצר שלא מופיע במאגר עדיין לא נבדק. שלחו לנו את פרטיו ותמונה של האריזה, ורבני כשר כשר יבדקו אותו בשבילך.</p>
+            <p className="m-0">מוצר שלא מופיע במאגר עדיין לא נבדק. שלחו לנו את פרטיו ותמונה של האריזה, ורבני כשר כשר יבדקו אותו בשבילכם.</p>
           </div>
           <ol className="m-0 mt-[clamp(32px,3.6vw,56px)] list-none border-t border-paper/[.18] p-0">
             {STEPS.map((s) => (
