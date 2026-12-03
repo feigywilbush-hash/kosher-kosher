@@ -4,7 +4,7 @@ import { SiteLink } from "./SiteLink";
 const LINKS = [
   { t: "רבני כשר כשר", d: "הרבנים והמשגיחים של המערך, לפי אזור ותחום.", href: "/rabbis" },
   { t: "בית הדין", d: "פניות, דיונים ובירורים מול הרכב הדיינים.", href: "/beit-din" },
-  { t: "הצטרפות להשגחה", d: "לבעלי עסקים: תהליך מסודר, ליווי צמוד ותעודה.", href: "#contact" },
+  { t: "הצטרפות להשגחה", d: "לבעלי עסקים: תהליך מסודר, ליווי צמוד ותעודה.", href: "/restaurants#add-restaurant" },
 ];
 
 export function About() {
