@@ -178,7 +178,7 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
         </div>
 
         <div id="qa-results" className="mt-6 flex scroll-mt-28 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p aria-live="polite" className="m-0 text-[15px] text-muted">
+          <p aria-live="polite" className="sr-only">
             <span className="font-body tabular-nums text-ink">{filtered.length}</span> שאלות {filtersOn ? "נמצאו" : "במאגר"}
           </p>
           {filtersOn && filtered.length > 0 && (
