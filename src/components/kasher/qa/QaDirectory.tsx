@@ -38,13 +38,13 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
         </button>
       </h3>
       <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)]">
-        <div className="rounded-[22px] bg-paper px-[clamp(18px,2.2vw,36px)] py-[clamp(16px,1.8vw,28px)]">
-          <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-            <span className="font-bold text-blue">נבדק ע״י: {item.reviewer}</span>
+        <div className="rounded-[22px] bg-paper px-[clamp(22px,3vw,52px)] py-[clamp(22px,2.6vw,40px)]">
+          <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
+            <span className="text-[17px] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
             {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-accent">ממתין לאישור</span>}
             <span className="ms-auto tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</span>
           </div>
-          <p className="m-0 whitespace-pre-line text-[17px] leading-[1.7] text-ink [text-wrap:pretty]">
+          <p className="m-0 whitespace-pre-line text-[clamp(18px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">
             <Highlight text={item.a} terms={terms} />
           </p>
         </div>
