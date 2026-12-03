@@ -6,6 +6,7 @@ import QAPage from "./pages/QA";
 import BeitDinPage from "./pages/BeitDin";
 import RabbisPage from "./pages/Rabbis";
 import RestaurantPage from "./pages/Restaurant";
+import WorldPage from "./pages/World";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 
@@ -21,6 +22,7 @@ const App = () => {
         <Route path="/qa" element={<QAPage />} />
         <Route path="/beit-din" element={<BeitDinPage />} />
         <Route path="/rabbis" element={<RabbisPage />} />
+        <Route path="/world" element={<WorldPage />} />
         <Route path="*" element={<Index />} />
       </Routes>
     </BrowserRouter>
