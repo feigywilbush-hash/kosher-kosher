@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
+import { Check, Clock, FileCheck2, Globe, Link2, MapPin, Phone, Share2, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
 import { LogoMark } from "../LogoMark";
+import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 import { SiteLink } from "../SiteLink";
 import { RestaurantImage } from "./RestaurantImage";
 import { RestaurantCard } from "./RestaurantCard";
@@ -25,8 +26,7 @@ type Action = { href: string; label: string; Icon: typeof MapPin; primary?: bool
 const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
-    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: MessageCircle },
-    r.wolt && { href: r.wolt, label: "הזמנה ב-Wolt", Icon: ShoppingBag },
+    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];
@@ -55,7 +55,7 @@ function MashgiachContact({ r }: { r: Restaurant }) {
         {phone ? (
           <>
             <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
-              <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
+              <WhatsAppIcon size={17} aria-hidden="true" />
               וואטסאפ למשגיח
             </a>
             <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
