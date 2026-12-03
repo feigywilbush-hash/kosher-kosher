@@ -123,14 +123,6 @@ export function RabbisDirectory() {
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
               אתר כשר כשר פועל בהכוונת רבני ועד רבני אירופה, מתוך מטרה לתת לציבור מענה כשרותי מקצועי, ברור ואחראי בארץ ובעולם.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <SiteLink to="/qa" className="inline-flex h-14 items-center gap-2.5 rounded-full bg-accent px-[30px] text-base text-white hover:bg-accent-hover hover:text-white">
-                שאלה לרב <span aria-hidden="true">←</span>
-              </SiteLink>
-              <a href="#team" className="inline-flex h-14 items-center rounded-full border-[1.5px] border-ink px-[26px] font-bold text-ink hover:bg-ink hover:text-white">
-                הכירו את הרבנים
-              </a>
-            </div>
           </div>
         </div>
 
