@@ -42,33 +42,6 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
     ...d.cities.filter((c) => !cities.some(([x]) => x === c.name)).map((c) => ({ c: c.name, n: 0 })),
   ].slice(0, 4);
 
-  if (!live)
-    return (
-      <article className={cn("group relative flex items-center gap-4 rounded-[22px] bg-paper/50 p-2.5 pe-4", highlight && "ring-2 ring-blue ring-offset-2")}>
-        <div className="relative aspect-square w-[clamp(84px,7vw,104px)] flex-none overflow-hidden rounded-[16px] bg-ink">
-          <DestinationImage d={d} />
-          <span aria-hidden="true" className="absolute bottom-2 left-2.5 font-mono text-[11px] font-bold tracking-[.14em] text-white/85">
-            {d.code}
-          </span>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="m-0 font-display text-[30px] font-normal leading-none">{d.name}</h3>
-            <span className="inline-flex h-6 flex-none items-center gap-1.5 rounded-full bg-white px-2.5 text-[12px] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky" />
-              המדריך בהכנה
-            </span>
-          </div>
-          <div className="truncate text-[13px] text-muted">{d.cities.map((c) => c.name).join(" · ")}</div>
-          <Link
-            to={countryPath(d)}
-            className="mt-1 inline-flex w-fit items-center gap-2 text-[14px] text-ink outline-none after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-blue focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
-          >
-            לעמוד היעד <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-      </article>
-    );
 
   return (
     <article

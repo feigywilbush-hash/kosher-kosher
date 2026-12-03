@@ -55,8 +55,6 @@ export function WorldDirectory() {
   const effRegion = res?.region ?? (region === "הכל" ? undefined : region);
 
   const shown = ORDERED.filter((d) => (!res || res.codes.has(d.code)) && (!effRegion || d.region === effRegion));
-  const liveShown = shown.filter((d) => RESTAURANTS.some((r) => r.country === d.name));
-  const soonShown = shown.filter((d) => !liveShown.includes(d));
   const hl = (code: string, name: string) => (query && res?.places[0]?.dest.code === code ? topCity ?? name : undefined);
   const topCity = res?.places.find((p) => p.city && (!p.fuzzy || res.corrected))?.city?.name;
   const restaurants = res?.restaurants ?? [];
@@ -318,27 +316,11 @@ export function WorldDirectory() {
               {(query || restaurants.length > 0) && (
                 <h2 className="m-0 mb-5 font-display text-[clamp(36px,3.6vw,56px)] font-normal leading-none">{shown.length === 1 ? "היעד" : "יעדים"}</h2>
               )}
-              {liveShown.length > 0 && (
-                <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
-                  {liveShown.map((d) => (
-                    <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
-                  ))}
-                </div>
-              )}
-              {soonShown.length > 0 && (
-                <div className={cn(liveShown.length > 0 && "mt-[clamp(32px,3.6vw,56px)]")}>
-                  {liveShown.length > 0 && (
-                    <h3 className="m-0 mb-4 text-[15px] font-normal text-muted">
-                      יעדים נוספים <span className="text-ink">· המדריך בהכנה</span>
-                    </h3>
-                  )}
-                  <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-[clamp(12px,1.4vw,20px)] cmp:mx-0">
-                    {soonShown.map((d) => (
-                      <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
+                {shown.map((d) => (
+                  <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
+                ))}
+              </div>
             </div>
           ) : (
             !restaurants.length && (
