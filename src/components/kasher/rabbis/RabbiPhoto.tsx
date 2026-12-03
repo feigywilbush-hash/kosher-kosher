@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import type { Rabbi } from "@/data/rabbis";
+
+/** Portrait in a round dashed "seal"; falls back to the rabbi's initials when there is no photo or it fails to load. */
+export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: boolean; size?: "md" | "lg" }) {
+  const [failed, setFailed] = useState(false);
+  const showPhoto = rabbi.photo && !failed;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid flex-none place-items-center rounded-full border-[1.5px] border-dashed",
+        size === "lg" ? "h-[96px] w-[96px]" : "h-[84px] w-[84px]",
+        dark ? "border-sky/60" : "border-blue/40",
+      )}
+    >
+      <span
+        className={cn(
+          "grid place-items-center overflow-hidden rounded-full font-display leading-none",
+          size === "lg" ? "h-[80px] w-[80px] text-[30px]" : "h-[68px] w-[68px] text-[26px]",
+          dark ? "bg-sky text-ink" : "bg-white text-blue",
+        )}
+      >
+        {showPhoto ? (
+          <img
+            src={rabbi.photo}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          rabbi.initials
+        )}
+      </span>
+    </span>
+  );
+}
