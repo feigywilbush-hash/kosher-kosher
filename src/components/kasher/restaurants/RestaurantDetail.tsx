@@ -4,7 +4,6 @@ import { Check, Clock, FileCheck2, Globe, Link2, MapPin, Phone, Share2, UserRoun
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
-import { LogoMark } from "../LogoMark";
 import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 import { SiteLink } from "../SiteLink";
 import { RestaurantImage } from "./RestaurantImage";
@@ -210,7 +209,7 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
 
               <div data-hero-in="100" className="mt-6 flex flex-wrap items-center gap-2">
                 <TypeTag type={r.type} />
-                <span className={cn("inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-bold", vaad ? "bg-ink text-white" : "bg-paper text-ink")}>
+                <span className={cn("inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm", vaad ? "bg-tint text-ink" : "bg-paper text-ink")}>
                   <span className={cn("h-[7px] w-[7px] rounded-full", vaad ? "bg-accent" : "bg-blue")} />
                   {AUTHORITY_LABEL[r.authority]}
                 </span>
@@ -254,7 +253,6 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
           <div className="mt-[clamp(48px,6vw,96px)] grid gap-[clamp(14px,1.6vw,24px)] dsk:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
             <div data-reveal className="relative overflow-hidden rounded-[28px] bg-paper p-[clamp(22px,3vw,48px)]">
               {/* Faint seal in the corner, like the stamp on a paper certificate. */}
-              <LogoMark className="pointer-events-none absolute -bottom-10 -left-10 h-[220px] w-[220px] opacity-[.06]" />
               <div className="relative flex items-start justify-between gap-6">
                 <div>
                   <div className="text-sm text-muted">{vaad ? "תעודת הכשרות" : "פרטי ההמלצה"}</div>
