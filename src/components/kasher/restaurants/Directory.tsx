@@ -1,11 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RESTAURANTS, type Authority, type Restaurant } from "@/data/restaurants";
 import { TYPE_DOT, type KType } from "../data";
 import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "./RestaurantCard";
-import { RestaurantDialog } from "./RestaurantDialog";
 import { FilterSelect } from "./FilterSelect";
 
 const COUNTRY_ORDER = ["קפריסין", "יוון", "תאילנד", "הונגריה"];
@@ -16,18 +15,29 @@ const AUTH_CHIP: Record<"הכל" | Authority, string> = { "הכל": "הכל", va
 /** Restaurants shown per "load more" step: fewer on phones, where each card fills the screen. */
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 759px)").matches ? 15 : 20);
 
+/**
+ * Filters survive a visit to a restaurant's page and back (and "all restaurants in X" links preset the country).
+ * Kept in memory only, so a fresh visit starts clean.
+ */
+type DirState = { country: string; type: "הכל" | KType; auth: "הכל" | Authority; rq: string; limit: number };
+let saved: DirState | null = null;
+export const presetDirectoryCountry = (country: string) => {
+  saved = { country, type: "הכל", auth: "הכל", rq: "", limit: 0 };
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/['"׳״`]/g, "");
 const haystack = (r: Restaurant) => norm([r.name, r.city, r.country, r.description, r.address].join(" "));
 
 export function Directory() {
-  const [country, setCountry] = useState("הכל");
-  const [type, setType] = useState<"הכל" | KType>("הכל");
-  const [auth, setAuth] = useState<"הכל" | Authority>("הכל");
-  const [rq, setRq] = useState("");
+  const [country, setCountry] = useState(saved?.country ?? "הכל");
+  const [type, setType] = useState<"הכל" | KType>(saved?.type ?? "הכל");
+  const [auth, setAuth] = useState<"הכל" | Authority>(saved?.auth ?? "הכל");
+  const [rq, setRq] = useState(saved?.rq ?? "");
   const [page] = useState(pageSize);
-  const [limit, setLimit] = useState(page);
-  const [open, setOpen] = useState<Restaurant | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const [limit, setLimit] = useState(() => Math.max(saved?.limit ?? 0, page));
+  useEffect(() => {
+    saved = { country, type, auth, rq, limit };
+  }, [country, type, auth, rq, limit]);
 
   const q = norm(rq.trim());
   const matches = useCallback(
@@ -53,15 +63,6 @@ export function Directory() {
     set(v);
     setLimit(page);
   };
-
-  const onOpen = useCallback((r: Restaurant, el: HTMLElement) => {
-    opener.current = el;
-    setOpen(r);
-  }, []);
-  const onClose = useCallback(() => {
-    setOpen(null);
-    opener.current?.focus({ preventScroll: true });
-  }, []);
 
   return (
     <section id="directory" data-screen-label="Restaurants directory" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
@@ -178,7 +179,7 @@ export function Directory() {
         {filtered.length > 0 ? (
           <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid cmp:mx-0 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] dsk:grid-cols-4 gap-[clamp(14px,1.6vw,24px)]">
             {filtered.slice(0, limit).map((r) => (
-              <RestaurantCard key={r.id} r={r} onOpen={onOpen} />
+              <RestaurantCard key={r.id} r={r} />
             ))}
           </div>
         ) : (
@@ -209,8 +210,6 @@ export function Directory() {
           </div>
         )}
       </div>
-
-      {open && <RestaurantDialog r={open} onClose={onClose} />}
     </section>
   );
 }
