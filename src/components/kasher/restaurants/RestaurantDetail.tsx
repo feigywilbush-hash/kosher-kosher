@@ -334,6 +334,8 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
         </div>
       </section>
 
+      <MashgiachUpdates r={r} />
+
       {nearby.length > 0 && (
         <section aria-labelledby="nearby-title" className="relative bg-white cmp:mt-[2.5vw] cmp:bg-transparent cmp:px-[2.5vw]">
           <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,6vw,96px)] pt-[clamp(8px,4.4vw,72px)] cmp:rounded-[32px]">
@@ -394,6 +396,49 @@ export function RestaurantNotFound() {
         >
           לרשימת המסעדות <span aria-hidden="true">←</span>
         </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Notices the mashgiach posts about this restaurant: hours, closures, holiday arrangements, kashrut changes. */
+function MashgiachUpdates({ r }: { r: Restaurant }) {
+  const updates = [...(r.updates ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <section aria-labelledby="updates-title" className="relative bg-white cmp:mt-[2.5vw] cmp:bg-transparent cmp:px-[2.5vw]">
+      <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(40px,5vw,80px)] pt-[clamp(8px,4.4vw,72px)] cmp:rounded-[32px]">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 id="updates-title" className="m-0 font-display text-[clamp(40px,4.4vw,72px)] font-normal leading-[.95]">
+            עדכוני <span className="text-blue">משגיח</span>
+          </h2>
+          <p className="m-0 max-w-[460px] text-[17px] leading-[1.6] text-muted [text-wrap:pretty]">
+            הודעות מהמשגיח האחראי על {r.name}: שינויים בשעות, סגירות, הסדרי חגים ועדכוני כשרות.
+          </p>
+        </div>
+        {updates.length > 0 ? (
+          <ol className="m-0 mt-[clamp(24px,3vw,40px)] grid list-none gap-3 p-0">
+            {updates.map((u, i) => (
+              <li
+                key={`${u.date}-${i}`}
+                data-reveal
+                className="grid grid-cols-1 gap-x-8 gap-y-1.5 rounded-[20px] bg-paper px-[clamp(20px,2.4vw,36px)] py-5 cmp:grid-cols-[140px_minmax(0,1fr)] cmp:items-baseline"
+              >
+                <time dateTime={u.date} className="text-sm font-bold tabular-nums text-blue">
+                  {fmtDate(u.date)}
+                </time>
+                <p className="m-0 text-[17px] leading-[1.65] text-ink [text-wrap:pretty]">{u.text}</p>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div
+            data-reveal
+            className="mt-[clamp(24px,3vw,40px)] flex items-center gap-3 rounded-[20px] bg-paper px-[clamp(20px,2.4vw,36px)] py-6 text-[17px] text-muted"
+          >
+            <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-blue" />
+            אין עדכונים חדשים כרגע. הכשרות במסעדה בתוקף כרגיל.
+          </div>
+        )}
       </div>
     </section>
   );
