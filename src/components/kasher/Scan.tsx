@@ -47,6 +47,7 @@ export function Scan() {
   };
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!barcode.trim()) return;
     search(barcode);
   };
 
@@ -82,7 +83,8 @@ export function Scan() {
               />
               <button
                 type="submit"
-                className="flex h-16 flex-none cursor-pointer items-center gap-2.5 rounded-[18px] border-none bg-accent px-[30px] text-[17px] font-bold text-white hover:bg-accent-hover"
+                disabled={!barcode.trim()}
+                className="flex h-16 flex-none cursor-pointer items-center gap-2.5 rounded-[18px] border-none bg-accent px-[30px] text-[17px] font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
               >
                 בדיקה <span aria-hidden="true">←</span>
               </button>

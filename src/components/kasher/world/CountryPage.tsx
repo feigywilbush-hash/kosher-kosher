@@ -165,10 +165,6 @@ export function CountryPage({ d }: { d: Destination }) {
                     </span>
                   </span>
                 </h1>
-                <div data-hero-in="100" className="mb-2 flex flex-col items-start gap-1 cmp:items-end">
-                  <span className="font-mono text-[13px] font-bold tracking-[.18em] text-sky">{d.code}</span>
-                  <span className="text-lg text-white/80">{d.en}</span>
-                </div>
               </div>
               <p data-hero-in="150" className="m-0 max-w-[560px] text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-mist [text-wrap:pretty]">
                 {rests.length || products.length

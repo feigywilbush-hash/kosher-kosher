@@ -39,10 +39,10 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
       </h3>
       <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)]">
         <div className="rounded-[22px] bg-paper px-[clamp(22px,3vw,52px)] py-[clamp(22px,2.6vw,40px)]">
-          <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
-            <span className="text-[17px] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
-            {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-accent">ממתין לאישור</span>}
-            <span className="ms-auto tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</span>
+          <div className="mb-1.5 text-[14px] tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</div>
+          <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-[clamp(19px,1.5vw,22px)] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
+            {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[14px] text-accent">ממתין לאישור</span>}
           </div>
           <p className="m-0 whitespace-pre-line text-[clamp(18px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">
             <Highlight text={item.a} terms={terms} />

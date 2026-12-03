@@ -10,53 +10,33 @@ function President() {
   const [failed, setFailed] = useState(false);
   return (
     <article
+      data-reveal="0"
       aria-labelledby="president-name"
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] items-end gap-[clamp(32px,6vw,100px)] min-[1083px]:grid-cols-[minmax(0,496px)_minmax(0,1fr)]"
+      className="-mx-[calc(20px-2.5vw)] grid grid-cols-1 gap-[clamp(24px,3.4vw,56px)] rounded-[28px] bg-paper p-[clamp(20px,2.6vw,40px)] text-ink cmp:mx-0 cmp:grid-cols-[minmax(0,340px)_minmax(0,1fr)] cmp:items-center"
     >
-      <div data-reveal="0" className="flex w-full max-w-[640px] flex-col gap-[clamp(16px,1.6vw,24px)] self-center">
-        <h3 id="president-name" className="m-0 font-display text-[clamp(40px,3.8vw,64px)] font-normal leading-[.92] text-ink">
-          {PRESIDENT.name}
-        </h3>
-        <div className="-mt-2 font-display text-[clamp(28px,2.6vw,44px)] leading-[1.05] text-blue">
-          <span className="block">הרב הראשי של קפריסין ויוון</span>
-          <span className="block">נשיא ועד רבני אירופה</span>
-        </div>
-        <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">{PRESIDENT.bio}</p>
-        <div className="mt-2 flex flex-wrap gap-3">
-          <a
-            href="https://wa.me/35794305152"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-6 text-white hover:bg-accent-hover hover:text-white"
-          >
-            פנייה ללשכת הרב <span aria-hidden="true">←</span>
-          </a>
-          <SiteLink
-            to="/beit-din"
-            className="inline-flex h-12 items-center rounded-full border-[1.5px] border-ink px-6 font-bold text-ink hover:bg-ink hover:text-white"
-          >
-            בית הדין בראשותו
-          </SiteLink>
-        </div>
-      </div>
-      <div
-        data-reveal="100"
-        className="relative order-[-1] -mx-[calc(20px-2.5vw)] aspect-[4/5] max-h-[620px] w-[calc(100%+40px-5vw)] max-w-none justify-self-end overflow-hidden rounded-[28px] bg-tint cmp:mx-0 cmp:w-[min(100%,496px)] cmp:justify-self-start"
-      >
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-tint cmp:aspect-[4/5]">
         {PRESIDENT.photo && !failed ? (
           <img
             src={PRESIDENT.photo}
-            alt={PRESIDENT.name}
+            alt={`${PRESIDENT.name}`}
             loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_25%]"
           />
         ) : (
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-[96px] text-blue">
             {PRESIDENT.initials}
           </span>
         )}
+      </div>
+      <div className="flex flex-col gap-4">
+        <span className="self-start rounded-full bg-white px-3.5 py-1.5 text-sm text-blue">נשיא ועד רבני אירופה</span>
+        <h3 id="president-name" className="m-0 font-display text-[clamp(36px,3.4vw,56px)] font-normal leading-[.95]">
+          {PRESIDENT.name}
+        </h3>
+        <p className="m-0 text-[clamp(17px,1.3vw,20px)] text-blue">הרב הראשי של קפריסין ויוון</p>
+        <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{PRESIDENT.bio}</p>
       </div>
     </article>
   );

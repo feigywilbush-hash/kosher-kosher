@@ -195,7 +195,8 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
             />
             <button
               type="submit"
-              className="flex h-14 flex-none cursor-pointer items-center gap-2 rounded-[18px] border-none bg-accent px-6 text-base font-bold text-white hover:bg-accent-hover"
+              disabled={!manual.trim()}
+              className="flex h-14 flex-none cursor-pointer items-center gap-2 rounded-[18px] border-none bg-accent px-6 text-base font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
             >
               בדיקה <span aria-hidden="true">←</span>
             </button>

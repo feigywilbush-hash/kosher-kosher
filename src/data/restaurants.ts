@@ -33,6 +33,8 @@ export type Restaurant = {
   certImg?: string;
   /** The mashgiach's direct phone (WhatsApp-capable), when the council publishes it. */
   mashgiachPhone?: string;
+  /** Notices from the mashgiach about this place (hours, closures, kashrut changes), newest first. Date as YYYY-MM-DD. */
+  updates?: { date: string; text: string }[];
 };
 
 /** Imported from the previous kosher-kosher.com site. */
