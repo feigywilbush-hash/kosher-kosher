@@ -47,8 +47,8 @@ function MashgiachContact({ r }: { r: Restaurant }) {
           <UserRound size={22} strokeWidth={1.8} />
         </span>
         <div className="min-w-0">
-          <div className="text-[13px] text-muted">המשגיח האחראי במקום</div>
-          <div className={cn("truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
+          <div className="text-[13px] text-muted">משגיח אחראי</div>
+          <div className={cn("mt-1.5 truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -65,7 +65,7 @@ function MashgiachContact({ r }: { r: Restaurant }) {
           </>
         ) : (
           <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
-            שאלה לרב
+            שאלה למשגיח
           </SiteLink>
         )}
       </div>
