@@ -35,7 +35,7 @@ function President() {
         <h3 id="president-name" className="m-0 font-display text-[clamp(36px,3.4vw,56px)] font-normal leading-[.95]">
           {PRESIDENT.name}
         </h3>
-        <p className="m-0 text-[clamp(17px,1.3vw,20px)] text-blue">הרב הראשי של קפריסין ויוון</p>
+        <p className="-mt-2 mb-0 font-display text-[clamp(36px,3.4vw,56px)] leading-[.95] text-blue">הרב הראשי של קפריסין ויוון</p>
         <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{PRESIDENT.bio}</p>
       </div>
     </article>
