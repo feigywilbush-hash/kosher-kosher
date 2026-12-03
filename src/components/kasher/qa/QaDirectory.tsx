@@ -27,25 +27,25 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
           aria-expanded={open}
           aria-controls={panel}
           className={cn(
-            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[140px_minmax(0,1fr)_14px]",
+            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[160px_minmax(0,1fr)_14px]",
             open ? "text-ink" : "text-muted",
           )}
         >
-          <span className="col-span-2 text-sm text-blue cmp:col-span-1">{item.topic}</span>
+          <span className="col-span-2 text-base text-blue cmp:col-span-1">{item.topic}</span>
           <span className="[text-wrap:pretty]">
             <Highlight text={item.q} terms={terms} />
           </span>
           <span aria-hidden="true" className={cn("h-2.5 w-2.5 rounded-full transition-[background] duration-[250ms]", open ? "bg-accent" : "bg-ink/[.18]")} />
         </button>
       </h3>
-      <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)]">
-        <div className="rounded-[22px] bg-paper px-[clamp(18px,2.2vw,36px)] py-[clamp(16px,1.8vw,28px)]">
-          <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-            <span className="font-bold text-blue">נבדק ע״י: {item.reviewer}</span>
+      <div id={panel} role="region" hidden={!open} className="pb-[clamp(24px,2.6vw,40px)]">
+        <div className="rounded-[22px] bg-paper px-[clamp(22px,3vw,52px)] py-[clamp(24px,2.8vw,44px)]">
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+            <span className="text-[17px] font-bold text-blue">נבדק ע״י: {item.reviewer}</span>
             {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-accent">ממתין לאישור</span>}
             <span className="ms-auto tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</span>
           </div>
-          <p className="m-0 whitespace-pre-line text-[17px] leading-[1.7] text-ink [text-wrap:pretty]">
+          <p className="m-0 whitespace-pre-line text-[17px] leading-[1.85] text-ink [text-wrap:pretty]">
             <Highlight text={item.a} terms={terms} />
           </p>
         </div>
