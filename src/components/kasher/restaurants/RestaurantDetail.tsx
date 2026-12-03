@@ -159,8 +159,7 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
     { k: "סוג", v: r.type },
     { k: "גוף מפקח", v: r.supervisor },
     { k: "הרב האחראי", v: r.rabbi },
-    // The mashgiach gets his own contact card below when there is a way to reach him.
-    { k: "משגיח", v: r.whatsapp || r.mashgiachPhone ? "" : r.mashgiach },
+    // The mashgiach has his own contact card below the list.
     { k: "סוג פיקוח", v: r.supervisionType },
     { k: "תעודה בתוקף עד", v: r.certValidUntil && fmtDate(r.certValidUntil) + (expired ? " (פג תוקף)" : ""), tone: expired ? ("warn" as const) : undefined },
   ].filter((x) => x.v);
