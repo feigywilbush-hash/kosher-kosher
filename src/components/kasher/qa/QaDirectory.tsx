@@ -26,11 +26,11 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
           aria-expanded={open}
           aria-controls={panel}
           className={cn(
-            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[140px_minmax(0,1fr)_14px]",
+            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[190px_minmax(0,1fr)_14px]",
             open ? "text-ink" : "text-muted",
           )}
         >
-          <span className="col-span-2 text-sm text-blue cmp:col-span-1">{item.topic}</span>
+          <span className="col-span-2 text-blue cmp:col-span-1">{item.topic}</span>
           <span className="[text-wrap:pretty]">
             <Highlight text={item.q} terms={terms} />
           </span>
