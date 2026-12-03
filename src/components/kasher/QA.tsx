@@ -108,7 +108,7 @@ export function QA() {
         <div className="border-t border-paper/10 p-3.5">
           <SiteLink
             to="/qa#ask"
-            className="flex h-[54px] items-center justify-between gap-3 rounded-full bg-sky pe-2 ps-[22px] text-base text-ink transition-colors duration-[250ms] hover:bg-white hover:text-ink"
+            className="flex h-[54px] items-center justify-between gap-3 rounded-full bg-paper pe-2 ps-[22px] text-base text-ink transition-colors duration-[250ms] hover:bg-white hover:text-ink"
           >
             שאלו את הרב
             <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-ink/10 text-xl">
