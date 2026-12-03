@@ -10,33 +10,18 @@ function President() {
   const [failed, setFailed] = useState(false);
   return (
     <article
-      data-reveal="0"
       aria-labelledby="president-name"
-      className="-mx-[calc(20px-2.5vw)] grid grid-cols-1 gap-[clamp(24px,3.4vw,56px)] rounded-[28px] bg-navy p-[clamp(20px,2.6vw,40px)] text-white cmp:mx-0 cmp:grid-cols-[minmax(0,340px)_minmax(0,1fr)] cmp:items-center"
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] items-end gap-[clamp(32px,6vw,100px)] min-[1083px]:grid-cols-[minmax(0,496px)_minmax(0,1fr)]"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[22px] bg-deep cmp:aspect-[4/5]">
-        {PRESIDENT.photo && !failed ? (
-          <img
-            src={PRESIDENT.photo}
-            alt={`${PRESIDENT.name}`}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover object-[50%_25%]"
-          />
-        ) : (
-          <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-[96px] text-sky">
-            {PRESIDENT.initials}
-          </span>
-        )}
-      </div>
-      <div className="flex flex-col gap-4">
-        <span className="self-start rounded-full bg-sky px-3.5 py-1.5 text-sm text-ink">נשיא ועד רבני אירופה</span>
-        <h3 id="president-name" className="m-0 font-display text-[clamp(40px,4.4vw,72px)] font-normal leading-[.95]">
+      <div data-reveal="0" className="flex w-full max-w-[640px] flex-col gap-[clamp(16px,1.6vw,24px)] self-center">
+        <h3 id="president-name" className="m-0 font-display text-[clamp(40px,3.8vw,64px)] font-normal leading-[.92] text-ink">
           {PRESIDENT.name}
         </h3>
-        <p className="m-0 text-[clamp(17px,1.3vw,20px)] text-sky">הרב הראשי של קפריסין ויוון</p>
-        <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-mist [text-wrap:pretty]">{PRESIDENT.bio}</p>
+        <div className="-mt-2 font-display text-[clamp(28px,2.6vw,44px)] leading-[1.05] text-blue">
+          <span className="block">הרב הראשי של קפריסין ויוון</span>
+          <span className="block">נשיא ועד רבני אירופה</span>
+        </div>
+        <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">{PRESIDENT.bio}</p>
         <div className="mt-2 flex flex-wrap gap-3">
           <a
             href="https://wa.me/35794305152"
@@ -48,11 +33,30 @@ function President() {
           </a>
           <SiteLink
             to="/beit-din"
-            className="inline-flex h-12 items-center rounded-full border-[1.5px] border-white/70 px-6 font-bold text-white hover:bg-white hover:text-ink"
+            className="inline-flex h-12 items-center rounded-full border-[1.5px] border-ink px-6 font-bold text-ink hover:bg-ink hover:text-white"
           >
             בית הדין בראשותו
           </SiteLink>
         </div>
+      </div>
+      <div
+        data-reveal="100"
+        className="relative order-[-1] -mx-[calc(20px-2.5vw)] aspect-[4/5] max-h-[620px] w-[calc(100%+40px-5vw)] max-w-none justify-self-end overflow-hidden rounded-[28px] bg-tint cmp:mx-0 cmp:w-[min(100%,496px)] cmp:justify-self-start"
+      >
+        {PRESIDENT.photo && !failed ? (
+          <img
+            src={PRESIDENT.photo}
+            alt={PRESIDENT.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
+          />
+        ) : (
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-[96px] text-blue">
+            {PRESIDENT.initials}
+          </span>
+        )}
       </div>
     </article>
   );
@@ -90,7 +94,6 @@ function RabbiCard({ r, i }: { r: Rabbi; i: number }) {
 export function RabbisDirectory() {
   const [group, setGroup] = useState<RabbiGroup | "all">("all");
   const list = group === "all" ? RABBIS : RABBIS.filter((r) => r.group === group);
-  const total = RABBIS.length + 1;
 
   return (
     <section id="rabbis" data-screen-label="Rabbis" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
@@ -125,26 +128,6 @@ export function RabbisDirectory() {
             </p>
           </div>
         </div>
-
-        {/* Quick facts */}
-        <dl data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mb-0 mt-[clamp(40px,4.4vw,72px)] grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-ink/[.08] cmp:mx-0 cmp:grid-cols-3">
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
-            <dt className="text-sm text-muted">רבנים, משגיחים ומפקחים</dt>
-            <dd className="m-0 text-lg font-bold tabular-nums">{total} אנשי הלכה ומקצוע</dd>
-          </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
-            <dt className="text-sm text-muted">אזורי פעילות</dt>
-            <dd className="m-0 text-lg font-bold">קפריסין · יוון · אירופה · אסיה</dd>
-          </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
-            <dt className="text-sm text-muted">שאלות בכשרות</dt>
-            <dd className="m-0 text-lg font-bold">
-              <SiteLink to="/qa" className="text-blue hover:text-accent">
-                למאגר השאלות והתשובות ←
-              </SiteLink>
-            </dd>
-          </div>
-        </dl>
 
         {/* President */}
         <div id="president" className="mt-[clamp(72px,8vw,128px)] scroll-mt-28">
