@@ -4,6 +4,7 @@ import { RESTAURANTS } from "@/data/restaurants";
 import { TYPE_C, TYPE_DOT, asset, type KType } from "./data";
 import { SiteLink } from "./SiteLink";
 import { FilterSelect } from "./restaurants/FilterSelect";
+import { restaurantPath } from "./restaurants/paths";
 
 const COUNTRY_ORDER = ["קפריסין", "יוון", "תאילנד", "הונגריה"];
 const CITIES = ["הכל", ...[...new Set(RESTAURANTS.map((r) => r.country))].sort((a, b) => COUNTRY_ORDER.indexOf(a) - COUNTRY_ORDER.indexOf(b))];
@@ -153,7 +154,7 @@ export function Restaurants() {
         {filtered.map((r, i) => (
           <SiteLink
             key={r.id}
-            to="/restaurants"
+            to={restaurantPath(r)}
             onMouseEnter={(e) => onEnter(i, e.currentTarget)}
             className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-5 border-b border-ink/[.12] px-3 py-6 text-ink transition-[background,padding] duration-300 hover:bg-paper hover:px-6 hover:text-ink cmp:grid-cols-[48px_minmax(0,1.7fr)_minmax(0,.8fr)_120px_minmax(0,.6fr)_44px]"
             style={{ transitionDuration: ".3s, .4s" }}
