@@ -148,7 +148,6 @@ export function BeitDinIntro() {
             <h2 data-reveal="0" className="m-0 font-display text-[clamp(44px,5vw,84px)] font-normal leading-[.92]">
               איך מגישים <span className="text-blue">תביעה</span>
             </h2>
-            <p data-reveal="100" className="m-0 max-w-[400px] text-[17px] leading-[1.6] text-muted">ארבעה שלבים, מהטופס ועד כתב תביעה רשמי. האגרה משולמת רק אחרי שבית הדין אישר את התביעה.</p>
           </div>
           <ol className="m-0 mt-[clamp(24px,3vw,44px)] grid list-none grid-cols-1 border-t border-ink/[.16] p-0 cmp:grid-cols-2 dsk:grid-cols-4">
             {STEPS.map((s, i) => (
