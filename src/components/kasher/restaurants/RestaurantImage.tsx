@@ -7,10 +7,10 @@ const DOTS = `url(${asset("images/world-dots.svg")})`;
 
 /**
  * The restaurant's photo, or, until one is uploaded, a branded card:
- * the dotted world map centred on the restaurant's country with a pin.
+ * the dotted world map (also used on its own as a location card), centred on the restaurant's country with a pin.
  */
-export function RestaurantImage({ r, className }: { r: Restaurant; className?: string }) {
-  if (r.img) {
+export function RestaurantImage({ r, className, map }: { r: Restaurant; className?: string; /** Always show the map card. */ map?: boolean }) {
+  if (r.img && !map) {
     return <img src={asset(r.img)} alt={r.name} loading="lazy" className={cn("h-full w-full object-cover", className)} />;
   }
   const [px, py] = MAP_POS[r.countryCode] ?? [50, 40];

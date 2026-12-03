@@ -27,6 +27,12 @@ export type Restaurant = {
   certValidUntil: string;
   /** Path under public/ (e.g. "images/restaurants/x.jpg"); empty shows the branded placeholder. */
   img: string;
+  /** The restaurant's own site or Google business page. */
+  website?: string;
+  /** Link to a photo of the kashrut certificate. */
+  certImg?: string;
+  /** The mashgiach's direct phone (WhatsApp-capable), when the council publishes it. */
+  mashgiachPhone?: string;
 };
 
 /** Imported from the previous kosher-kosher.com site. */
@@ -50,10 +56,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "שמעון בלחסן",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d27.webp"
+    "img": "images/restaurants/ee7d27.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d30",
@@ -74,10 +81,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ר' ישראל רוזנבלום הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d30.webp"
+    "img": "images/restaurants/ee7d30.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aa98caa541e8d33060a80af",
@@ -98,10 +106,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "",
-    "mashgiach": "הרב ירון חנוכה",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/0a80af.webp"
+    "img": "images/restaurants/0a80af.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a85408c230b321c513137e6",
@@ -125,7 +134,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2026-12-31",
-    "img": "images/restaurants/3137e6.webp"
+    "img": "images/restaurants/3137e6.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d18",
@@ -149,7 +159,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d18.webp"
+    "img": "images/restaurants/ee7d18.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d14",
@@ -173,7 +184,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d14.webp"
+    "img": "images/restaurants/ee7d14.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d16",
@@ -197,7 +209,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d16.webp"
+    "img": "images/restaurants/ee7d16.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d13",
@@ -221,7 +234,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d13.webp"
+    "img": "images/restaurants/ee7d13.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a9c9a31bcd56892ad5d133c",
@@ -245,7 +259,9 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/5d133c.webp"
+    "img": "images/restaurants/5d133c.webp",
+    "website": "https://share.google/vWuqZnsepKOLVoh9F",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aa7eeef5786b8faf635e4c6",
@@ -269,7 +285,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/35e4c6.webp"
+    "img": "images/restaurants/35e4c6.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aa7eeef5786b8faf635e4c7",
@@ -278,7 +295,7 @@ export const RESTAURANTS: Restaurant[] = [
     "countryCode": "CY",
     "city": "פאפוס",
     "description": "מסעדה כשרה בפאפוס, קפריסין. מסעדת בראון קיצ'ן החלבית — מטבח חלבי כשר של מלונות בראון בפאפוס. ארוחות חלביות כשרות לנופשים ולמטיילים בקפריסין.",
-    "address": "",
+    "address": "מלון בראון פאפוס הילס, פאפוס, קפריסין",
     "phone": "",
     "whatsapp": "https://wa.me/35794305152",
     "hours": "",
@@ -293,7 +310,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/35e4c7.webp"
+    "img": "images/restaurants/35e4c7.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a9c9a31bcd56892ad5d133b",
@@ -314,10 +332,13 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ידידיה כהן",
-    "mashgiach": "אילנה",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/5d133b.webp"
+    "img": "images/restaurants/5d133b.webp",
+    "website": "https://share.google/utC9OebszdoysjKZz",
+    "certImg": "https://base44.app/api/apps/6a853f36d12db2c5835b134c/files/mp/public/6a853f36d12db2c5835b134c/4876fdead_1002097032.jpg",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aab2680fbab841e9ff4f3e1",
@@ -338,10 +359,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ר' שמעון בלחסן",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/f4f3e1.webp"
+    "img": "images/restaurants/f4f3e1.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d25",
@@ -362,10 +384,12 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "שמעון בלחסן",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d25.webp"
+    "img": "images/restaurants/ee7d25.webp",
+    "website": "https://share.google/Vy3jVu4MdR9MfEkBz",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d28",
@@ -386,10 +410,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "שמעון בלחסן",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d28.webp"
+    "img": "images/restaurants/ee7d28.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aa98aaba1d358f70898c9ca",
@@ -410,10 +435,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ידידיה כהן שליט\"א",
-    "mashgiach": "הרב ירון חנוכה שליט\"א",
+    "mashgiach": "",
     "supervisionType": "יוצא ונכנס",
     "certValidUntil": "",
-    "img": "images/restaurants/98c9ca.webp"
+    "img": "images/restaurants/98c9ca.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d0b",
@@ -434,10 +460,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d0b.webp"
+    "img": "images/restaurants/ee7d0b.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6aa98caaf352c3bb8fbaf566",
@@ -461,7 +488,8 @@ export const RESTAURANTS: Restaurant[] = [
     "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/baf566.webp"
+    "img": "images/restaurants/baf566.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d0d",
@@ -482,10 +510,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d0d.webp"
+    "img": "images/restaurants/ee7d0d.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d1c",
@@ -506,10 +535,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d1c.webp"
+    "img": "images/restaurants/ee7d1c.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d2b",
@@ -530,10 +560,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d2b.webp"
+    "img": "images/restaurants/ee7d2b.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d23",
@@ -554,10 +585,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d23.webp"
+    "img": "images/restaurants/ee7d23.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d24",
@@ -578,10 +610,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d24.webp"
+    "img": "images/restaurants/ee7d24.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d1e",
@@ -602,10 +635,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d1e.webp"
+    "img": "images/restaurants/ee7d1e.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d21",
@@ -626,10 +660,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים תאילנד",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d21.webp"
+    "img": "images/restaurants/ee7d21.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d22",
@@ -650,10 +685,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים תאילנד",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d22.webp"
+    "img": "images/restaurants/ee7d22.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d31",
@@ -674,10 +710,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים תאילנד",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d31.webp"
+    "img": "images/restaurants/ee7d31.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d20",
@@ -698,10 +735,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d20.webp"
+    "img": "images/restaurants/ee7d20.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d1b",
@@ -722,10 +760,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d1b.webp"
+    "img": "images/restaurants/ee7d1b.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d2c",
@@ -746,10 +785,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ישראל רוזנבלום",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/ee7d2c.webp"
+    "img": "images/restaurants/ee7d2c.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d1a",
@@ -770,10 +810,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "recommended",
     "supervisor": "איגוד רבנים תאילנד",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ר' ישראל רוזנבלום הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "2027-04-20",
-    "img": "images/restaurants/ee7d1a.webp"
+    "img": "images/restaurants/ee7d1a.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d26",
@@ -794,10 +835,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "הרב שאול הלל ביטון",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d26.webp"
+    "img": "images/restaurants/ee7d26.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d29",
@@ -818,10 +860,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה",
     "rabbi": "הרב אברהם ויצמן",
-    "mashgiach": "ר' ישראל רוזנבלום הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d29.webp"
+    "img": "images/restaurants/ee7d29.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d0f",
@@ -842,10 +885,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d0f.webp"
+    "img": "images/restaurants/ee7d0f.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d11",
@@ -866,10 +910,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d11.webp"
+    "img": "images/restaurants/ee7d11.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d12",
@@ -890,10 +935,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d12.webp"
+    "img": "images/restaurants/ee7d12.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d10",
@@ -914,14 +960,15 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d10.webp"
+    "img": "images/restaurants/ee7d10.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d0c",
-    "name": "מסעדה הופה יוון",
+    "name": "מסעדת הופה יוון",
     "country": "יוון",
     "countryCode": "GR",
     "city": "אתונה",
@@ -938,10 +985,11 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d0c.webp"
+    "img": "images/restaurants/ee7d0c.webp",
+    "mashgiachPhone": ""
   },
   {
     "id": "6a95fc40235dc97a03ee7d0e",
@@ -962,9 +1010,10 @@ export const RESTAURANTS: Restaurant[] = [
     "authority": "vaad",
     "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
     "rabbi": "הרב ירון חנוכה",
-    "mashgiach": "הרב ירון חנוכה הי\"ו",
+    "mashgiach": "",
     "supervisionType": "קבוע",
     "certValidUntil": "",
-    "img": "images/restaurants/ee7d0e.webp"
+    "img": "images/restaurants/ee7d0e.webp",
+    "mashgiachPhone": ""
   }
 ];
