@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag } from "lucide-react";
+import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
@@ -33,37 +33,37 @@ const actionsFor = (r: Restaurant) =>
 
 const digits = (p: string) => p.replace(/[^\d]/g, "");
 
-/** The mashgiach on site: name, and a direct line when one is published (else the restaurant's WhatsApp). */
+/**
+ * The mashgiach on site. Names and direct lines are being collected, so until they arrive
+ * the card keeps their place and says the details are coming (fill mashgiach / mashgiachPhone in the data).
+ */
 function MashgiachContact({ r }: { r: Restaurant }) {
-  const wa = r.mashgiachPhone ? `https://wa.me/${digits(r.mashgiachPhone)}` : r.whatsapp;
-  if (!r.mashgiach && !wa) return null;
-  const btn =
-    "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
+  const phone = r.mashgiachPhone ? digits(r.mashgiachPhone) : "";
+  const btn = "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
   return (
     <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white p-4 cmp:p-5">
       <div className="flex min-w-0 items-center gap-3.5">
-        <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper font-display text-[22px] leading-none text-blue">
-          {(r.mashgiach || "מ").replace(/^(הרב|ר['׳])\s*/, "").trim().charAt(0)}
+        <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-blue">
+          <UserRound size={22} strokeWidth={1.8} />
         </span>
         <div className="min-w-0">
-          <div className="text-[13px] text-muted">{r.mashgiach ? "המשגיח האחראי במקום" : "בירורי כשרות"}</div>
-          <div className="truncate text-[17px] font-bold">{r.mashgiach || "צרו קשר בוואטסאפ"}</div>
+          <div className="text-[13px] text-muted">המשגיח האחראי במקום</div>
+          <div className={cn("truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={`וואטסאפ${r.mashgiach ? ` ל${r.mashgiach}` : ""}`} className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
-            <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
-            וואטסאפ
-          </a>
-        )}
-        {r.mashgiachPhone && (
-          <a href={`tel:+${digits(r.mashgiachPhone)}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
-            <Phone size={17} strokeWidth={2} aria-hidden="true" />
-            <span className="[direction:ltr]">{r.mashgiachPhone}</span>
-          </a>
-        )}
-        {!wa && (
+        {phone ? (
+          <>
+            <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
+              <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
+              וואטסאפ למשגיח
+            </a>
+            <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+              <Phone size={17} strokeWidth={2} aria-hidden="true" />
+              <span className="[direction:ltr]">{r.mashgiachPhone}</span>
+            </a>
+          </>
+        ) : (
           <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
             שאלה לרב
           </SiteLink>
