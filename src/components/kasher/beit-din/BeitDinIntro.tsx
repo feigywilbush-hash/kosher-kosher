@@ -98,23 +98,15 @@ export function BeitDinIntro() {
         </div>
 
         {/* Quick facts strip */}
-        <dl data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mb-0 mt-[clamp(40px,4.4vw,72px)] grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-ink/[.08] cmp:mx-0 cmp:grid-cols-3">
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
+        <dl data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mb-0 mt-[clamp(40px,4.4vw,72px)] grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-ink/[.08] cmp:mx-0 cmp:grid-cols-2">
+          <div className="flex flex-col gap-1.5 bg-paper px-6 py-7">
             <dt className="text-sm text-muted">תחומי דיון</dt>
             <dd className="m-0 text-lg font-bold">{AREAS.join(" · ")}</dd>
           </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
+          <div className="flex flex-col gap-1.5 bg-paper px-6 py-7">
             <dt className="text-sm text-muted">אגרת בית הדין</dt>
             <dd className="m-0 text-lg font-bold">
               <span dir="ltr" className="tabular-nums">{FEE}</span> <span className="font-normal text-muted">· משולמת רק אחרי אישור התביעה</span>
-            </dd>
-          </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
-            <dt className="text-sm text-muted">פסקי דין</dt>
-            <dd className="m-0 text-lg font-bold">
-              <a href="#rulings" className="text-blue hover:text-accent">
-                למאגר פסקי הדין ←
-              </a>
             </dd>
           </div>
         </dl>
