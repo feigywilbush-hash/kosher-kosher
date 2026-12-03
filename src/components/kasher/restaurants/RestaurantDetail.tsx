@@ -1,0 +1,404 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useKasherMotion } from "@/hooks/use-kasher-motion";
+import type { Restaurant } from "@/data/restaurants";
+import { LogoMark } from "../LogoMark";
+import { SiteLink } from "../SiteLink";
+import { RestaurantImage } from "./RestaurantImage";
+import { RestaurantCard } from "./RestaurantCard";
+import { AUTHORITY_LABEL, TypeTag } from "./tags";
+import { nearbyRestaurants } from "./paths";
+import { presetDirectoryCountry } from "./Directory";
+
+const fmtDate = (iso: string) => {
+  const d = new Date(iso);
+  return isNaN(+d) ? iso : d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric" });
+};
+const isPast = (iso: string) => {
+  const d = new Date(iso);
+  return !isNaN(+d) && d.getTime() < Date.now() - 864e5;
+};
+
+type Action = { href: string; label: string; Icon: typeof MapPin; primary?: boolean; ltr?: boolean };
+const actionsFor = (r: Restaurant) =>
+  [
+    r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
+    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: MessageCircle },
+    r.wolt && { href: r.wolt, label: "הזמנה ב-Wolt", Icon: ShoppingBag },
+    r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
+    r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
+  ].filter(Boolean) as Action[];
+
+const digits = (p: string) => p.replace(/[^\d]/g, "");
+
+/**
+ * The mashgiach on site. Names and direct lines are being collected, so until they arrive
+ * the card keeps their place and says the details are coming (fill mashgiach / mashgiachPhone in the data).
+ */
+function MashgiachContact({ r }: { r: Restaurant }) {
+  const phone = r.mashgiachPhone ? digits(r.mashgiachPhone) : "";
+  const btn = "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
+  return (
+    <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white p-4 cmp:p-5">
+      <div className="flex min-w-0 items-center gap-3.5">
+        <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-blue">
+          <UserRound size={22} strokeWidth={1.8} />
+        </span>
+        <div className="min-w-0">
+          <div className="text-[13px] text-muted">המשגיח האחראי במקום</div>
+          <div className={cn("truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {phone ? (
+          <>
+            <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
+              <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
+              וואטסאפ למשגיח
+            </a>
+            <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+              <Phone size={17} strokeWidth={2} aria-hidden="true" />
+              <span className="[direction:ltr]">{r.mashgiachPhone}</span>
+            </a>
+          </>
+        ) : (
+          <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+            שאלה לרב
+          </SiteLink>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ActionLink({ a, className }: { a: Action; className?: string }) {
+  return (
+    <a
+      href={a.href}
+      target={a.href.startsWith("http") ? "_blank" : undefined}
+      rel="noopener noreferrer"
+      className={cn(
+        "inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full px-[22px] text-base font-bold transition-[background,color,border-color] duration-[250ms]",
+        a.primary ? "bg-accent text-white hover:bg-accent-hover hover:text-white" : "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white",
+        className,
+      )}
+    >
+      <a.Icon size={18} strokeWidth={2} aria-hidden="true" />
+      <span className={a.ltr ? "[direction:ltr]" : undefined}>{a.label}</span>
+    </a>
+  );
+}
+
+/** Native share sheet on phones; copies the link elsewhere. */
+function ShareButton({ r }: { r: Restaurant }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: r.name, text: `${r.name}, ${r.city}: מסעדה כשרה באתר כשר כשר`, url });
+      } catch {
+        /* dismissed */
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("העתיקו את הקישור:", url);
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ink/20 bg-transparent px-[22px] text-base font-normal text-ink transition-[border-color,color] duration-[250ms] hover:border-ink"
+    >
+      {copied ? <Check size={18} strokeWidth={2} aria-hidden="true" className="text-blue" /> : <Share2 size={18} strokeWidth={2} aria-hidden="true" />}
+      <span aria-live="polite">{copied ? "הקישור הועתק" : "שיתוף"}</span>
+    </button>
+  );
+}
+
+/** A dotted "label .... value" line, as on the kashrut certificate. */
+function Row({ k, v, tone }: { k: string; v: string; tone?: "warn" }) {
+  return (
+    <div className="flex items-baseline gap-2 py-[9px] text-base">
+      <dt className="flex-none text-muted">{k}</dt>
+      <span aria-hidden="true" className="min-w-[24px] flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-ink/25" />
+      <dd className={cn("m-0 text-left font-bold", tone === "warn" && "text-meat")}>{v}</dd>
+    </div>
+  );
+}
+
+export function RestaurantDetail({ r }: { r: Restaurant }) {
+  useKasherMotion();
+  const navigate = useNavigate();
+  const vaad = r.authority === "vaad";
+  const reviewing = r.status === "בבדיקה";
+  const expired = !!r.certValidUntil && isPast(r.certValidUntil);
+  const actions = actionsFor(r);
+  const nearby = nearbyRestaurants(r);
+  const sameCity = nearby.length > 0 && nearby.every((x) => x.city === r.city);
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = `${r.name} · ${r.city} · מסעדות כשרות · כשר כשר`;
+    return () => {
+      document.title = prev;
+    };
+  }, [r]);
+
+  const certRows = [
+    { k: "סטטוס", v: reviewing ? "בבדיקה" : "פעיל", tone: reviewing ? ("warn" as const) : undefined },
+    { k: "רמת כשרות", v: r.level },
+    { k: "סוג", v: r.type },
+    { k: "גוף מפקח", v: r.supervisor },
+    { k: "הרב האחראי", v: r.rabbi },
+    // The mashgiach has his own contact card below the list.
+    { k: "סוג פיקוח", v: r.supervisionType },
+    { k: "תעודה בתוקף עד", v: r.certValidUntil && fmtDate(r.certValidUntil) + (expired ? " (פג תוקף)" : ""), tone: expired ? ("warn" as const) : undefined },
+  ].filter((x) => x.v);
+
+  const visit = [
+    { Icon: MapPin, k: "כתובת", v: r.address || `${r.city}, ${r.country}` },
+    r.hours && { Icon: Clock, k: "שעות פתיחה", v: r.hours },
+    r.phone && { Icon: Phone, k: "טלפון", v: r.phone, ltr: true },
+  ].filter(Boolean) as { Icon: typeof MapPin; k: string; v: string; ltr?: boolean }[];
+
+  const toCountry = () => {
+    presetDirectoryCountry(r.country);
+    navigate("/restaurants");
+  };
+
+  return (
+    <>
+      <section data-screen-label="Restaurant" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
+        <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,6vw,96px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
+          <nav aria-label="פירורי לחם" data-hero-in="0" className="flex min-w-0 items-center gap-2 text-sm text-muted">
+            <SiteLink to="/" className="flex-none text-muted hover:text-blue">
+              דף הבית
+            </SiteLink>
+            <span aria-hidden="true">/</span>
+            <SiteLink to="/restaurants" className="flex-none text-muted hover:text-blue">
+              מסעדות כשרות
+            </SiteLink>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" className="truncate text-ink">
+              {r.name}
+            </span>
+          </nav>
+
+          {/* Hero: name, what kind of place, and the next step */}
+          <div className="mt-[clamp(24px,3.4vw,56px)] grid items-center gap-x-[clamp(32px,4.4vw,80px)] gap-y-8 dsk:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)]">
+            <div className="min-w-0">
+              <div data-hero-in="0" className="inline-flex items-center gap-2 text-[15px] text-muted">
+                <MapPin size={16} strokeWidth={2} aria-hidden="true" className="text-accent" />
+                {r.city}, {r.country}
+              </div>
+              <h1 className="mb-0 mt-4 font-display text-[clamp(52px,6.6vw,116px)] font-normal leading-[.92] [text-wrap:balance]">
+                <span className="block overflow-hidden pb-[.08em]">
+                  <span data-line className="block">
+                    {r.name}
+                  </span>
+                </span>
+              </h1>
+
+              <div data-hero-in="100" className="mt-6 flex flex-wrap items-center gap-2">
+                <TypeTag type={r.type} />
+                <span className={cn("inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-bold", vaad ? "bg-ink text-white" : "bg-paper text-ink")}>
+                  <span className={cn("h-[7px] w-[7px] rounded-full", vaad ? "bg-accent" : "bg-blue")} />
+                  {AUTHORITY_LABEL[r.authority]}
+                </span>
+                {r.level === "מהדרין" && <span className="inline-flex h-8 items-center rounded-full bg-dairy-bg px-3.5 text-sm font-bold text-blue">מהדרין</span>}
+                {reviewing && <span className="inline-flex h-8 items-center rounded-full bg-meat-bg px-3.5 text-sm font-bold text-meat">בבדיקה</span>}
+              </div>
+
+              {reviewing && (
+                <p data-hero-in="150" role="note" className="mb-0 mt-5 max-w-[560px] rounded-2xl bg-meat-bg px-4 py-3 text-base leading-[1.55] text-meat">
+                  העסק נמצא כרגע בבדיקה. מומלץ לוודא את סטטוס הכשרות לפני הביקור.
+                </p>
+              )}
+              {r.description && (
+                <p data-hero-in="200" className="mb-0 mt-6 max-w-[600px] text-[clamp(17px,1.3vw,20px)] leading-[1.65] text-muted [text-wrap:pretty]">
+                  {r.description}
+                </p>
+              )}
+
+              <div data-hero-in="300" className="mt-8 flex flex-wrap gap-2.5">
+                {actions.map((a) => (
+                  <ActionLink key={a.label} a={a} />
+                ))}
+                <ShareButton r={r} />
+              </div>
+            </div>
+
+            <div data-hero-in="150" className="relative order-first dsk:order-none">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] dsk:aspect-[5/4]">
+                <RestaurantImage r={r} />
+              </div>
+              {vaad && (
+                <span className="absolute right-4 top-4 inline-flex h-8 items-center gap-2 rounded-full bg-white px-3.5 text-[13px] text-ink shadow-[0_8px_24px_-10px_rgba(12,23,51,.45)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  בפיקוח פעיל של ועד רבני אירופה
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Certificate + how to get there */}
+          <div className="mt-[clamp(48px,6vw,96px)] grid gap-[clamp(14px,1.6vw,24px)] dsk:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)]">
+            <div data-reveal className="relative overflow-hidden rounded-[28px] bg-paper p-[clamp(22px,3vw,48px)]">
+              {/* Faint seal in the corner, like the stamp on a paper certificate. */}
+              <LogoMark className="pointer-events-none absolute -bottom-10 -left-10 h-[220px] w-[220px] opacity-[.06]" />
+              <div className="relative flex items-start justify-between gap-6">
+                <div>
+                  <div className="text-sm text-muted">{vaad ? "תעודת הכשרות" : "פרטי ההמלצה"}</div>
+                  <h2 className="m-0 mt-2 font-display text-[clamp(34px,3vw,48px)] font-normal leading-none">פרטי הכשרות</h2>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className={cn("grid h-[76px] w-[76px] flex-none place-items-center rounded-full border-[1.5px] border-dashed", vaad ? "border-accent/50" : "border-blue/40")}
+                >
+                  <span className={cn("grid h-[60px] w-[60px] place-items-center rounded-full", vaad ? "bg-ink text-white" : "bg-white text-blue")}>
+                    <LogoMark className="h-8 w-8" />
+                  </span>
+                </span>
+              </div>
+              <div className="relative mb-1 mt-6 border-t-[1.5px] border-dashed border-ink/25" />
+              <dl className="relative m-0">
+                {certRows.map((row) => (
+                  <Row key={row.k} {...row} />
+                ))}
+              </dl>
+              <div className="relative mt-1 border-t-[1.5px] border-dashed border-ink/25" />
+              <MashgiachContact r={r} />
+              {r.certImg && (
+                <a
+                  href={r.certImg}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative mt-5 inline-flex items-center gap-2 text-base font-bold text-blue hover:text-accent"
+                >
+                  <FileCheck2 size={18} strokeWidth={2} aria-hidden="true" />
+                  צפייה בתעודת הכשרות
+                </a>
+              )}
+              <p className="relative mb-0 mt-5 text-[15px] leading-[1.6] text-muted [text-wrap:pretty]">
+                {vaad
+                  ? "המסעדה בפיקוח ועד רבני אירופה. בכל ביקור אפשר לבקש לראות את תעודת הכשרות המקורית."
+                  : "המסעדה בהשגחת גוף כשרות מקומי ומופיעה כאן בהמלצת ועד רבני אירופה. בכל ביקור אפשר לבקש לראות את תעודת הכשרות."}
+              </p>
+            </div>
+
+            <div data-reveal="120" className="flex flex-col overflow-hidden rounded-[28px] bg-ink text-white">
+              <div className="relative aspect-[16/9] dsk:aspect-auto dsk:min-h-[220px] dsk:flex-1">
+                <RestaurantImage r={r} map />
+              </div>
+              <div className="p-[clamp(22px,2.6vw,40px)]">
+                <h2 className="m-0 font-display text-[clamp(30px,2.6vw,40px)] font-normal leading-none">איך מגיעים</h2>
+                <ul className="m-0 mt-5 list-none space-y-3.5 p-0">
+                  {visit.map(({ Icon, k, v, ltr }) => (
+                    <li key={k} className="flex items-start gap-3">
+                      <Icon size={18} strokeWidth={2} aria-hidden="true" className="mt-0.5 flex-none text-sky" />
+                      <span>
+                        <span className="sr-only">{k}: </span>
+                        <span className={cn("text-base leading-[1.5] text-white", ltr && "[direction:ltr] [unicode-bidi:isolate]")}>{v}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {r.maps && (
+                  <a
+                    href={r.maps}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-6 inline-flex h-12 items-center gap-2.5 rounded-full bg-white px-5 text-[15px] font-bold text-ink transition-colors duration-[250ms] hover:bg-sky hover:text-ink"
+                  >
+                    <MapPin size={17} strokeWidth={2} aria-hidden="true" />
+                    פתיחה במפות Google
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Help: wrong details, or a kashrut question about this place */}
+          <div data-reveal className="mt-[clamp(14px,1.6vw,24px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[24px] border-[1.5px] border-dashed border-ink/20 px-[clamp(20px,2.6vw,40px)] py-5">
+            <p className="m-0 text-base leading-[1.55] text-muted [text-wrap:pretty]">יש לכם שאלת כשרות על המסעדה, או שמצאתם פרט שלא מעודכן?</p>
+            <SiteLink to="/qa#ask" className="inline-flex flex-none items-center gap-2 text-base font-bold text-blue hover:text-accent">
+              <Link2 size={16} strokeWidth={2} aria-hidden="true" />
+              שאלה לרב
+            </SiteLink>
+          </div>
+        </div>
+      </section>
+
+      {nearby.length > 0 && (
+        <section aria-labelledby="nearby-title" className="relative bg-white cmp:mt-[2.5vw] cmp:bg-transparent cmp:px-[2.5vw]">
+          <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,6vw,96px)] pt-[clamp(8px,4.4vw,72px)] cmp:rounded-[32px]">
+            <div data-reveal className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <h2 id="nearby-title" className="m-0 font-display text-[clamp(40px,4.4vw,72px)] font-normal leading-[.95]">
+                עוד מסעדות <span className="text-blue">ב{sameCity ? r.city : r.country}</span>
+              </h2>
+              <button
+                type="button"
+                onClick={toCountry}
+                className="inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-ink bg-transparent px-[22px] text-[15px] font-bold text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white"
+              >
+                לכל המסעדות ב{r.country} <span aria-hidden="true">←</span>
+              </button>
+            </div>
+            <div className="mt-[clamp(24px,2.6vw,40px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,260px),1fr))] gap-[clamp(14px,1.6vw,24px)] dsk:grid-cols-4">
+              {nearby.map((x, i) => (
+                <div key={x.id} data-reveal={i * 80}>
+                  <RestaurantCard r={x} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Phones: the main action stays in reach while reading. */}
+      {actions.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-[60] flex gap-2 border-t border-ink/10 bg-white/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md cmp:hidden">
+          {actions.slice(0, 2).map((a) => (
+            <ActionLink key={a.label} a={a} className="h-12 flex-1 px-4 text-[15px]" />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function RestaurantNotFound() {
+  useKasherMotion();
+  return (
+    <section className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
+      <div className="bg-white px-[clamp(20px,4.6vw,80px)] py-[clamp(64px,9vw,140px)] text-center cmp:rounded-[32px]">
+        <h1 className="m-0 font-display text-[clamp(48px,6vw,96px)] font-normal leading-[.95]">
+          <span className="block overflow-hidden pb-[.06em]">
+            <span data-line className="block">
+              המסעדה <span className="text-blue">לא נמצאה</span>
+            </span>
+          </span>
+        </h1>
+        <p data-hero-in="100" className="mx-auto mb-0 mt-5 max-w-[460px] text-lg leading-[1.6] text-muted">
+          ייתכן שהקישור שגוי או שהמסעדה הוסרה מהרשימה. כל המסעדות המעודכנות מחכות ברשימה.
+        </p>
+        <Link
+          data-hero-in="200"
+          to="/restaurants"
+          className="mt-8 inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-[26px] text-base text-white hover:bg-blue hover:text-white"
+        >
+          לרשימת המסעדות <span aria-hidden="true">←</span>
+        </Link>
+      </div>
+    </section>
+  );
+}

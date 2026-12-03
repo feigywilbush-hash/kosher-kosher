@@ -54,7 +54,7 @@ export function Header() {
 
           <nav aria-label="ניווט ראשי" className="hidden items-center gap-[clamp(16px,2vw,34px)] dsk:flex">
             {NAV.map((n) => {
-              const active = n.href === pathname;
+              const active = n.href === pathname || pathname.startsWith(n.href + "/");
               return (
                 <SiteLink
                   key={n.label}
