@@ -215,7 +215,7 @@ export function CountryPage({ d }: { d: Destination }) {
             <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0">
               {[
                 { icon: Utensils, t: "שאלה לרב", s: `איפה אוכלים כשר ב${d.name}, ומה מותר לקנות בסופר. התשובה נשלחת אישית.`, to: "/qa", cta: "שליחת שאלה" },
-                { icon: MapPin, t: "מכירים מסעדה?", s: `ספרו לנו על מקום כשר ב${d.name} ונבדוק את ההשגחה שלו.`, to: "/restaurants#add-restaurant", cta: "הוספת מסעדה" },
+                { icon: MapPin, t: "מכירים מסעדה?", s: `ספרו לנו על מקום כשר ב${d.name} ונבדוק את ההשגחה שלו.`, to: "/join", cta: "הוספת מסעדה" },
                 { icon: ShoppingBasket, t: "מצאתם מוצר?", s: "שלחו צילום של האריזה והרכיבים, ונבדוק אם אפשר להוסיף אותו לרשימה.", to: "/products#submit-product", cta: "שליחת מוצר" },
               ].map(({ icon: Icon, t, s: sub, to, cta }) => (
                 <SiteLink key={t} to={to} className="group flex flex-col rounded-[24px] bg-paper p-[clamp(20px,2.2vw,30px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white">
@@ -294,7 +294,7 @@ export function CountryPage({ d }: { d: Destination }) {
           ) : (
             <Empty title={`עוד אין מסעדות ב${d.name} ברשימה`}>
               המדריך ל{d.name} בהכנה. נוסעים לשם? <SiteLink to="/qa" className="text-blue underline underline-offset-4">שלחו שאלה לרב</SiteLink> ונבדוק עבורכם מה כשר ביעד, או{" "}
-              <SiteLink to="/restaurants#add-restaurant" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
+              <SiteLink to="/join" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
             </Empty>
           )}
         </div>

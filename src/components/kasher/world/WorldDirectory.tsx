@@ -11,6 +11,7 @@ import { presetDirectoryCountry } from "../restaurants/Directory";
 import { restaurantPath } from "../restaurants/paths";
 import { Highlight } from "../qa/Highlight";
 import { DestinationCard } from "./DestinationCard";
+import { JoinCta } from "../JoinCta";
 import { countryPath } from "./paths";
 import { norm, searchWorld } from "./search";
 
@@ -344,26 +345,16 @@ export function WorldDirectory() {
         </div>
 
         {/* For business owners abroad */}
-        <div
-          data-reveal="0"
-          className="relative -mx-[calc(20px-2.5vw)] mt-[clamp(48px,6vw,96px)] grid items-center gap-6 overflow-hidden rounded-[28px] bg-ink px-[clamp(22px,4vw,64px)] py-[clamp(32px,4vw,64px)] text-paper cmp:mx-0 cmp:grid-cols-[1fr_auto]"
-        >
-          <div aria-hidden="true" className="pointer-events-none absolute -left-[10%] -top-[60%] aspect-square w-[min(60vw,560px)] rounded-full border border-dashed border-sky/25" />
-          <div className="relative">
-            <h2 className="m-0 font-display text-[clamp(38px,4.4vw,72px)] font-normal leading-[.95] [text-wrap:balance]">
+        <JoinCta
+          className="-mx-[calc(20px-2.5vw)] mt-[clamp(48px,6vw,96px)] cmp:mx-0"
+          title={
+            <>
               יש לכם עסק <span className="text-sky">בחו״ל?</span>
-            </h2>
-            <p className="mb-0 mt-4 max-w-[560px] text-[17px] leading-[1.6] text-mist [text-wrap:pretty]">
-              מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות.
-            </p>
-          </div>
-          <SiteLink
-            to="#contact"
-            className="relative inline-flex h-[52px] w-fit items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-[26px] font-bold text-white hover:bg-accent-hover hover:text-white"
-          >
-            <span className="font-normal">בקשת כשרות לעסק</span> <span aria-hidden="true">←</span>
-          </SiteLink>
-        </div>
+            </>
+          }
+          text="מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות."
+          cta="בקשת כשרות לעסק"
+        />
       </div>
     </section>
   );

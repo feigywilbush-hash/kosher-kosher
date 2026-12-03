@@ -187,9 +187,9 @@ export function Directory() {
             <div className="font-display text-4xl">לא נמצאו מסעדות בסינון הזה</div>
             <p className="mx-auto mb-0 mt-3 max-w-[420px] text-base leading-[1.6] text-muted">
               מכירים מסעדה כשרה שחסרה כאן?{" "}
-              <a href="#add-restaurant" className="text-blue underline underline-offset-4">
+              <SiteLink to="/join" className="text-blue underline underline-offset-4">
                 ספרו לנו עליה
-              </a>
+              </SiteLink>
             </p>
             <button type="button" onClick={reset} className="mt-6 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
               ניקוי הסינון
