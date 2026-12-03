@@ -38,6 +38,7 @@ export const DISHES: Record<string, { dish: string; type: KType; src: string }> 
 export const PLACE_IMG: Record<string, string> = {
   CY: asset("images/place-cy.jpg"), GR: asset("images/place-gr.jpg"), GB: asset("images/place-gb.jpg"),
   TH: asset("images/place-th.jpg"), HU: asset("images/place-hu.jpg"), UA: asset("images/place-ua.jpg"),
+  AE: asset("images/place-ae.jpg"),
 };
 
 /** Pin positions on world-dots.svg, in % of the 1800×690 map. */
