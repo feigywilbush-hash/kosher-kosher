@@ -1,11 +1,11 @@
 /**
  * Rabbis and supervisors of Kosher Kosher.
  * Content taken from the old site (kosher-kosher.com/rabbis).
- * Photos are still served from the old site's media host; RabbiPhoto falls back to initials if one fails.
+ * Photos live in public/images/rabbis; RabbiPhoto falls back to initials if one fails.
  */
+import { asset } from "@/components/kasher/data";
 
-const MEDIA = "https://media.base44.com/images/public/6a853f36d12db2c5835b134c/";
-const photo = (file: string) => `${MEDIA}${file}/v1/fill/w_480,h_480,al_c,q_90,enc_jpg/photo.jpg`;
+const photo = (id: string) => asset(`images/rabbis/${id}.jpg`);
 
 export type RabbiGroup = "rabbis" | "supervision";
 
@@ -36,7 +36,7 @@ export const PRESIDENT: Rabbi = {
   group: "rabbis",
   regions: ["קפריסין", "יוון"],
   bio: "הרב ידידיה כהן עומד בראש מערך הכשרות בקפריסין ויוון ומשמש כנשיא ועד רבני אירופה שע״י תפארת ישראל. אחראי על הפיקוח השוטף על העסקים, הדרכת המשגיחים ומתן מענה כשרותי לציבור המטייל והתושב בארץ ובעולם.",
-  photo: photo("047713639_Screenshot_20260907_210624_WhatsAppBusiness.jpg"),
+  photo: photo("cohen"),
 };
 
 export const RABBIS: Rabbi[] = [
@@ -47,7 +47,7 @@ export const RABBIS: Rabbi[] = [
     title: "ממייסדי הארגון",
     group: "rabbis",
     bio: "ממייסדי הארגון, בעל ידע רב בתחום הכשרות ובניהול מערכות כשרות בארץ ובעולם.",
-    photo: photo("60db6626b_--WhatsApp_-2025-10-10--012038_31582265.jpg"),
+    photo: photo("bitton"),
   },
   {
     id: "weizman",
@@ -56,7 +56,7 @@ export const RABBIS: Rabbi[] = [
     title: "יו״ר איגוד רבנים בארץ ובעולם",
     group: "rabbis",
     bio: "כהן כיו״ר המועצה הדתית חיפה, מועצה אזורית גדר מוצקין וירוחם. בעל ידע רב בניהול מועצות דתיות ורבנויות. רב מוסמך ויו״ר איגוד רבנים בארץ ובעולם.",
-    photo: photo("ef8b96caf_52.png"),
+    photo: photo("weizman"),
   },
   {
     id: "pinchasi",
@@ -65,7 +65,7 @@ export const RABBIS: Rabbi[] = [
     title: "מרבני ארגון איגוד רבנים",
     group: "rabbis",
     bio: "מחבר הספר ״כשרות למעשה״ ומרבני ארגון איגוד רבנים. מומחה כשרות עולמי ובעל ידע וניסיון רב בתחום הכשרות. מנהל מחלקת הכשרות של מבשרת ציון לשעבר.",
-    photo: photo("5f2a84939_Screenshot_20260103_230825_Outlook1.jpg"),
+    photo: photo("pinchasi"),
   },
   {
     id: "levi",
@@ -81,7 +81,7 @@ export const RABBIS: Rabbi[] = [
     initials: "י״ב",
     title: "רב ומומחה בתחום הכשרות וההלכה",
     group: "rabbis",
-    photo: photo("2b96a826d7af3e4067e5d02326ecbd31_IMG-20261119-WA0091.jpg"),
+    photo: photo("ben-shimon"),
   },
   {
     id: "avitan",
