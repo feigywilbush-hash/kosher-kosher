@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { SiteLink } from "./SiteLink";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { COUNTRIES, EASE_IO, ISRAEL_POS, MAP_POS, PLACE_IMG, asset } from "./data";
 
@@ -130,12 +131,12 @@ export function World() {
   const follow = { left: `${sx}%`, top: `${sy}%`, transition: `left .8s ${EASE_IO}, top .8s ${EASE_IO}` };
 
   const allCountries = (
-    <a
-      href="#world"
+    <SiteLink
+      to="/world"
       className="inline-flex h-[52px] items-center gap-2.5 rounded-full border-[1.5px] border-paper/40 px-[26px] font-normal text-paper transition-[background,color] duration-[250ms] hover:bg-paper hover:text-ink"
     >
       כל המדינות <span aria-hidden="true">←</span>
-    </a>
+    </SiteLink>
   );
 
   return (
