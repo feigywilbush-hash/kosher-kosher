@@ -231,7 +231,7 @@ export function ProductsDirectory() {
                 )}
               </div>
               <p className="mb-0 mt-4 max-w-[420px] text-[17px] leading-[1.6] text-muted">
-                המוצר עדיין לא נבדק. שלחו אותו לבדיקה והרבנים יחזרו אליכם עם תשובה.
+                המוצר עדיין לא נבדק. שלחו את פרטי המוצר ורבני כשר כשר יבדקו ויוסיפו למאגר במידה והמוצר כשר.
               </p>
               <button type="button" onClick={reset} className="mt-6 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
                 ניקוי הסינון
