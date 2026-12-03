@@ -10,7 +10,6 @@ import { highlightTerms, searchQa } from "./search";
 
 const ALL = "הכל";
 type TopicOpt = typeof ALL | QaTopic;
-type Sort = "relevant" | "new";
 const PER = 10;
 const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
 const TOPIC_ORDER = new Map<string, number>(QA_TOPICS.map((t, i) => [t, i]));
@@ -57,7 +56,6 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
 export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; question?: string }) => void }) {
   const [rq, setRq] = useState(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("q") ?? "" : ""));
   const [topic, setTopic] = useState<TopicOpt>(ALL);
-  const [sort, setSort] = useState<Sort>("relevant");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -69,10 +67,10 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
     const byDate = (a: QaItem, b: QaItem) => b.date.localeCompare(a.date);
     return list
       .sort((a, b) =>
-        sort === "new" ? byDate(a.item, b.item) : b.score - a.score || TOPIC_ORDER.get(a.item.topic)! - TOPIC_ORDER.get(b.item.topic)! || byDate(a.item, b.item),
+        b.score - a.score || TOPIC_ORDER.get(a.item.topic)! - TOPIC_ORDER.get(b.item.topic)! || byDate(a.item, b.item),
       )
       .map((h) => h.item);
-  }, [hits, topic, sort]);
+  }, [hits, topic]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER));
   const cur = Math.min(page, totalPages);
   const shown = filtered.slice((cur - 1) * PER, cur * PER);
@@ -176,16 +174,6 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
             onChange={withReset(setTopic)}
             options={([ALL, ...TOPICS] as TopicOpt[]).map((t) => ({ value: t, label: t === ALL ? "כל הנושאים" : t, count: topicCount(t) }))}
             className="min-w-[220px] flex-1 cmp:flex-none"
-          />
-          <FilterSelect<Sort>
-            label="מיון:"
-            value={sort}
-            onChange={withReset(setSort)}
-            options={[
-              { value: "relevant", label: q ? "הכי רלוונטי" : "לפי נושא", count: filtered.length },
-              { value: "new", label: "החדשות קודם", count: filtered.length },
-            ]}
-            className="min-w-[200px] flex-1 cmp:flex-none"
           />
         </div>
 
