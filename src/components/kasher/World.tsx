@@ -259,14 +259,14 @@ export function World() {
         </div>
 
         {/* Destination board */}
-        <div className="min-w-0 border-t border-paper/[.18]">
+        <div className="min-w-0">
           {COUNTRIES.map((c, i) => {
             const on = i === sel;
             return (
               <div
                 key={c.code}
                 className={cn(
-                  "grid w-full grid-cols-[minmax(0,1fr)_40px] items-center gap-[clamp(12px,1.4vw,20px)] rounded-xl border-b border-paper/10 px-3 py-3.5 text-paper transition-[background] duration-300",
+                  "grid w-full grid-cols-[minmax(0,1fr)_40px] items-center gap-[clamp(12px,1.4vw,20px)] rounded-xl border-b border-paper/10 first:border-t px-3 py-3.5 text-paper transition-[background] duration-300",
                   on ? "bg-blue/30" : "bg-transparent hover:bg-blue/[.22]",
                 )}
               >
