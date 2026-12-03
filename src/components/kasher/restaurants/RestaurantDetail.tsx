@@ -127,7 +127,7 @@ function ShareButton({ r }: { r: Restaurant }) {
 /** A dotted "label .... value" line, as on the kashrut certificate. */
 function Row({ k, v, tone }: { k: string; v: string; tone?: "warn" }) {
   return (
-    <div className="flex items-baseline gap-2 py-[9px] text-base">
+    <div className="flex items-baseline gap-2 py-[14px] text-base">
       <dt className="flex-none text-muted">{k}</dt>
       <span aria-hidden="true" className="min-w-[24px] flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-ink/25" />
       <dd className={cn("m-0 text-left font-bold", tone === "warn" && "text-meat")}>{v}</dd>
@@ -260,22 +260,20 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
                   <div className="text-sm text-muted">{vaad ? "תעודת הכשרות" : "פרטי ההמלצה"}</div>
                   <h2 className="m-0 mt-2 font-display text-[clamp(34px,3vw,48px)] font-normal leading-none">פרטי הכשרות</h2>
                 </div>
+                {/* Same "כשר" stamp as the dish card in the home page hero. */}
                 <span
                   aria-hidden="true"
-                  className={cn("grid h-[76px] w-[76px] flex-none place-items-center rounded-full border-[1.5px] border-dashed", vaad ? "border-accent/50" : "border-blue/40")}
+                  className="relative flex h-[88px] w-[88px] flex-none -rotate-12 flex-col items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_30px_-10px_rgba(208,65,40,.7)]"
                 >
-                  <span className={cn("grid h-[60px] w-[60px] place-items-center rounded-full", vaad ? "bg-ink text-white" : "bg-white text-blue")}>
-                    <LogoMark className="h-8 w-8" />
-                  </span>
+                  <span className="absolute inset-1.5 rounded-full border border-dashed border-white/75" />
+                  <span className="font-display text-[32px] leading-none">כשר</span>
                 </span>
               </div>
-              <div className="relative mb-1 mt-6 border-t-[1.5px] border-dashed border-ink/25" />
-              <dl className="relative m-0">
+              <dl className="relative m-0 mt-6">
                 {certRows.map((row) => (
                   <Row key={row.k} {...row} />
                 ))}
               </dl>
-              <div className="relative mt-1 border-t-[1.5px] border-dashed border-ink/25" />
               <MashgiachContact r={r} />
               {r.certImg && (
                 <a
