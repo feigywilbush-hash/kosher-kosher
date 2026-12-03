@@ -50,7 +50,7 @@ export const RABBIS: Rabbi[] = [
     group: "rabbis",
     bio: "ממייסדי הארגון, בעל ידע רב בתחום הכשרות ובניהול מערכות כשרות בארץ ובעולם.",
     photo: photo("bitton"),
-    face: { x: 0.44, y: 0.36, zoom: 2 },
+    face: { x: 0.45, y: 0.4, zoom: 1.3 },
   },
   {
     id: "weizman",
@@ -60,7 +60,7 @@ export const RABBIS: Rabbi[] = [
     group: "rabbis",
     bio: "כהן כיו״ר המועצה הדתית חיפה, מועצה אזורית גדר מוצקין וירוחם. בעל ידע רב בניהול מועצות דתיות ורבנויות. רב מוסמך ויו״ר איגוד רבנים בארץ ובעולם.",
     photo: photo("weizman"),
-    face: { x: 0.5, y: 0.5, zoom: 1.3 },
+    face: { x: 0.5, y: 0.5, zoom: 1.05 },
   },
   {
     id: "pinchasi",
@@ -70,7 +70,7 @@ export const RABBIS: Rabbi[] = [
     group: "rabbis",
     bio: "מחבר הספר ״כשרות למעשה״ ומרבני ארגון איגוד רבנים. מומחה כשרות עולמי ובעל ידע וניסיון רב בתחום הכשרות. מנהל מחלקת הכשרות של מבשרת ציון לשעבר.",
     photo: photo("pinchasi"),
-    face: { x: 0.43, y: 0.45, zoom: 1.6 },
+    face: { x: 0.45, y: 0.45, zoom: 1.15 },
   },
   {
     id: "levi",
@@ -87,7 +87,7 @@ export const RABBIS: Rabbi[] = [
     title: "רב ומומחה בתחום הכשרות וההלכה",
     group: "rabbis",
     photo: photo("ben-shimon"),
-    face: { x: 0.7, y: 0.32, zoom: 2.6 },
+    face: { x: 0.68, y: 0.4, zoom: 1.6 },
   },
   {
     id: "avitan",
