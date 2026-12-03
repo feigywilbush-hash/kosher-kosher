@@ -5,7 +5,8 @@
  */
 export type Region = "אירופה" | "אסיה" | "המזרח התיכון";
 
-export type City = { name: string; aliases: string[] };
+/** at: [lat, lon] of the town centre, used to list supermarket branches near it. */
+export type City = { name: string; aliases: string[]; at?: [number, number] };
 
 export type Destination = {
   code: string;
@@ -66,12 +67,12 @@ export const DESTINATIONS: Destination[] = [
     region: "אסיה",
     aliases: ["תאילנד", "thailand", "תיילנד", "טאילנד", "תאלנד"],
     cities: [
-      { name: "קוסמוי", aliases: ["koh samui", "ko samui", "samui", "קוסמוי", "קו סמוי", "קוסאמוי", "קו סאמוי", "סמוי"] },
-      { name: "קראבי", aliases: ["krabi", "קראבי", "קרבי", "אאו ננג", "ao nang"] },
-      { name: "פוקט", aliases: ["phuket", "פוקט", "פוקאט"] },
-      { name: "בנגקוק", aliases: ["bangkok", "בנגקוק", "בנקוק", "ח'אוסן", "khao san"] },
-      { name: "קופנגן", aliases: ["koh phangan", "ko phangan", "phangan", "קופנגן", "קו פנגן", "פנגן"] },
-      { name: "צ׳אנג מאי", aliases: ["chiang mai", "צאנג מאי", "צ'אנג מאי", "צ׳יאנג מאי"] },
+      { name: "קוסמוי", aliases: ["koh samui", "ko samui", "samui", "קוסמוי", "קו סמוי", "קוסאמוי", "קו סאמוי", "סמוי"], at: [9.512, 100.013] },
+      { name: "קראבי", aliases: ["krabi", "קראבי", "קרבי", "אאו ננג", "ao nang"], at: [8.05, 98.91] },
+      { name: "פוקט", aliases: ["phuket", "פוקט", "פוקאט"], at: [7.88, 98.39] },
+      { name: "בנגקוק", aliases: ["bangkok", "בנגקוק", "בנקוק", "ח'אוסן", "khao san"], at: [13.756, 100.502] },
+      { name: "קופנגן", aliases: ["koh phangan", "ko phangan", "phangan", "קופנגן", "קו פנגן", "פנגן"], at: [9.73, 100.03] },
+      { name: "צ׳אנג מאי", aliases: ["chiang mai", "צאנג מאי", "צ'אנג מאי", "צ׳יאנג מאי"], at: [18.79, 98.98] },
     ],
     blurb: "היעד עם הכי הרבה מקומות בפיקוח, ורשימת מוצרים מאושרים לסופר.",
     img: "images/place-th.jpg",

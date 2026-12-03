@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
 import { PRODUCTS } from "@/data/products";
 import { asset } from "../data";
 import { SiteLink } from "../SiteLink";
-import { presetDirectoryCountry } from "../restaurants/Directory";
+import { countryPath } from "./paths";
 import { citiesWithRestaurants, restaurantsIn } from "./search";
 
 const DOTS = `url(${asset("images/world-dots.svg")})`;
@@ -30,18 +30,11 @@ function DestinationImage({ d }: { d: Destination }) {
  * otherwise it says the guide is being prepared and points to the rabbi.
  */
 export function DestinationCard({ d, highlight }: { d: Destination; highlight?: string }) {
-  const navigate = useNavigate();
   const rests = restaurantsIn(d.name);
   const products = PRODUCTS.filter((p) => p.country === d.name).length;
   const cities = citiesWithRestaurants(d.name);
   const live = rests.length > 0;
   const vaad = rests.filter((r) => r.authority === "vaad").length;
-
-  const toRestaurants = (e: React.MouseEvent) => {
-    e.preventDefault();
-    presetDirectoryCountry(d.name);
-    navigate("/restaurants");
-  };
 
   // Cities with places first (with counts), then the other known cities.
   const cityLine = [
@@ -67,12 +60,12 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
             </span>
           </div>
           <div className="truncate text-[13px] text-muted">{d.cities.map((c) => c.name).join(" · ")}</div>
-          <SiteLink
-            to="/qa"
+          <Link
+            to={countryPath(d)}
             className="mt-1 inline-flex w-fit items-center gap-2 text-[14px] text-ink outline-none after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-blue focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
           >
-            שאלו את הרב לפני הנסיעה <span aria-hidden="true">←</span>
-          </SiteLink>
+            לעמוד היעד <span aria-hidden="true">←</span>
+          </Link>
         </div>
       </article>
     );
@@ -104,13 +97,12 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
         <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
           <h3 className="m-0 font-display text-[clamp(34px,3vw,44px)] font-normal leading-[.95] text-white">
             {live ? (
-              <a
-                href="/restaurants"
-                onClick={toRestaurants}
+              <Link
+                to={countryPath(d)}
                 className="text-white outline-none after:absolute after:inset-0 after:rounded-[24px] after:content-[''] hover:text-white focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
               >
                 {d.name}
-              </a>
+              </Link>
             ) : (
               d.name
             )}
@@ -164,10 +156,10 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
                 aria-hidden="true"
                 className="inline-flex items-center gap-2 text-[15px] font-normal text-ink transition-colors duration-[250ms] group-hover:text-blue [&>span]:transition-transform [&>span]:duration-300 group-hover:[&>span]:-translate-x-1"
               >
-                למסעדות ב{d.name} <span>←</span>
+                כל הכשר ב{d.name} <span>←</span>
               </span>
               {products > 0 && (
-                <SiteLink to="/products" className="relative z-[2] text-[14px] text-muted underline underline-offset-4 hover:text-blue">
+                <SiteLink to={`${countryPath(d)}#products`} className="relative z-[2] text-[14px] text-muted underline underline-offset-4 hover:text-blue">
                   מוצרים לסופר
                 </SiteLink>
               )}
