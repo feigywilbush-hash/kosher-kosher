@@ -309,16 +309,6 @@ export function ClaimForm() {
               </div>
             ))}
           </dl>
-
-          <a
-            href="#my-claims"
-            className="mt-8 flex h-[54px] w-fit items-center gap-3 rounded-full bg-sky pe-2 ps-[22px] text-base text-ink transition-colors duration-[250ms] hover:bg-white hover:text-ink"
-          >
-            מעקב אחרי תביעה שהוגשה
-            <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-ink/10 text-xl">
-              ←
-            </span>
-          </a>
         </div>
 
         <div data-reveal="150" className="rounded-[32px] bg-paper p-[clamp(20px,3vw,44px)] pt-9 text-ink cmp:rounded-[28px] cmp:bg-white cmp:pt-[clamp(20px,3vw,44px)] cmp:shadow-[0_40px_80px_-40px_rgba(5,11,30,.8)]">
