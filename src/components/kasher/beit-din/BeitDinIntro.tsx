@@ -93,9 +93,6 @@ export function BeitDinIntro() {
               <a href="#claim" className="inline-flex h-14 items-center gap-2.5 rounded-full bg-accent px-[30px] text-base text-white hover:bg-accent-hover hover:text-white">
                 הגשת תביעה <span aria-hidden="true">←</span>
               </a>
-              <a href="#my-claims" className="inline-flex h-14 items-center rounded-full border-[1.5px] border-ink px-[26px] font-bold text-ink hover:bg-ink hover:text-white">
-                התביעות שלי
-              </a>
             </div>
           </div>
         </div>
