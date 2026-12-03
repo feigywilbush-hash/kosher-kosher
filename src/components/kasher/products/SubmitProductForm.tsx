@@ -66,7 +66,7 @@ export function SubmitProductForm({ compact = false, initialQuery = "", initialC
           <span className="grid h-[104px] w-[104px] place-items-center rounded-full bg-blue font-display text-[34px] text-white">התקבל</span>
         </span>
         <h3 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">תודה, המוצר נשלח לבדיקה</h3>
-        <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">רבני הוועד יבדקו את המוצר ויחזרו אליכם עם תשובה בטלפון שהשארתם.</p>
+        <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">רבני הוועד יבדקו את המוצר ויחזרו אליכם עם תשובה בטלפון או באימייל שהשארתם.</p>
         <button type="button" onClick={() => {
             setSent(false);
             setFiles(0);
@@ -118,7 +118,10 @@ export function SubmitProductForm({ compact = false, initialQuery = "", initialC
       <Field id={id("phone")} label="טלפון / וואטסאפ" required>
         <input id={id("phone")} name="phone" type="tel" required autoComplete="tel" dir="ltr" className={cn(input, "text-right")} />
       </Field>
-      <Field id={id("notes")} label="הערות" className="cmp:col-span-2">
+      <Field id={id("email")} label="אימייל">
+        <input id={id("email")} name="email" type="email" autoComplete="email" dir="ltr" className={cn(input, "text-right")} />
+      </Field>
+      <Field id={id("notes")} label="הערות">
         <input id={id("notes")} name="notes" placeholder="איפה קניתם, סמל כשרות על האריזה…" className={input} />
       </Field>
 

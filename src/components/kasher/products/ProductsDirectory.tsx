@@ -114,9 +114,7 @@ export function ProductsDirectory() {
           </h1>
           <div data-hero-in="100" className="w-[min(100%,420px)] dsk:mb-[calc(clamp(68px,11vw,196px)*0.107-11px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים.
-              <br />
-              המוצרים מאושרים בכשרות רגילה ולימות השנה בלבד (לא לפסח). מוצרי חלב מאושרים לאוכלי חלב נכרי.
+              מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים. המוצרים מאושרים בכשרות רגילה ולימות השנה בלבד (לא לפסח). מוצרי חלב מאושרים לאוכלי חלב נכרי.
             </p>
           </div>
         </div>
@@ -195,10 +193,10 @@ export function ProductsDirectory() {
             className="min-w-[190px] flex-1 cmp:flex-none"
           />
           <FilterSelect
-            label="מוצר:"
+            label="קטגוריה:"
             value={cat}
             onChange={withReset(setCat)}
-            options={[ALL, ...CATEGORIES].map((c) => ({ value: c, label: c === ALL ? "כל המוצרים" : c, count: countBy("cat", (p) => c === ALL || p.category === c) }))}
+            options={[ALL, ...CATEGORIES].map((c) => ({ value: c, label: c === ALL ? "כל הקטגוריות" : c, count: countBy("cat", (p) => c === ALL || p.category === c) }))}
             className="min-w-[190px] flex-1 cmp:flex-none"
           />
         </div>

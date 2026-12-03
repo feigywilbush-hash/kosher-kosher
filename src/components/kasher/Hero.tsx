@@ -5,15 +5,15 @@ import { HERO_COUNTRIES as COUNTRIES, DISHES, EASE_IO, TYPE_C, TYPE_DOT, asset }
 import { SiteLink } from "./SiteLink";
 
 const MODES = [
-  { id: "product", label: "בדיקת מוצר" },
-  { id: "restaurant", label: "חיפוש מסעדה" },
+  { id: "product", label: "בדיקת מוצר", href: "/products" },
+  { id: "restaurant", label: "חיפוש מסעדה", href: "/restaurants" },
 ] as const;
 
 const LINKS = [
-  { t: "מוצרים כשרים", d: "בדיקה בסריקת ברקוד", href: "#scan" },
+  { t: "מוצרים כשרים", d: "בדיקה בסריקת ברקוד", href: "/products" },
   { t: "מסעדות כשרות", d: "לפי עיר וסוג", href: "/restaurants" },
-  { t: "כשרות בעולם", d: "יעדים ורבנים בחו״ל", href: "#world" },
-  { t: "שאלות ותשובות", d: "שאלו את הרב", href: "#qa" },
+  { t: "כשרות בעולם", d: "יעדים ורבנים בחו״ל", href: "/world" },
+  { t: "שאלות ותשובות", d: "שאלו את הרב", href: "/qa" },
 ];
 
 const N = COUNTRIES.length;
@@ -64,7 +64,6 @@ function StripIcon({ k }: { k: number }) {
 
 export function Hero() {
   const reduced = useReducedMotion();
-  const [mode, setMode] = useState<(typeof MODES)[number]["id"]>("product");
   const [wIdx, setWIdx] = useState(0);
   const [wRot, setWRot] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -192,21 +191,21 @@ export function Hero() {
 
             <div data-hero-in="400" className="hidden max-[1210px]:order-4 cmp:block mt-[clamp(24px,2.6vw,38px)] max-[1210px]:mt-0 w-full max-w-[600px]">
               <div role="group" aria-label="סוג חיפוש" className="mb-3.5 flex flex-col gap-2.5 cmp:flex-row">
-                {MODES.map((m) => {
-                  const on = mode === m.id;
+                {MODES.map((m, i) => {
+                  const on = i === 0;
                   return (
-                    <button
+                    <SiteLink
                       key={m.id}
-                      type="button"
-                      onClick={() => setMode(m.id)}
-                      aria-pressed={on}
+                      to={m.href}
                       className={cn(
-                        "h-[54px] w-full cmp:w-auto cursor-pointer rounded-full border-[1.5px] px-[30px] text-[17px] font-normal transition-[background,color] duration-[250ms]",
-                        on ? "border-ink bg-ink text-white" : "border-ink/20 bg-transparent text-ink",
+                        "grid h-[54px] w-full cmp:w-auto place-items-center rounded-full border-[1.5px] px-[30px] text-[17px] font-normal transition-[background,color] duration-[250ms]",
+                        on
+                          ? "border-ink bg-ink text-white hover:border-blue hover:bg-blue hover:text-white"
+                          : "border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white",
                       )}
                     >
                       {m.label}
-                    </button>
+                    </SiteLink>
                   );
                 })}
               </div>

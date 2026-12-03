@@ -74,7 +74,7 @@
 @media (max-width: 759px) {
   body:has(#add-restaurant) #contact,
   body:has(#submit-product) #contact,
-  body:has(#my-claims) #contact {
+  body:has(#claim) #contact {
     --footer-top: #fff;
   }
 }

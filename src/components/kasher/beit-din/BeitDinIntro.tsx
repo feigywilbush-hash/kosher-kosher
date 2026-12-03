@@ -93,31 +93,20 @@ export function BeitDinIntro() {
               <a href="#claim" className="inline-flex h-14 items-center gap-2.5 rounded-full bg-accent px-[30px] text-base text-white hover:bg-accent-hover hover:text-white">
                 הגשת תביעה <span aria-hidden="true">←</span>
               </a>
-              <a href="#my-claims" className="inline-flex h-14 items-center rounded-full border-[1.5px] border-ink px-[26px] font-bold text-ink hover:bg-ink hover:text-white">
-                התביעות שלי
-              </a>
             </div>
           </div>
         </div>
 
         {/* Quick facts strip */}
-        <dl data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mb-0 mt-[clamp(40px,4.4vw,72px)] grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-ink/[.08] cmp:mx-0 cmp:grid-cols-3">
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
+        <dl data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mb-0 mt-[clamp(40px,4.4vw,72px)] grid grid-cols-1 gap-px overflow-hidden rounded-[24px] bg-ink/[.08] cmp:mx-0 cmp:grid-cols-2">
+          <div className="flex flex-col gap-1.5 bg-paper px-6 py-7">
             <dt className="text-sm text-muted">תחומי דיון</dt>
             <dd className="m-0 text-lg font-bold">{AREAS.join(" · ")}</dd>
           </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
+          <div className="flex flex-col gap-1.5 bg-paper px-6 py-7">
             <dt className="text-sm text-muted">אגרת בית הדין</dt>
             <dd className="m-0 text-lg font-bold">
               <span dir="ltr" className="tabular-nums">{FEE}</span> <span className="font-normal text-muted">· משולמת רק אחרי אישור התביעה</span>
-            </dd>
-          </div>
-          <div className="flex flex-col gap-1.5 bg-paper px-6 py-5">
-            <dt className="text-sm text-muted">פסקי דין</dt>
-            <dd className="m-0 text-lg font-bold">
-              <a href="#rulings" className="text-blue hover:text-accent">
-                למאגר פסקי הדין ←
-              </a>
             </dd>
           </div>
         </dl>
@@ -159,7 +148,6 @@ export function BeitDinIntro() {
             <h2 data-reveal="0" className="m-0 font-display text-[clamp(44px,5vw,84px)] font-normal leading-[.92]">
               איך מגישים <span className="text-blue">תביעה</span>
             </h2>
-            <p data-reveal="100" className="m-0 max-w-[400px] text-[17px] leading-[1.6] text-muted">ארבעה שלבים, מהטופס ועד כתב תביעה רשמי. האגרה משולמת רק אחרי שבית הדין אישר את התביעה.</p>
           </div>
           <ol className="m-0 mt-[clamp(24px,3vw,44px)] grid list-none grid-cols-1 border-t border-ink/[.16] p-0 cmp:grid-cols-2 dsk:grid-cols-4">
             {STEPS.map((s, i) => (

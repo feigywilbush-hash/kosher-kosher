@@ -4,6 +4,13 @@ import { CameraOff, X } from "lucide-react";
 
 type Status = "starting" | "scanning" | "denied" | "unavailable";
 
+const CORNERS = [
+  "right-0 top-0 border-r-4 border-t-4 rounded-tr-[14px]",
+  "left-0 top-0 border-l-4 border-t-4 rounded-tl-[14px]",
+  "bottom-0 right-0 border-b-4 border-r-4 rounded-br-[14px]",
+  "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-[14px]",
+];
+
 /** Retail barcodes on grocery packs. */
 const FORMATS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"];
 
@@ -115,63 +122,85 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
   return createPortal(
     <div dir="rtl" lang="he" data-lenis-prevent className="fixed inset-0 z-[100] grid place-items-center p-4 font-body">
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-[6px]" />
-      <div role="dialog" aria-modal="true" aria-label="סריקת ברקוד" className="relative flex w-full max-w-[480px] flex-col overflow-hidden rounded-[28px] bg-ink text-paper shadow-[0_40px_80px_-30px_rgba(5,11,30,.9)]">
-      <div className="flex items-center justify-between px-5 pb-3 pt-5">
-        <div>
-          <div className="font-display text-[32px] leading-none">סריקת ברקוד</div>
-          <div className="mt-1 text-sm text-mist">כוונו את המצלמה לפסים שעל האריזה</div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="סריקת ברקוד"
+        className="relative flex max-h-[calc(100dvh-32px)] w-full max-w-[520px] flex-col overflow-y-auto rounded-[32px] bg-paper text-ink shadow-[0_40px_80px_-30px_rgba(5,11,30,.9)]"
+      >
+        <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6 cmp:px-7 cmp:pt-7">
+          <div>
+            <h2 className="m-0 font-display text-[clamp(38px,6vw,52px)] font-normal leading-[.95]">
+              סריקת <span className="text-blue">ברקוד</span>
+            </h2>
+            <p className="m-0 mt-2 text-base leading-[1.5] text-muted">כוונו את המצלמה לפסים שעל האריזה</p>
+          </div>
+          <button
+            ref={closeBtn}
+            type="button"
+            onClick={onClose}
+            aria-label="סגירת הסורק"
+            className="grid h-12 w-12 flex-none cursor-pointer place-items-center rounded-full border-[1.5px] border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white"
+          >
+            <X size={22} strokeWidth={2} />
+          </button>
         </div>
-        <button
-          ref={closeBtn}
-          type="button"
-          onClick={onClose}
-          aria-label="סגירת הסורק"
-          className="grid h-12 w-12 cursor-pointer place-items-center rounded-full border-none bg-paper/10 text-paper hover:bg-paper hover:text-ink"
-        >
-          <X size={22} strokeWidth={2} />
-        </button>
-      </div>
 
-      <div className="relative mx-4 aspect-[4/3] overflow-hidden rounded-[20px] bg-black">
-        <video ref={video} playsInline muted className="absolute inset-0 h-full w-full object-cover" />
-        {status === "scanning" && (
+        {/* Camera panel in the look of the home page barcode section: blue grid, white corner brackets, red laser. */}
+        <div className="relative mx-4 aspect-[4/3] overflow-hidden rounded-[28px] bg-blue cmp:mx-6">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              backgroundImage: "linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px)",
+              backgroundSize: "44px 44px",
+            }}
+          />
+          <video ref={video} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${status === "scanning" ? "" : "opacity-0"}`} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
-            {/* Viewfinder: dims everything outside the frame, red scan line runs inside it. */}
-            <div className="relative h-[42%] w-[80%] rounded-[22px] shadow-[0_0_0_2000px_rgba(12,23,51,.55)]">
-              <span className="absolute inset-0 rounded-[22px] border-[3px] border-paper/90" />
-              <span className="kk-scan absolute inset-x-4 h-[2px] rounded-full bg-accent shadow-[0_0_14px_2px_rgba(208,65,40,.8)]" />
+            <div className={`relative h-[52%] w-[80%] ${status === "scanning" ? "shadow-[0_0_0_2000px_rgba(35,70,211,.45)]" : ""} rounded-[14px]`}>
+              {CORNERS.map((c) => (
+                <span key={c} className={`absolute h-10 w-10 border-white ${c}`} />
+              ))}
+              {status !== "denied" && status !== "unavailable" && (
+                <span className="kk-scan absolute inset-x-3 h-0.5 rounded-sm bg-[#FF5A3C] shadow-[0_0_12px_3px_rgba(255,90,60,.75),0_0_40px_8px_rgba(208,65,40,.35)]" />
+              )}
             </div>
           </div>
-        )}
-        {status === "starting" && <div className="absolute inset-0 grid place-items-center text-mist">פותחים את המצלמה…</div>}
-        {(status === "denied" || status === "unavailable") && (
-          <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center">
-            <CameraOff size={44} strokeWidth={1.6} className="text-sky" aria-hidden="true" />
-            <div className="font-display text-[30px] leading-tight">{status === "denied" ? "אין גישה למצלמה" : "המצלמה לא זמינה"}</div>
-            <p className="m-0 max-w-[340px] text-base leading-[1.6] text-mist">
-              {status === "denied" ? "אשרו גישה למצלמה בהגדרות הדפדפן ונסו שוב, או הקלידו את המספר שמתחת לפסים." : "אפשר להקליד את המספר שמתחת לפסים."}
-            </p>
-          </div>
-        )}
-      </div>
+          {status === "starting" && <div className="absolute inset-x-0 bottom-5 text-center text-sm text-white/85">פותחים את המצלמה…</div>}
+          {(status === "denied" || status === "unavailable") && (
+            <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center text-white">
+              <CameraOff size={40} strokeWidth={1.6} aria-hidden="true" />
+              <div className="font-display text-[30px] leading-tight">{status === "denied" ? "אין גישה למצלמה" : "המצלמה לא זמינה"}</div>
+              <p className="m-0 max-w-[320px] text-[15px] leading-[1.6] text-white/85">
+                {status === "denied" ? "אשרו גישה למצלמה בהגדרות הדפדפן ונסו שוב, או הקלידו את המספר שמתחת לפסים." : "אפשר להקליד את המספר שמתחת לפסים."}
+              </p>
+            </div>
+          )}
+        </div>
 
-      <form onSubmit={submitManual} className="flex gap-2 p-4">
-        <label htmlFor="scan-manual" className="sr-only">
-          הקלדת ברקוד
-        </label>
-        <input
-          id="scan-manual"
-          inputMode="numeric"
-          dir="ltr"
-          value={manual}
-          onChange={(e) => setManual(e.target.value)}
-          placeholder="או הקלידו את מספר הברקוד"
-          className="h-14 min-w-0 flex-1 rounded-full border-[1.5px] border-paper/20 bg-paper/10 px-5 text-right font-body tabular-nums text-[17px] text-paper outline-none placeholder:font-body placeholder:text-mist focus:border-sky"
-        />
-        <button type="submit" className="h-14 flex-none cursor-pointer rounded-full border-none bg-accent px-6 text-base text-white hover:bg-accent-hover">
-          חיפוש
-        </button>
-      </form>
+        <form onSubmit={submitManual} className="px-4 pb-6 pt-5 cmp:px-6 cmp:pb-7">
+          <label htmlFor="scan-manual" className="mb-2.5 block text-sm font-bold">
+            או הקלידו את מספר הברקוד
+          </label>
+          <div className="flex gap-2.5">
+            <input
+              id="scan-manual"
+              inputMode="numeric"
+              autoComplete="off"
+              value={manual}
+              onChange={(e) => setManual(e.target.value)}
+              placeholder="7290000123456"
+              className="h-14 min-w-0 flex-1 rounded-[18px] border-[1.5px] border-ink/[.18] bg-white px-5 text-right font-mono text-[19px] tracking-[.12em] text-ink outline-none [direction:ltr] placeholder:text-ink/30 focus:border-blue"
+            />
+            <button
+              type="submit"
+              className="flex h-14 flex-none cursor-pointer items-center gap-2 rounded-[18px] border-none bg-accent px-6 text-base font-bold text-white hover:bg-accent-hover"
+            >
+              בדיקה <span aria-hidden="true">←</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>,
     document.body,

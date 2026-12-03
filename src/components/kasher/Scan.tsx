@@ -1,12 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const TEETH = 24;
-const ZIG = (() => {
-  const pts = ["0 0", "100% 0"];
-  for (let i = TEETH; i >= 0; i--) pts.push(`${((i / TEETH) * 100).toFixed(2)}% ${i % 2 === 0 ? "calc(100% - 10px)" : "100%"}`);
-  return `polygon(${pts.join(",")})`;
-})();
+const BarcodeScanner = lazy(() => import("./products/BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
 
 const CORNERS = [
   "right-0 top-0 border-r-4 border-t-4 rounded-tr-[14px]",
@@ -26,99 +21,38 @@ function makeBars(code: string) {
   });
 }
 
-function Receipt({ code, onReset }: { code: string; onReset: () => void }) {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLDivElement>(null);
-  const stampRef = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (reduced) return;
-    ref.current?.animate([{ transform: "translateY(60px) rotate(4deg)", opacity: 0 }, { transform: "translateY(0) rotate(-2deg)", opacity: 1 }], { duration: 650, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
-    stampRef.current?.animate(
-      [{ transform: "rotate(-34deg) scale(2.6)", opacity: 0 }, { transform: "rotate(-10deg) scale(.94)", opacity: 1, offset: 0.75 }, { transform: "rotate(-12deg) scale(1)", opacity: 1 }],
-      { duration: 520, delay: 420, easing: "cubic-bezier(.6,0,.4,1)", fill: "both" },
-    );
-  }, [reduced]);
-
-  const rows = [
-    { k: "ברקוד", v: code }, { k: "מוצר", v: "חטיף תירס" }, { k: "יצרן", v: "שם היצרן" },
-    { k: "סוג", v: "פרווה" }, { k: "השגחה", v: "חותם · מהדרין" }, { k: "בתוקף עד", v: "אלול תשפ״ז" },
-  ];
-
-  return (
-    <div className="absolute inset-0 grid place-items-center bg-ink/[.28] p-6">
-      <div
-        ref={ref}
-        className="relative w-[min(100%,380px)] -rotate-2 bg-white px-7 pb-[46px] pt-7 text-ink shadow-[0_30px_60px_rgba(5,11,30,.4)]"
-        style={{ clipPath: ZIG }}
-      >
-        <div className="flex items-baseline justify-between">
-          <span className="font-display text-[30px]">תוצאת בדיקה</span>
-          <span className="rounded-full border border-ink/20 px-2.5 py-[3px] text-xs font-bold text-muted">נתוני דוגמה</span>
-        </div>
-        <div className="mb-2 mt-4 border-t-[1.5px] border-dashed border-ink/30" />
-        {rows.map((r) => (
-          <div key={r.k} className="flex items-baseline gap-2 py-[7px] text-[15px]">
-            <span className="text-muted">{r.k}</span>
-            <span aria-hidden="true" className="flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-ink/30" />
-            <span className="font-bold">{r.v}</span>
-          </div>
-        ))}
-        <div className="mb-3.5 mt-3 border-t-[1.5px] border-dashed border-ink/30" />
-        <button type="button" onClick={onReset} className="cursor-pointer border-none bg-transparent py-2 text-[15px] font-bold text-blue">
-          בדיקה נוספת ←
-        </button>
-        <span
-          ref={stampRef}
-          aria-hidden="true"
-          className="absolute bottom-[42px] left-[22px] flex h-[104px] w-[104px] -rotate-12 flex-col items-center justify-center rounded-full border-4 border-accent text-accent mix-blend-multiply"
-        >
-          <span className="absolute inset-1.5 rounded-full border border-accent" />
-          <span className="font-display text-[30px] leading-none">מאושר</span>
-          <span className="mt-0.5 text-[10px] font-bold tracking-[.14em]">פרווה · מהדרין</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export function Scan() {
-  const [barcode, setBarcode] = useState("7290000123456");
-  const [scan, setScan] = useState<"idle" | "scanning" | "done">("idle");
+  const [barcode, setBarcode] = useState("");
+  const [camera, setCamera] = useState(false);
+  const navigate = useNavigate();
   const laserRef = useRef<HTMLSpanElement>(null);
-  const laserAnim = useRef<Animation | null>(null);
-  const timer = useRef<number>();
 
   useEffect(() => {
-    laserAnim.current =
-      laserRef.current?.animate(
-        [
-          { top: "0%", transform: "scaleY(1)" },
-          { top: "100%", transform: "scaleY(1)", offset: 0.5 },
-          { top: "100%", transform: "scaleY(-1)", offset: 0.5001 },
-          { top: "0%", transform: "scaleY(-1)" },
-        ],
-        { duration: 2600, iterations: Infinity, easing: "linear" },
-      ) ?? null;
-    return () => {
-      laserAnim.current?.cancel();
-      clearTimeout(timer.current);
-    };
+    const anim = laserRef.current?.animate(
+      [
+        { top: "0%", transform: "scaleY(1)" },
+        { top: "100%", transform: "scaleY(1)", offset: 0.5 },
+        { top: "100%", transform: "scaleY(-1)", offset: 0.5001 },
+        { top: "0%", transform: "scaleY(-1)" },
+      ],
+      { duration: 2600, iterations: Infinity, easing: "linear" },
+    );
+    return () => anim?.cancel();
   }, []);
 
-  const runScan = (e?: React.FormEvent | React.MouseEvent) => {
-    e?.preventDefault();
-    if (scan === "scanning") return;
-    setScan("scanning");
-    if (laserAnim.current) laserAnim.current.playbackRate = 3.2;
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      setScan("done");
-      if (laserAnim.current) laserAnim.current.playbackRate = 1;
-    }, 1700);
+  /** Runs the search on the products page and lands on its results. */
+  const search = (q: string) => {
+    const v = q.trim();
+    navigate(v ? `/products?q=${encodeURIComponent(v)}#prod-results` : "/products#prod-results");
+  };
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    search(barcode);
   };
 
-  const bars = useMemo(() => makeBars(barcode), [barcode]);
-  const bc = barcode || "0000000000000";
+  const digits = barcode.replace(/\D/g, "");
+  const bars = useMemo(() => makeBars(digits || "7290000123456"), [digits]);
+  const bc = digits || "7290000123456";
   const shown = bc.length === 13 ? `${bc[0]} ${bc.slice(1, 7)} ${bc.slice(7)}` : bc;
 
   return (
@@ -131,22 +65,20 @@ export function Scan() {
           <p className="mb-0 mt-[22px] max-w-[520px] text-lg leading-[1.65] text-muted [text-wrap:pretty]">
             מקלידים או סורקים את הברקוד שעל האריזה, ומקבלים מיד את סטטוס הכשרות, סוג המוצר (בשרי, חלבי או פרווה) והגורם המשגיח.
           </p>
-          <form onSubmit={runScan} className="mt-9 max-w-[560px]">
+          <form onSubmit={onSubmit} className="mt-9 max-w-[560px]">
             <label htmlFor="barcode-in" className="mb-2.5 block text-sm font-bold">
-              מספר הברקוד
+              מספר ברקוד או שם המוצר
             </label>
             <div className="flex gap-2.5">
               <input
                 id="barcode-in"
                 value={barcode}
-                onChange={(e) => {
-                  setBarcode(e.target.value.replace(/\D/g, "").slice(0, 14));
-                  setScan("idle");
-                }}
-                inputMode="numeric"
+                onChange={(e) => setBarcode(e.target.value.slice(0, 60))}
+                type="search"
+                enterKeyHint="search"
+                placeholder="7290000123456"
                 autoComplete="off"
-                maxLength={14}
-                className="h-16 min-w-0 flex-1 rounded-[18px] border-[1.5px] border-ink/[.18] bg-white px-[22px] text-right font-mono text-[22px] tracking-[.14em] text-ink outline-none [direction:ltr] focus:border-blue"
+                className="h-16 min-w-0 flex-1 rounded-[18px] border-[1.5px] border-ink/[.18] bg-white px-[22px] text-right text-[20px] text-ink outline-none placeholder:font-mono placeholder:tracking-[.14em] placeholder:text-ink/30 focus:border-blue"
               />
               <button
                 type="submit"
@@ -158,15 +90,12 @@ export function Scan() {
             <div className="mt-4 flex flex-wrap items-center gap-5">
               <button
                 type="button"
-                onClick={runScan}
+                onClick={() => setCamera(true)}
                 className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-ink bg-transparent px-5 text-[15px] font-bold text-ink hover:bg-ink hover:text-white"
               >
                 <span aria-hidden="true" className="h-3 w-4 rounded-[3px] border-2 border-current" />
                 סריקה במצלמה
               </button>
-              <a href="#contact" className="text-[15px] text-navy underline underline-offset-4">
-                המוצר לא במאגר? שלחו צילום
-              </a>
             </div>
           </form>
           <ol className="m-0 mt-12 grid max-w-[560px] list-none grid-cols-3 gap-4 p-0" />
@@ -201,9 +130,19 @@ export function Scan() {
             </div>
           </div>
 
-          {scan === "done" && <Receipt code={bc} onReset={() => setScan("idle")} />}
         </div>
       </div>
+      {camera && (
+        <Suspense fallback={null}>
+          <BarcodeScanner
+            onClose={() => setCamera(false)}
+            onResult={(code) => {
+              setCamera(false);
+              search(code);
+            }}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

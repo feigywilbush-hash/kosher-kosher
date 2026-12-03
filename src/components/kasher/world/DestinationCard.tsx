@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
 import { PRODUCTS } from "@/data/products";
 import { asset } from "../data";
-import { SiteLink } from "../SiteLink";
 import { countryPath } from "./paths";
 import { citiesWithRestaurants, restaurantsIn } from "./search";
 
@@ -26,49 +25,14 @@ function DestinationImage({ d }: { d: Destination }) {
 }
 
 /**
- * One destination. With restaurants on the ground the card opens the restaurants list preset to the country;
- * otherwise it says the guide is being prepared and points to the rabbi.
+ * One destination. The whole card links to the country page; with restaurants it shows the counts,
+ * otherwise a line saying the guide is being prepared.
  */
 export function DestinationCard({ d, highlight }: { d: Destination; highlight?: string }) {
   const rests = restaurantsIn(d.name);
   const products = PRODUCTS.filter((p) => p.country === d.name).length;
   const cities = citiesWithRestaurants(d.name);
   const live = rests.length > 0;
-  const vaad = rests.filter((r) => r.authority === "vaad").length;
-
-  // Cities with places first (with counts), then the other known cities.
-  const cityLine = [
-    ...cities.map(([c, n]) => ({ c, n })),
-    ...d.cities.filter((c) => !cities.some(([x]) => x === c.name)).map((c) => ({ c: c.name, n: 0 })),
-  ].slice(0, 4);
-
-  if (!live)
-    return (
-      <article className={cn("group relative flex items-center gap-4 rounded-[22px] bg-paper/50 p-2.5 pe-4", highlight && "ring-2 ring-blue ring-offset-2")}>
-        <div className="relative aspect-square w-[clamp(84px,7vw,104px)] flex-none overflow-hidden rounded-[16px] bg-ink">
-          <DestinationImage d={d} />
-          <span aria-hidden="true" className="absolute bottom-2 left-2.5 font-mono text-[11px] font-bold tracking-[.14em] text-white/85">
-            {d.code}
-          </span>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="m-0 font-display text-[30px] font-normal leading-none">{d.name}</h3>
-            <span className="inline-flex h-6 flex-none items-center gap-1.5 rounded-full bg-white px-2.5 text-[12px] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-sky" />
-              המדריך בהכנה
-            </span>
-          </div>
-          <div className="truncate text-[13px] text-muted">{d.cities.map((c) => c.name).join(" · ")}</div>
-          <Link
-            to={countryPath(d)}
-            className="mt-1 inline-flex w-fit items-center gap-2 text-[14px] text-ink outline-none after:absolute after:inset-0 after:rounded-[22px] after:content-[''] hover:text-blue focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
-          >
-            לעמוד היעד <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-      </article>
-    );
 
   return (
     <article
@@ -77,41 +41,29 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
         highlight && "ring-2 ring-blue ring-offset-2",
       )}
     >
+      {/* The whole card is one link to the country page. */}
+      <Link
+        to={countryPath(d)}
+        aria-label={d.name}
+        className="absolute inset-0 z-[2] rounded-[24px] outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-accent"
+      />
       <div className="relative aspect-[16/10] overflow-hidden rounded-[18px] bg-ink">
         <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]">
           <DestinationImage d={d} />
         </div>
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-        <span
-          className={cn(
-            "absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-xs font-normal",
-            live ? "bg-white text-ink" : "bg-ink/70 text-white backdrop-blur",
-          )}
-        >
-          <span className={cn("h-1.5 w-1.5 rounded-full", live ? "bg-accent" : "bg-sky")} />
-          {live ? (vaad ? "בפיקוח פעיל" : "מקומות מומלצים") : "המדריך בהכנה"}
-        </span>
         <span aria-hidden="true" className="absolute left-4 top-3.5 font-mono text-xs font-bold tracking-[.14em] text-white/85">
           {d.code}
         </span>
         <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3">
           <h3 className="m-0 font-display text-[clamp(34px,3vw,44px)] font-normal leading-[.95] text-white">
-            {live ? (
-              <Link
-                to={countryPath(d)}
-                className="text-white outline-none after:absolute after:inset-0 after:rounded-[24px] after:content-[''] hover:text-white focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
-              >
-                {d.name}
-              </Link>
-            ) : (
-              d.name
-            )}
+            {d.name}
           </h3>
           <span className="mb-1 text-[13px] text-white/75">{d.en}</span>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-3 pb-2 pt-4">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
         {live ? (
           <dl className="m-0 flex gap-5">
             <div>
@@ -133,46 +85,6 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
           <p className="m-0 text-[15px] leading-[1.55] text-muted [text-wrap:pretty]">{d.blurb}</p>
         )}
 
-        <ul aria-label="ערים" className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0">
-          {cityLine.map(({ c, n }) => (
-            <li
-              key={c}
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px]",
-                n ? "bg-white text-ink" : "bg-transparent text-muted ring-1 ring-inset ring-soft",
-                highlight === c && "bg-blue text-white",
-              )}
-            >
-              {c}
-              {n > 0 && <span className={cn("font-mono text-[11px]", highlight === c ? "text-white/70" : "text-muted")}>{n}</span>}
-            </li>
-          ))}
-        </ul>
-
-        <div className="relative z-[1] mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-          {live ? (
-            <>
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center gap-2 text-[15px] font-normal text-ink transition-colors duration-[250ms] group-hover:text-blue [&>span]:transition-transform [&>span]:duration-300 group-hover:[&>span]:-translate-x-1"
-              >
-                כל הכשר ב{d.name} <span>←</span>
-              </span>
-              {products > 0 && (
-                <SiteLink to={`${countryPath(d)}#products`} className="relative z-[2] text-[14px] text-muted underline underline-offset-4 hover:text-blue">
-                  מוצרים לסופר
-                </SiteLink>
-              )}
-            </>
-          ) : (
-            <SiteLink
-              to="/qa"
-              className="inline-flex items-center gap-2 text-[15px] font-normal text-ink hover:text-blue [&>span]:transition-transform [&>span]:duration-300 hover:[&>span]:-translate-x-1"
-            >
-              שאלו את הרב לפני הנסיעה <span aria-hidden="true">←</span>
-            </SiteLink>
-          )}
-        </div>
       </div>
     </article>
   );

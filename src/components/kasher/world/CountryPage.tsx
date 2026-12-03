@@ -32,15 +32,11 @@ const branchesNear = (at: [number, number], chains: SupermarketChain[], limit = 
 const sellsAt = (p: Product, c: SupermarketChain) => p.notes.some((n) => n.includes(c.productKeyword));
 const fmtKm = (n: number) => (n < 1 ? `${Math.round(n * 1000)} מ׳` : `${n.toFixed(1)} ק״מ`);
 
-function SectionHead({ id, icon, title, count, children }: { id: string; icon: React.ReactNode; title: string; count: number; children?: React.ReactNode }) {
+function SectionHead({ id, title, children }: { id: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
       <div>
-        <div className="flex items-center gap-2 text-[15px] text-muted">
-          {icon}
-          <span className="font-mono text-[13px] tabular-nums">{String(count).padStart(2, "0")}</span>
-        </div>
-        <h2 id={id} className="m-0 mt-2 font-display text-[clamp(46px,6vw,96px)] font-normal leading-[.92]">
+        <h2 id={id} className="m-0 font-display text-[clamp(46px,6vw,96px)] font-normal leading-[.92]">
           {title}
         </h2>
       </div>
@@ -215,7 +211,7 @@ export function CountryPage({ d }: { d: Destination }) {
             <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0">
               {[
                 { icon: Utensils, t: "שאלה לרב", s: `איפה אוכלים כשר ב${d.name}, ומה מותר לקנות בסופר. התשובה נשלחת אישית.`, to: "/qa", cta: "שליחת שאלה" },
-                { icon: MapPin, t: "מכירים מסעדה?", s: `ספרו לנו על מקום כשר ב${d.name} ונבדוק את ההשגחה שלו.`, to: "/restaurants#add-restaurant", cta: "הוספת מסעדה" },
+                { icon: MapPin, t: "מכירים מסעדה?", s: `ספרו לנו על מקום כשר ב${d.name} ונבדוק את ההשגחה שלו.`, to: "/join", cta: "הוספת מסעדה" },
                 { icon: ShoppingBasket, t: "מצאתם מוצר?", s: "שלחו צילום של האריזה והרכיבים, ונבדוק אם אפשר להוסיף אותו לרשימה.", to: "/products#submit-product", cta: "שליחת מוצר" },
               ].map(({ icon: Icon, t, s: sub, to, cta }) => (
                 <SiteLink key={t} to={to} className="group flex flex-col rounded-[24px] bg-paper p-[clamp(20px,2.2vw,30px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white">
@@ -237,7 +233,7 @@ export function CountryPage({ d }: { d: Destination }) {
       {/* Restaurants */}
       <section id="restaurants" aria-labelledby="h-restaurants" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
         <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
-          <SectionHead id="h-restaurants" icon={<Utensils size={18} aria-hidden="true" />} title="מסעדות כשרות" count={rests.length}>
+          <SectionHead id="h-restaurants" title="מסעדות כשרות">
             {rests.length > 0 && (
               <div role="group" aria-label="סינון לפי סוג" className="flex gap-1 rounded-full bg-paper p-1">
                 {TYPES.map((t) => (
@@ -294,7 +290,7 @@ export function CountryPage({ d }: { d: Destination }) {
           ) : (
             <Empty title={`עוד אין מסעדות ב${d.name} ברשימה`}>
               המדריך ל{d.name} בהכנה. נוסעים לשם? <SiteLink to="/qa" className="text-blue underline underline-offset-4">שלחו שאלה לרב</SiteLink> ונבדוק עבורכם מה כשר ביעד, או{" "}
-              <SiteLink to="/restaurants#add-restaurant" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
+              <SiteLink to="/join" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
             </Empty>
           )}
         </div>
@@ -303,7 +299,7 @@ export function CountryPage({ d }: { d: Destination }) {
       {/* Products */}
       <section id="products" aria-labelledby="h-products" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px] cmp:bg-paper">
         <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
-          <SectionHead id="h-products" icon={<ShoppingBasket size={18} aria-hidden="true" />} title="מוצרים כשרים" count={products.length}>
+          <SectionHead id="h-products" title="מוצרים כשרים">
             {products.length > 0 && (
               <div className="relative w-full cmp:w-[min(100%,380px)]">
                 <label htmlFor="country-pq" className="sr-only">
@@ -389,7 +385,7 @@ export function CountryPage({ d }: { d: Destination }) {
       {/* Supermarkets */}
       <section id="supermarkets" aria-labelledby="h-supermarkets" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
         <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
-          <SectionHead id="h-supermarkets" icon={<Store size={18} aria-hidden="true" />} title="איפה קונים?" count={chains.length} />
+          <SectionHead id="h-supermarkets" title="איפה קונים?" />
           {chains.length > 0 ? (
             <>
               <p className="mb-0 mt-5 max-w-[620px] text-[clamp(16px,1.2vw,19px)] leading-[1.6] text-muted [text-wrap:pretty]">
@@ -527,26 +523,6 @@ export function CountryPage({ d }: { d: Destination }) {
       </>
       )}
 
-      {/* Ask before you fly */}
-      <section className="bg-white pb-[clamp(40px,5vw,88px)] cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px] cmp:bg-transparent cmp:pb-0">
-        <div data-reveal="0" className="relative mx-[clamp(20px,4.6vw,80px)] grid items-center gap-6 overflow-hidden rounded-[28px] bg-ink px-[clamp(22px,4vw,64px)] py-[clamp(32px,4vw,64px)] text-paper cmp:mx-0 cmp:grid-cols-[1fr_auto]">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-[10%] -top-[60%] aspect-square w-[min(60vw,560px)] rounded-full border border-dashed border-sky/25" />
-          <div className="relative">
-            <h2 className="m-0 font-display text-[clamp(38px,4.4vw,72px)] font-normal leading-[.95] [text-wrap:balance]">
-              נוסעים ל{d.name}? <span className="text-sky">שאלו לפני.</span>
-            </h2>
-            <p className="mb-0 mt-4 max-w-[560px] text-[17px] leading-[1.6] text-mist [text-wrap:pretty]">מקום שלא ברשימה, מוצר בלי סימון, או שאלה על כלים במלון: הרב עונה אישית, גם במהלך הנסיעה.</p>
-          </div>
-          <div className="relative flex flex-wrap gap-3">
-            <SiteLink to="/qa" className="inline-flex h-[52px] items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-[26px] font-bold text-white hover:bg-accent-hover hover:text-white">
-              <span className="font-normal">שאלה לרב</span> <span aria-hidden="true">←</span>
-            </SiteLink>
-            <SiteLink to="/world" className="inline-flex h-[52px] items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] border-paper/40 px-[24px] text-paper hover:bg-paper hover:text-ink">
-              יעדים נוספים
-            </SiteLink>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

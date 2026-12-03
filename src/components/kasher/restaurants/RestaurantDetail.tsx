@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, FileCheck2, Globe, Link2, MapPin, MessageCircle, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
+import { Check, Clock, FileCheck2, Globe, Link2, MapPin, Phone, Share2, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
 import { LogoMark } from "../LogoMark";
+import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 import { SiteLink } from "../SiteLink";
 import { RestaurantImage } from "./RestaurantImage";
 import { RestaurantCard } from "./RestaurantCard";
@@ -25,8 +26,7 @@ type Action = { href: string; label: string; Icon: typeof MapPin; primary?: bool
 const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
-    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: MessageCircle },
-    r.wolt && { href: r.wolt, label: "הזמנה ב-Wolt", Icon: ShoppingBag },
+    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];
@@ -47,15 +47,15 @@ function MashgiachContact({ r }: { r: Restaurant }) {
           <UserRound size={22} strokeWidth={1.8} />
         </span>
         <div className="min-w-0">
-          <div className="text-[13px] text-muted">המשגיח האחראי במקום</div>
-          <div className={cn("truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
+          <div className="text-[13px] text-muted">משגיח אחראי</div>
+          <div className={cn("mt-1.5 truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
         {phone ? (
           <>
             <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
-              <MessageCircle size={17} strokeWidth={2} aria-hidden="true" />
+              <WhatsAppIcon size={17} aria-hidden="true" />
               וואטסאפ למשגיח
             </a>
             <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
@@ -65,7 +65,7 @@ function MashgiachContact({ r }: { r: Restaurant }) {
           </>
         ) : (
           <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
-            שאלה לרב
+            שאלה למשגיח
           </SiteLink>
         )}
       </div>
@@ -127,7 +127,7 @@ function ShareButton({ r }: { r: Restaurant }) {
 /** A dotted "label .... value" line, as on the kashrut certificate. */
 function Row({ k, v, tone }: { k: string; v: string; tone?: "warn" }) {
   return (
-    <div className="flex items-baseline gap-2 py-[9px] text-base">
+    <div className="flex items-baseline gap-2 py-[14px] text-base">
       <dt className="flex-none text-muted">{k}</dt>
       <span aria-hidden="true" className="min-w-[24px] flex-1 -translate-y-1 border-b-[1.5px] border-dotted border-ink/25" />
       <dd className={cn("m-0 text-left font-bold", tone === "warn" && "text-meat")}>{v}</dd>
@@ -260,22 +260,20 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
                   <div className="text-sm text-muted">{vaad ? "תעודת הכשרות" : "פרטי ההמלצה"}</div>
                   <h2 className="m-0 mt-2 font-display text-[clamp(34px,3vw,48px)] font-normal leading-none">פרטי הכשרות</h2>
                 </div>
+                {/* Same "כשר" stamp as the dish card in the home page hero. */}
                 <span
                   aria-hidden="true"
-                  className={cn("grid h-[76px] w-[76px] flex-none place-items-center rounded-full border-[1.5px] border-dashed", vaad ? "border-accent/50" : "border-blue/40")}
+                  className="relative flex h-[88px] w-[88px] flex-none -rotate-12 flex-col items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_30px_-10px_rgba(208,65,40,.7)]"
                 >
-                  <span className={cn("grid h-[60px] w-[60px] place-items-center rounded-full", vaad ? "bg-ink text-white" : "bg-white text-blue")}>
-                    <LogoMark className="h-8 w-8" />
-                  </span>
+                  <span className="absolute inset-1.5 rounded-full border border-dashed border-white/75" />
+                  <span className="font-display text-[32px] leading-none">כשר</span>
                 </span>
               </div>
-              <div className="relative mb-1 mt-6 border-t-[1.5px] border-dashed border-ink/25" />
-              <dl className="relative m-0">
+              <dl className="relative m-0 mt-6">
                 {certRows.map((row) => (
                   <Row key={row.k} {...row} />
                 ))}
               </dl>
-              <div className="relative mt-1 border-t-[1.5px] border-dashed border-ink/25" />
               <MashgiachContact r={r} />
               {r.certImg && (
                 <a

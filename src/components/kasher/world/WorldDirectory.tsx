@@ -11,10 +11,10 @@ import { presetDirectoryCountry } from "../restaurants/Directory";
 import { restaurantPath } from "../restaurants/paths";
 import { Highlight } from "../qa/Highlight";
 import { DestinationCard } from "./DestinationCard";
+import { JoinCta } from "../JoinCta";
 import { countryPath } from "./paths";
 import { norm, searchWorld } from "./search";
 
-const POPULAR = ["קוסמוי", "אתונה", "פאפוס", "בודפשט", "בשרי בתאילנד", "חלבי ביוון"];
 /** Destinations with restaurants first (most first), then the ones still being prepared. */
 const ORDERED = [...DESTINATIONS].sort((a, b) => RESTAURANTS.filter((r) => r.country === b.name).length - RESTAURANTS.filter((r) => r.country === a.name).length);
 const REST_LIMIT = 8;
@@ -56,8 +56,6 @@ export function WorldDirectory() {
   const effRegion = res?.region ?? (region === "הכל" ? undefined : region);
 
   const shown = ORDERED.filter((d) => (!res || res.codes.has(d.code)) && (!effRegion || d.region === effRegion));
-  const liveShown = shown.filter((d) => RESTAURANTS.some((r) => r.country === d.name));
-  const soonShown = shown.filter((d) => !liveShown.includes(d));
   const hl = (code: string, name: string) => (query && res?.places[0]?.dest.code === code ? topCity ?? name : undefined);
   const topCity = res?.places.find((p) => p.city && (!p.fuzzy || res.corrected))?.city?.name;
   const restaurants = res?.restaurants ?? [];
@@ -261,24 +259,6 @@ export function WorldDirectory() {
             </div>
           </div>
 
-          {!query && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 px-1">
-              <span className="text-[13px] text-muted">חיפושים נפוצים:</span>
-              {POPULAR.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => {
-                    setRq(p);
-                    setOpen(false);
-                  }}
-                  className="h-8 cursor-pointer rounded-full border-none bg-white px-3.5 text-[14px] text-ink transition-colors hover:bg-ink hover:text-white"
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         <p aria-live="polite" className="sr-only">
@@ -337,27 +317,11 @@ export function WorldDirectory() {
               {(query || restaurants.length > 0) && (
                 <h2 className="m-0 mb-5 font-display text-[clamp(36px,3.6vw,56px)] font-normal leading-none">{shown.length === 1 ? "היעד" : "יעדים"}</h2>
               )}
-              {liveShown.length > 0 && (
-                <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
-                  {liveShown.map((d) => (
-                    <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
-                  ))}
-                </div>
-              )}
-              {soonShown.length > 0 && (
-                <div className={cn(liveShown.length > 0 && "mt-[clamp(32px,3.6vw,56px)]")}>
-                  {liveShown.length > 0 && (
-                    <h3 className="m-0 mb-4 text-[15px] font-normal text-muted">
-                      יעדים נוספים <span className="text-ink">· המדריך בהכנה</span>
-                    </h3>
-                  )}
-                  <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-[clamp(12px,1.4vw,20px)] cmp:mx-0">
-                    {soonShown.map((d) => (
-                      <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
-                    ))}
-                  </div>
-                </div>
-              )}
+              <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
+                {shown.map((d) => (
+                  <DestinationCard key={d.code} d={d} highlight={hl(d.code, d.name)} />
+                ))}
+              </div>
             </div>
           ) : (
             !restaurants.length && (
@@ -381,26 +345,16 @@ export function WorldDirectory() {
         </div>
 
         {/* For business owners abroad */}
-        <div
-          data-reveal="0"
-          className="relative -mx-[calc(20px-2.5vw)] mt-[clamp(48px,6vw,96px)] grid items-center gap-6 overflow-hidden rounded-[28px] bg-ink px-[clamp(22px,4vw,64px)] py-[clamp(32px,4vw,64px)] text-paper cmp:mx-0 cmp:grid-cols-[1fr_auto]"
-        >
-          <div aria-hidden="true" className="pointer-events-none absolute -left-[10%] -top-[60%] aspect-square w-[min(60vw,560px)] rounded-full border border-dashed border-sky/25" />
-          <div className="relative">
-            <h2 className="m-0 font-display text-[clamp(38px,4.4vw,72px)] font-normal leading-[.95] [text-wrap:balance]">
+        <JoinCta
+          className="-mx-[calc(20px-2.5vw)] mt-[clamp(48px,6vw,96px)] cmp:mx-0"
+          title={
+            <>
               יש לכם עסק <span className="text-sky">בחו״ל?</span>
-            </h2>
-            <p className="mb-0 mt-4 max-w-[560px] text-[17px] leading-[1.6] text-mist [text-wrap:pretty]">
-              מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות.
-            </p>
-          </div>
-          <SiteLink
-            to="#contact"
-            className="relative inline-flex h-[52px] w-fit items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-[26px] font-bold text-white hover:bg-accent-hover hover:text-white"
-          >
-            <span className="font-normal">בקשת כשרות לעסק</span> <span aria-hidden="true">←</span>
-          </SiteLink>
-        </div>
+            </>
+          }
+          text="מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות."
+          cta="בקשת כשרות לעסק"
+        />
       </div>
     </section>
   );

@@ -242,18 +242,18 @@ export function World() {
               <span className="text-sm text-mist">{cur.cities}</span>
             </span>
             <span className="flex flex-wrap gap-2.5">
-              <a
-                href="#world"
+              <SiteLink
+                to={`/world/${cur.code.toLowerCase()}#products`}
                 className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] border-paper/45 px-5 text-[15px] font-normal text-paper transition-[background,color] duration-[250ms] hover:bg-paper hover:text-ink"
               >
                 <span>מוצרים</span> <span aria-hidden="true">←</span>
-              </a>
-              <a
-                href="#world"
+              </SiteLink>
+              <SiteLink
+                to={`/world/${cur.code.toLowerCase()}#restaurants`}
                 className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-5 text-[15px] font-bold text-white hover:bg-accent-hover hover:text-white"
               >
                 <span className="font-normal">מסעדות</span> <span aria-hidden="true">←</span>
-              </a>
+              </SiteLink>
             </span>
           </div>
         </div>
@@ -263,29 +263,37 @@ export function World() {
           {COUNTRIES.map((c, i) => {
             const on = i === sel;
             return (
-              <button
+              <div
                 key={c.code}
-                type="button"
-                onClick={() => select(i)}
-                aria-label={`${c.name}: ${c.cities}`}
-                aria-pressed={on}
                 className={cn(
-                  "grid w-full cursor-pointer grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-[clamp(12px,1.4vw,20px)] rounded-xl border-b border-paper/10 px-3 py-3.5 text-right font-body text-paper transition-[background] duration-300",
+                  "grid w-full grid-cols-[minmax(0,1fr)_40px] items-center gap-[clamp(12px,1.4vw,20px)] rounded-xl border-b border-paper/10 px-3 py-3.5 text-paper transition-[background] duration-300",
                   on ? "bg-blue/30" : "bg-transparent hover:bg-blue/[.22]",
                 )}
               >
-                <span className={cn("font-mono text-[13px] font-bold tracking-[.14em]", on ? "text-[#FF7A5C]" : "text-sky")}>{c.code}</span>
-                <span className="flex min-w-0 flex-col gap-2">
-                  <span className="font-display text-[clamp(28px,2.6vw,40px)] leading-none text-white">{c.name}</span>
-                  <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm text-mist">{c.cities}</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={cn("grid h-10 w-10 place-items-center justify-self-end rounded-full border text-base transition-[background] duration-300", on ? "border-accent bg-accent" : "border-paper/[.28] bg-transparent")}
+                <button
+                  type="button"
+                  onClick={() => select(i)}
+                  aria-label={`${c.name}: ${c.cities}`}
+                  aria-pressed={on}
+                  className="grid min-w-0 cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-[clamp(12px,1.4vw,20px)] border-0 bg-transparent p-0 text-right font-body text-paper"
                 >
-                  ←
-                </span>
-              </button>
+                  <span className={cn("font-mono text-[13px] font-bold tracking-[.14em]", on ? "text-[#FF7A5C]" : "text-sky")}>{c.code}</span>
+                  <span className="flex min-w-0 flex-col gap-2">
+                    <span className="font-display text-[clamp(28px,2.6vw,40px)] leading-none text-white">{c.name}</span>
+                    <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm text-mist">{c.cities}</span>
+                  </span>
+                </button>
+                <SiteLink
+                  to={`/world/${c.code.toLowerCase()}`}
+                  aria-label={`לעמוד ${c.name}`}
+                  className={cn(
+                    "grid h-10 w-10 place-items-center justify-self-end rounded-full border text-base text-paper transition-[background] duration-300 hover:border-accent hover:bg-accent hover:text-white",
+                    on ? "border-accent bg-accent" : "border-paper/[.28] bg-transparent",
+                  )}
+                >
+                  <span aria-hidden="true">←</span>
+                </SiteLink>
+              </div>
             );
           })}
         </div>

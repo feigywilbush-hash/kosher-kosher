@@ -10,7 +10,6 @@ import { highlightTerms, searchQa } from "./search";
 
 const ALL = "הכל";
 type TopicOpt = typeof ALL | QaTopic;
-type Sort = "relevant" | "new";
 const PER = 10;
 const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
 const TOPIC_ORDER = new Map<string, number>(QA_TOPICS.map((t, i) => [t, i]));
@@ -27,11 +26,11 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
           aria-expanded={open}
           aria-controls={panel}
           className={cn(
-            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[140px_minmax(0,1fr)_14px]",
+            "group grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3.5 gap-y-1 border-none bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-ink cmp:grid-cols-[190px_minmax(0,1fr)_14px]",
             open ? "text-ink" : "text-muted",
           )}
         >
-          <span className="col-span-2 text-sm text-blue cmp:col-span-1">{item.topic}</span>
+          <span className="col-span-2 text-blue cmp:col-span-1">{item.topic}</span>
           <span className="[text-wrap:pretty]">
             <Highlight text={item.q} terms={terms} />
           </span>
@@ -39,13 +38,13 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
         </button>
       </h3>
       <div id={panel} role="region" hidden={!open} className="pb-[clamp(20px,2vw,32px)]">
-        <div className="rounded-[22px] bg-paper px-[clamp(18px,2.2vw,36px)] py-[clamp(16px,1.8vw,28px)]">
-          <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-            <span className="font-bold text-blue">נבדק ע״י: {item.reviewer}</span>
+        <div className="rounded-[22px] bg-paper px-[clamp(22px,3vw,52px)] py-[clamp(22px,2.6vw,40px)]">
+          <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
+            <span className="text-[17px] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
             {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-accent">ממתין לאישור</span>}
             <span className="ms-auto tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</span>
           </div>
-          <p className="m-0 whitespace-pre-line text-[17px] leading-[1.7] text-ink [text-wrap:pretty]">
+          <p className="m-0 whitespace-pre-line text-[clamp(18px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">
             <Highlight text={item.a} terms={terms} />
           </p>
         </div>
@@ -57,7 +56,6 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
 export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; question?: string }) => void }) {
   const [rq, setRq] = useState(() => (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("q") ?? "" : ""));
   const [topic, setTopic] = useState<TopicOpt>(ALL);
-  const [sort, setSort] = useState<Sort>("relevant");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -69,10 +67,10 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
     const byDate = (a: QaItem, b: QaItem) => b.date.localeCompare(a.date);
     return list
       .sort((a, b) =>
-        sort === "new" ? byDate(a.item, b.item) : b.score - a.score || TOPIC_ORDER.get(a.item.topic)! - TOPIC_ORDER.get(b.item.topic)! || byDate(a.item, b.item),
+        b.score - a.score || TOPIC_ORDER.get(a.item.topic)! - TOPIC_ORDER.get(b.item.topic)! || byDate(a.item, b.item),
       )
       .map((h) => h.item);
-  }, [hits, topic, sort]);
+  }, [hits, topic]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER));
   const cur = Math.min(page, totalPages);
   const shown = filtered.slice((cur - 1) * PER, cur * PER);
@@ -177,20 +175,10 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
             options={([ALL, ...TOPICS] as TopicOpt[]).map((t) => ({ value: t, label: t === ALL ? "כל הנושאים" : t, count: topicCount(t) }))}
             className="min-w-[220px] flex-1 cmp:flex-none"
           />
-          <FilterSelect<Sort>
-            label="מיון:"
-            value={sort}
-            onChange={withReset(setSort)}
-            options={[
-              { value: "relevant", label: q ? "הכי רלוונטי" : "לפי נושא", count: filtered.length },
-              { value: "new", label: "החדשות קודם", count: filtered.length },
-            ]}
-            className="min-w-[200px] flex-1 cmp:flex-none"
-          />
         </div>
 
         <div id="qa-results" className="mt-6 flex scroll-mt-28 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p aria-live="polite" className="m-0 text-[15px] text-muted">
+          <p aria-live="polite" className="sr-only">
             <span className="font-body tabular-nums text-ink">{filtered.length}</span> שאלות {filtersOn ? "נמצאו" : "במאגר"}
           </p>
           {filtersOn && filtered.length > 0 && (
