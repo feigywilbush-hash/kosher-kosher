@@ -193,10 +193,10 @@ export function ProductsDirectory() {
             className="min-w-[190px] flex-1 cmp:flex-none"
           />
           <FilterSelect
-            label="מוצר:"
+            label="קטגוריה:"
             value={cat}
             onChange={withReset(setCat)}
-            options={[ALL, ...CATEGORIES].map((c) => ({ value: c, label: c === ALL ? "כל המוצרים" : c, count: countBy("cat", (p) => c === ALL || p.category === c) }))}
+            options={[ALL, ...CATEGORIES].map((c) => ({ value: c, label: c === ALL ? "כל הקטגוריות" : c, count: countBy("cat", (p) => c === ALL || p.category === c) }))}
             className="min-w-[190px] flex-1 cmp:flex-none"
           />
         </div>
