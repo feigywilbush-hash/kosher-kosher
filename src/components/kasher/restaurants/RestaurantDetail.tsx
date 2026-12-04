@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, FileCheck2, Globe, Link2, MapPin, Phone, Share2, UserRound } from "lucide-react";
+import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
@@ -9,7 +9,7 @@ import { SiteLink } from "../SiteLink";
 import { RestaurantImage } from "./RestaurantImage";
 import { RestaurantCard } from "./RestaurantCard";
 import { AUTHORITY_LABEL, TypeTag } from "./tags";
-import { nearbyRestaurants } from "./paths";
+import { nearbyRestaurants, restaurantPath } from "./paths";
 import { presetDirectoryCountry } from "./Directory";
 
 const fmtDate = (iso: string) => {
@@ -323,12 +323,12 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
             </div>
           </div>
 
-          {/* Help: wrong details, or a kashrut question about this place */}
+          {/* Report: anything about this place's kashrut, on a form that comes with its details filled in */}
           <div data-reveal className="mt-[clamp(14px,1.6vw,24px)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[24px] border-[1.5px] border-dashed border-ink/20 px-[clamp(20px,2.6vw,40px)] py-5">
-            <p className="m-0 text-base leading-[1.55] text-muted [text-wrap:pretty]">יש לכם שאלת כשרות על המסעדה, או שמצאתם פרט שלא מעודכן?</p>
-            <SiteLink to="/qa#ask" className="inline-flex flex-none items-center gap-2 text-base font-bold text-blue hover:text-accent">
-              <Link2 size={16} strokeWidth={2} aria-hidden="true" />
-              שאלה לרב
+            <p className="m-0 text-base leading-[1.55] text-muted [text-wrap:pretty]">ראיתם משהו במסעדה שנוגע לכשרות, או פרט שלא מעודכן? דווחו לנו ונבדוק מול המשגיח.</p>
+            <SiteLink to={`${restaurantPath(r)}/report`} className="inline-flex flex-none items-center gap-2 text-base font-bold text-blue hover:text-accent">
+              <Flag size={16} strokeWidth={2} aria-hidden="true" />
+              דיווח כשרות
             </SiteLink>
           </div>
         </div>

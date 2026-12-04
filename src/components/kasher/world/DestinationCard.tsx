@@ -66,19 +66,19 @@ export function DestinationCard({ d, highlight }: { d: Destination; highlight?: 
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
         {live ? (
           <dl className="m-0 flex gap-5">
-            <div>
-              <dt className="text-[13px] text-muted">מסעדות</dt>
-              <dd className="m-0 mt-0.5 font-display text-[30px] leading-none">{rests.length}</dd>
+            <div className="flex flex-col-reverse">
+              <dt className="mt-1 text-[13px] text-muted">מסעדות</dt>
+              <dd className="m-0 font-display text-[30px] leading-none">{rests.length}</dd>
             </div>
             {products > 0 && (
-              <div>
-                <dt className="text-[13px] text-muted">מוצרים מאושרים</dt>
-                <dd className="m-0 mt-0.5 font-display text-[30px] leading-none">{products}</dd>
+              <div className="flex flex-col-reverse">
+                <dt className="mt-1 text-[13px] text-muted">מוצרים מאושרים</dt>
+                <dd className="m-0 font-display text-[30px] leading-none">{products}</dd>
               </div>
             )}
-            <div>
-              <dt className="text-[13px] text-muted">ערים</dt>
-              <dd className="m-0 mt-0.5 font-display text-[30px] leading-none">{cities.length}</dd>
+            <div className="flex flex-col-reverse">
+              <dt className="mt-1 text-[13px] text-muted">ערים</dt>
+              <dd className="m-0 font-display text-[30px] leading-none">{cities.length}</dd>
             </div>
           </dl>
         ) : (
