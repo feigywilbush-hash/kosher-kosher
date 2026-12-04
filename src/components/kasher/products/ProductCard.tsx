@@ -28,6 +28,11 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
         {p.certification && (
           <span className="absolute right-3 top-3 inline-flex h-7 items-center rounded-full bg-paper px-3 font-body tabular-nums text-xs text-ink">{p.certification}</span>
         )}
+        {/* Desktop: the meat/dairy/parve tag sits on the photo's top-left corner (on phones it stays under the name). */}
+        <span className={cn("absolute left-3 top-3 hidden h-7 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] cmp:inline-flex", TYPE_STYLE[p.kosherType].chip)}>
+          <span className={cn("h-[7px] w-[7px] rounded-full", TYPE_STYLE[p.kosherType].dot)} />
+          {p.kosherType}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col px-3 pb-2 pt-5">
@@ -39,8 +44,8 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
         <div className="mt-1 h-[1.4em] truncate text-right text-[15px] text-muted" dir="auto">
           {p.brand}
         </div>
-        <div className="mt-auto flex min-h-[32px] items-center gap-2 pt-4">
-          <span className={cn("inline-flex h-8 flex-none items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm", TYPE_STYLE[p.kosherType].chip)}>
+        <div className={cn("mt-auto flex min-h-[32px] items-center gap-2 pt-4", !notes.length && "cmp:hidden")}>
+          <span className={cn("inline-flex h-8 cmp:hidden flex-none items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm", TYPE_STYLE[p.kosherType].chip)}>
             <span className={cn("h-[7px] w-[7px] rounded-full", TYPE_STYLE[p.kosherType].dot)} />
             {p.kosherType}
           </span>
