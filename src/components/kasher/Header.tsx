@@ -42,7 +42,7 @@ export function Header() {
             scrolled ? "py-[17px]" : "py-[22px]",
           )}
         >
-          <SiteLink to="/" aria-label="כשר כשר, ועד רבני אירופה. לדף הבית" className="flex items-center gap-3 text-ink hover:text-ink">
+          <SiteLink to="/" aria-label="כשר כשר, ועד רבני אירופה. לדף הבית" className="flex items-center gap-2 text-ink hover:text-ink cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px] text-deep" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px]">
@@ -95,7 +95,7 @@ export function Header() {
       {menu && (
         <div role="dialog" aria-label="תפריט" className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink p-6 text-paper">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-3 text-white">
+            <span className="flex items-center gap-2 text-white cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px] text-white">
