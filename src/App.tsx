@@ -6,6 +6,7 @@ import QAPage from "./pages/QA";
 import BeitDinPage from "./pages/BeitDin";
 import RabbisPage from "./pages/Rabbis";
 import RestaurantPage from "./pages/Restaurant";
+import RestaurantReportPage from "./pages/RestaurantReport";
 import WorldPage from "./pages/World";
 import CountryRoute from "./pages/Country";
 import JoinPage from "./pages/Join";
@@ -20,6 +21,7 @@ const App = () => {
       <Routes>
         <Route path="/restaurants" element={<RestaurantsPage />} />
         <Route path="/restaurants/:slug" element={<RestaurantPage />} />
+        <Route path="/restaurants/:slug/report" element={<RestaurantReportPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/qa" element={<QAPage />} />
         <Route path="/beit-din" element={<BeitDinPage />} />

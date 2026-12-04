@@ -61,8 +61,30 @@
 .kk-steam { animation: kk-steam 1.8s ease-in-out infinite; }
 .kk-spin { animation: kk-spin 3.2s linear infinite; }
 .kk-dot { animation: kk-dot 1s ease infinite; }
+@keyframes kk-lid {
+  0%, 45%, 100% { transform: rotate(0) translateY(0); }
+  60%, 80% { transform: rotate(-16deg) translateY(-2px); }
+}
+@keyframes kk-drop {
+  0% { transform: translateY(-8px); opacity: 0; }
+  20% { opacity: 1; }
+  55% { transform: translateY(9px); opacity: 1; }
+  75%, 100% { transform: translateY(11px); opacity: 0; }
+}
+@keyframes kk-puff {
+  0%, 50% { transform: translateY(0) scaleY(.4); opacity: 0; }
+  62% { transform: translateY(-4px) scaleY(1); opacity: 1; }
+  82%, 100% { transform: translateY(-9px) scaleY(.5); opacity: 0; }
+}
+@keyframes kk-awning { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.22); } }
+@keyframes kk-open { 0%, 60%, 100% { opacity: 1; } 70%, 90% { opacity: .2; } }
+.kk-lid { animation: kk-lid 2.6s cubic-bezier(.45,0,.55,1) infinite; }
+.kk-drop { animation: kk-drop 1.4s cubic-bezier(.5,0,.75,0) infinite; }
+.kk-puff { animation: kk-puff 2.6s ease-out infinite; }
+.kk-awning { animation: kk-awning 1.6s ease-in-out infinite; }
+.kk-open { animation: kk-open 2.2s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .kk-scan, .kk-steam, .kk-spin, .kk-dot { animation: none; }
+  .kk-scan, .kk-steam, .kk-spin, .kk-dot, .kk-lid, .kk-puff, .kk-drop, .kk-awning, .kk-open { animation: none; }
 }
 
 /* Restaurant placeholder: pin pulse */

@@ -189,9 +189,9 @@ export function Footer() {
               </div>
             )}
           </div>
-          <div className="grid min-w-0 flex-[1_1_340px] grid-cols-[repeat(auto-fit,minmax(min(100%,160px),1fr))] content-end gap-10 pb-[84px]">
+          <div className="grid min-w-0 flex-[1_1_340px] grid-cols-1 content-end gap-10 sm:grid-cols-[repeat(3,max-content)] sm:justify-between pb-[84px]">
             <div>
-              <div className="mb-[18px] font-display text-[clamp(26px,2.2vw,34px)] leading-none text-sky">פרטי התקשרות</div>
+              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">פרטי התקשרות</div>
               {CONTACTS.map((c) => (
                 <div key={c.k} className="border-b border-paper/10 py-2.5">
                   <div className="text-xs text-mist">{c.k}</div>
@@ -200,7 +200,7 @@ export function Footer() {
               ))}
             </div>
             <div>
-              <div className="mb-[18px] font-display text-[clamp(26px,2.2vw,34px)] leading-none text-sky">באתר</div>
+              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">באתר</div>
               <nav aria-label="ניווט תחתון" className="flex flex-col gap-1">
                 {[...NAV, { label: "תרומות", href: "#donate" }].map((n) => (
                   <SiteLink key={n.label} to={n.href} className="py-2 text-[17px] text-paper hover:text-sky">
@@ -209,17 +209,28 @@ export function Footer() {
                 ))}
               </nav>
             </div>
+            <div>
+              <div aria-hidden="true" className="invisible mb-[18px] hidden font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none md:block">&nbsp;</div>
+              <nav aria-label="מידע משפטי" className="flex flex-col gap-1">
+                {["הצהרת נגישות", "מדיניות פרטיות", "תקנון"].map((l) => (
+                  <a key={l} href="#contact" className="py-2 text-[17px] text-paper hover:text-sky">
+                    {l}
+                  </a>
+                ))}
+              </nav>
+            </div>
           </div>
         </div>
       </div>
 
       <div aria-hidden="true" className="h-[clamp(110px,9vw,150px)]" />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1480px] flex-wrap justify-between gap-x-6 gap-y-3 px-[clamp(20px,4.6vw,80px)] pb-12 pt-[22px] text-[13px] text-mist">
+      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1480px] flex-wrap justify-between gap-x-6 gap-y-3 px-[clamp(20px,4.6vw,80px)] pb-12 pt-[22px] text-[16px] text-mist">
         <span>© 2026 כשר כשר · ועד רבני אירופה</span>
-        <span className="flex flex-wrap gap-5">
-          <a href="#contact" className="text-mist">הצהרת נגישות</a>
-          <a href="#contact" className="text-mist">מדיניות פרטיות</a>
-          <a href="#contact" className="text-mist">תקנון</a>
+        <span>
+          אפיון עיצוב ופיתוח:{" "}
+          <a href="https://faigywilbush.com/" target="_blank" rel="noopener" className="text-mist underline-offset-4 hover:text-sky hover:underline">
+            פייגי וילבושביץ
+          </a>
         </span>
       </div>
     </footer>

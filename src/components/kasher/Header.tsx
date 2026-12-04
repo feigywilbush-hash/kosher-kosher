@@ -93,7 +93,7 @@ export function Header() {
       </header>
 
       {menu && (
-        <div role="dialog" aria-label="תפריט" className="fixed inset-0 z-[90] flex flex-col bg-ink p-6 text-paper">
+        <div role="dialog" aria-label="תפריט" className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink p-6 text-paper">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-3 text-white">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" inner="fill-sky" />
@@ -114,12 +114,12 @@ export function Header() {
             </button>
           </div>
           <nav aria-label="ניווט נייד" className="mt-12 flex flex-col gap-1.5">
-            {[...NAV, { label: "יצירת קשר", href: "#contact" }].map((n) => (
+            {NAV.map((n) => (
               <SiteLink
                 key={n.label}
                 to={n.href}
                 onClick={close}
-                className="border-b border-paper/[.12] py-1.5 font-display text-[36px] leading-[1.15] text-paper hover:text-paper"
+                className="border-b border-paper/[.12] py-3.5 font-display text-[36px] leading-[1.15] text-paper hover:text-paper"
               >
                 {n.label}
               </SiteLink>
