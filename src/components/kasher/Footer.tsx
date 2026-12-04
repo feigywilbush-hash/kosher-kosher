@@ -224,7 +224,7 @@ export function Footer() {
       </div>
 
       <div aria-hidden="true" className="h-[clamp(110px,9vw,150px)]" />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1480px] flex-wrap justify-between gap-x-6 gap-y-3 px-[clamp(20px,4.6vw,80px)] pb-12 pt-[22px] text-[16px] text-mist">
+      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1480px] flex-wrap justify-between gap-x-6 gap-y-3 px-[clamp(20px,4.6vw,80px)] pb-12 pt-[22px] text-[17px] text-mist">
         <span>© 2026 כשר כשר · ועד רבני אירופה</span>
         <span>
           אפיון עיצוב ופיתוח:{" "}
