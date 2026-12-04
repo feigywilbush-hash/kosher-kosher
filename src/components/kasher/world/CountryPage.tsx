@@ -177,14 +177,14 @@ export function CountryPage({ d }: { d: Destination }) {
 
           {/* Section switcher with counts */}
           {!soon && (
-          <nav aria-label={`מה יש ב${d.name}`} data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-3 gap-2 cmp:mx-0 cmp:gap-3">
+          <nav aria-label={`מה יש ב${d.name}`} data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-1 gap-2 cmp:mx-0 cmp:grid-cols-3 cmp:gap-3">
             {stats.map(({ id, label, n }) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="group flex flex-col gap-2 rounded-[20px] bg-paper px-[clamp(12px,1.6vw,24px)] py-[clamp(12px,1.4vw,20px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white cmp:flex-row cmp:items-center cmp:justify-between"
+                className="group flex items-center justify-between gap-3 rounded-[20px] bg-paper px-[clamp(16px,1.6vw,24px)] py-3 text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white cmp:py-[clamp(12px,1.4vw,20px)]"
               >
-                <span className="flex flex-col items-start gap-2 text-[14px] cmp:flex-row cmp:items-center cmp:gap-3.5 cmp:text-[17px]">
+                <span className="flex items-center gap-3 text-[17px] cmp:gap-3.5">
                   <StatIcon kind={id} />
                   {label}
                 </span>
