@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation, Search, ShoppingBasket, Store, Utensils, X } from "lucide-react";
+import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation, Search, ShoppingBasket, Utensils, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
 import { RESTAURANTS } from "@/data/restaurants";
@@ -12,6 +12,7 @@ import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "../restaurants/RestaurantCard";
 import { ProductCard } from "../products/ProductCard";
 import { citiesWithRestaurants, norm } from "./search";
+import { StatIcon } from "./StatIcon";
 
 const TYPES: ("הכל" | KType)[] = ["הכל", "בשרי", "חלבי", "פרווה"];
 const REST_STEP = 12;
@@ -125,9 +126,9 @@ export function CountryPage({ d }: { d: Destination }) {
   };
 
   const stats = [
-    { id: "restaurants", label: "מסעדות", n: rests.length, icon: Utensils },
-    { id: "products", label: "מוצרים כשרים", n: products.length, icon: ShoppingBasket },
-    { id: "supermarkets", label: "רשתות סופר", n: chains.length, icon: Store },
+    { id: "restaurants" as const, label: "מסעדות", n: rests.length },
+    { id: "products" as const, label: "מוצרים כשרים", n: products.length },
+    { id: "supermarkets" as const, label: "רשתות סופר", n: chains.length },
   ];
 
   const soon = !rests.length && !products.length && !chains.length;
@@ -177,14 +178,14 @@ export function CountryPage({ d }: { d: Destination }) {
           {/* Section switcher with counts */}
           {!soon && (
           <nav aria-label={`מה יש ב${d.name}`} data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-3 gap-2 cmp:mx-0 cmp:gap-3">
-            {stats.map(({ id, label, n, icon: Icon }) => (
+            {stats.map(({ id, label, n }) => (
               <a
                 key={id}
                 href={`#${id}`}
                 className="group flex flex-col gap-2 rounded-[20px] bg-paper px-[clamp(12px,1.6vw,24px)] py-[clamp(12px,1.4vw,20px)] text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white cmp:flex-row cmp:items-center cmp:justify-between"
               >
-                <span className="flex items-center gap-2 text-[14px] cmp:text-[16px]">
-                  <Icon size={18} strokeWidth={2} aria-hidden="true" className="hidden text-blue group-hover:text-sky cmp:block" />
+                <span className="flex flex-col items-start gap-2 text-[14px] cmp:flex-row cmp:items-center cmp:gap-3.5 cmp:text-[17px]">
+                  <StatIcon kind={id} />
                   {label}
                 </span>
                 <span className="font-display text-[clamp(30px,3vw,46px)] leading-none">{n}</span>
