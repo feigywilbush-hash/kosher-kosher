@@ -40,7 +40,7 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
           {p.category} · {p.country}
         </div>
         {/* Two-line slot keeps titles aligned across a row. */}
-        <h3 className="mb-0 mt-2 line-clamp-2 min-h-[2.5em] font-body text-[17px] font-bold cmp:text-[20px] leading-[1.25] [text-wrap:balance]">{p.name}</h3>
+        <h3 className="mb-0 mt-2 line-clamp-2 font-body cmp:min-h-[2.5em] text-[17px] font-bold cmp:text-[20px] leading-[1.25] [text-wrap:balance]">{p.name}</h3>
         <div className="mt-1 h-[1.4em] truncate text-right text-[15px] text-muted" dir="auto">
           {p.brand}
         </div>
