@@ -1,11 +1,19 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** Shield symbol: a single-line shield with a blue dot inside. */
-export function LogoMark({ className, inner = "fill-blue" }: { className?: string; inner?: string }) {
+/** Ring-kaf symbol: a solid disc cut by a ring that opens to the left (כ), with a red dot at its heart. */
+export function LogoMark({ className, inner = "fill-accent" }: { className?: string; inner?: string }) {
+  const mask = `kk-ring-${useId().replace(/:/g, "")}`;
   return (
-    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" strokeLinecap="round" strokeLinejoin="round" className={cn("flex-none", className)}>
-      <path d="M24 4.5L40 10v12c0 11-7 18.5-16 21.5C15 40.5 8 33 8 22V10Z" stroke="currentColor" strokeWidth="3.4" />
-      <circle cx="24" cy="22.5" r="5" className={inner} />
+    <svg aria-hidden="true" viewBox="0 0 100 100" className={cn("flex-none", className)}>
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+          <rect width="100" height="100" fill="#fff" />
+          <path d="M23.93 37.29A29 29 0 1 1 23.93 62.71" fill="none" stroke="#000" strokeWidth="8" strokeLinecap="round" />
+        </mask>
+      </defs>
+      <circle cx="50" cy="50" r="46" fill="currentColor" mask={`url(#${mask})`} />
+      <circle cx="50" cy="50" r="8" className={inner} />
     </svg>
   );
 }
