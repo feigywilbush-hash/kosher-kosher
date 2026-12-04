@@ -43,7 +43,7 @@ export function Header() {
           )}
         >
           <SiteLink to="/" aria-label="כשר כשר, ועד רבני אירופה. לדף הבית" className="flex items-center gap-3 text-ink hover:text-ink">
-            <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" />
+            <LogoMark className="relative top-[1.5px] h-[39px] w-[39px] text-deep" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px]">
                 כשר <span className="text-blue">כשר</span>
