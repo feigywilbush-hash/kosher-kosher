@@ -79,5 +79,9 @@ export const NAV = [
   { label: "בית הדין", href: "/beit-din" },
 ];
 
+/** Desktop header: the council's own pages sit under one "הוועד" dropdown so the bar fits on laptop screens. */
+export const NAV_GROUP = { label: "הוועד", items: NAV.filter((n) => n.href === "/rabbis" || n.href === "/beit-din") };
+export const NAV_DESKTOP = NAV.filter((n) => !NAV_GROUP.items.includes(n));
+
 export const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
 export const EASE_IO = "cubic-bezier(.76,0,.24,1)";

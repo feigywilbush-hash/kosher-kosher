@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
-import { NAV } from "./data";
+import { NAV, NAV_DESKTOP, NAV_GROUP } from "./data";
 import { SiteLink } from "./SiteLink";
 import { LogoMark } from "./LogoMark";
 
@@ -53,7 +53,7 @@ export function Header() {
           </SiteLink>
 
           <nav aria-label="ניווט ראשי" className="hidden items-center gap-[clamp(16px,2vw,34px)] dsk:flex">
-            {NAV.map((n) => {
+            {NAV_DESKTOP.map((n) => {
               const active = n.href === pathname || pathname.startsWith(n.href + "/");
               return (
                 <SiteLink
@@ -61,7 +61,7 @@ export function Header() {
                   to={n.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "border-b-[1.5px] py-2.5 text-lg transition-[color,border-color] duration-[250ms] hover:border-blue hover:text-blue",
+                    "whitespace-nowrap border-b-[1.5px] py-2.5 text-lg transition-[color,border-color] duration-[250ms] hover:border-blue hover:text-blue",
                     active ? "border-blue text-blue" : "border-transparent text-ink",
                   )}
                 >
@@ -69,6 +69,7 @@ export function Header() {
                 </SiteLink>
               );
             })}
+            <NavGroup pathname={pathname} />
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -135,5 +136,75 @@ export function Header() {
         </div>
       )}
     </>
+  );
+}
+
+/** "הוועד" dropdown: opens on hover and on click, closes on Escape, outside click or leaving it. */
+function NavGroup({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = NAV_GROUP.items.some((n) => n.href === pathname || pathname.startsWith(n.href + "/"));
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 border-b-[1.5px] border-solid bg-transparent px-0 py-2.5 text-lg transition-[color,border-color] duration-[250ms] hover:border-blue hover:text-blue",
+          active ? "border-blue text-blue" : "border-transparent text-ink",
+        )}
+      >
+        {NAV_GROUP.label}
+        <span aria-hidden="true" className={cn("text-xs transition-transform duration-200", open && "rotate-180")}>
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div className="absolute right-1/2 top-full translate-x-1/2 pt-2">
+          <ul className="m-0 flex min-w-[200px] list-none flex-col gap-1 rounded-[20px] bg-white p-2 shadow-[0_18px_40px_-18px_rgba(12,23,51,.35),0_0_0_1px_rgba(12,23,51,.06)]">
+            {NAV_GROUP.items.map((n) => {
+              const on = n.href === pathname || pathname.startsWith(n.href + "/");
+              return (
+                <li key={n.label}>
+                  <SiteLink
+                    to={n.href}
+                    aria-current={on ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={cn(
+                      "block whitespace-nowrap rounded-[14px] px-4 py-3 text-[17px] transition-colors duration-200 hover:bg-paper hover:text-blue",
+                      on ? "bg-paper text-blue" : "text-ink",
+                    )}
+                  >
+                    {n.label}
+                  </SiteLink>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
