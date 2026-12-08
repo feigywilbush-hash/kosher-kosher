@@ -139,7 +139,7 @@ export function Header() {
   );
 }
 
-/** "הוועד" dropdown: opens on hover and on click, closes on Escape, outside click or leaving it. */
+/** "אודות" dropdown: opens on hover and on click, closes on Escape, outside click or leaving it. */
 function NavGroup({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
