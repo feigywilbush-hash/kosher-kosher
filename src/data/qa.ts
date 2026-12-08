@@ -18,6 +18,8 @@ export type QaItem = {
   reviewer: string;
   /** ISO date the answer was last updated. */
   date: string;
+  /** Optional picture for the answer (certificate, label, product): under public/images/qa/ or a full URL. Shown small beside the answer, opens full size. */
+  image?: string;
   /** True while the answer still waits for a rabbi's approval. */
   pending: boolean;
 };

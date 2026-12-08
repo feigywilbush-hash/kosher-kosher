@@ -20,7 +20,7 @@ const CONTACTS = [
   { k: "כתובת", v: "כתובת המשרד, ירושלים" },
   { k: "שעות פעילות", v: "א׳–ה׳ · 9:00–17:00" },
 ];
-const TOPICS = ["בירור כשרות של מוצר", "מסעדה או עסק", "הצטרפות להשגחה", "בית הדין", "אחר"];
+const TOPICS = ["בירור כשרות של מוצר", "מסעדה או עסק", "הצטרפות להשגחה", "אחר"];
 const DOTS = `url(${asset("images/world-dots.svg")})`;
 
 const field = "w-full h-[52px] border-0 border-b-[1.5px] border-paper/30 bg-transparent p-0 text-lg text-paper outline-none focus:border-paper";

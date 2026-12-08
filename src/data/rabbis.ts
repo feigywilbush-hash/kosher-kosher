@@ -7,6 +7,13 @@ import { asset } from "@/components/kasher/data";
 
 const photo = (id: string) => asset(`images/rabbis/${id}.jpg`);
 
+/**
+ * A certification on the rabbi's page. A plain string is just a line of text.
+ * image: a scan or photo of the certificate, under public/images/rabbis/certs/ (use asset("images/rabbis/certs/x.jpg")) or a full URL.
+ * video: a YouTube link, or an .mp4 under public/videos/ (asset("videos/x.mp4")).
+ */
+export type Certification = string | { title: string; note?: string; image?: string; video?: string };
+
 export type RabbiGroup = "rabbis" | "supervision";
 
 export type Rabbi = {
@@ -22,7 +29,7 @@ export type Rabbi = {
   /** Personal page: countries of activity. Names that match a destination link to its country page. */
   countries?: string[];
   /** Personal page: only certifications the council approved for publication. */
-  certifications?: string[];
+  certifications?: Certification[];
   bio?: string;
   photo?: string;
   /** Face centre in the photo (0-1) and zoom, so the portrait sits centred in the round frame. */
