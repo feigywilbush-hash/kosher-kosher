@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 import { SiteLink } from "../SiteLink";
 import { RabbiPhoto } from "./RabbiPhoto";
-import { GROUPS, PRESIDENT, RABBIS, RABBI_CONTACT, type Rabbi, type RabbiGroup } from "@/data/rabbis";
+import { GROUPS, PRESIDENT, RABBIS, RABBI_CONTACT, rabbiPath, type Rabbi, type RabbiGroup } from "@/data/rabbis";
 
 const GROUP_LABEL: Record<RabbiGroup, string> = { rabbis: "רבני הארגון", supervision: "השגחה ופיקוח" };
 
@@ -39,6 +40,12 @@ function President() {
           <span className="block">נשיא ועד רבני אירופה</span>
         </p>
         <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{PRESIDENT.bio}</p>
+        <Link
+          to={rabbiPath(PRESIDENT)}
+          className="inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-ink px-6 text-base text-white hover:bg-blue hover:text-white"
+        >
+          לעמוד האישי <span aria-hidden="true">←</span>
+        </Link>
       </div>
     </article>
   );
@@ -48,14 +55,18 @@ function RabbiCard({ r, i }: { r: Rabbi; i: number }) {
   return (
     <li
       data-reveal={String((i % 3) * 90)}
-      className="flex flex-col gap-5 rounded-[28px] bg-paper p-[clamp(22px,2.2vw,34px)] text-ink"
+      className="group relative flex flex-col gap-5 rounded-[28px] bg-paper p-[clamp(22px,2.2vw,34px)] text-ink transition-colors hover:bg-tint"
     >
       <div className="flex items-start justify-between gap-4">
         <RabbiPhoto rabbi={r} />
         <span className="rounded-full bg-white px-3.5 py-1.5 text-sm text-blue">{GROUP_LABEL[r.group]}</span>
       </div>
       <div>
-        <h3 className="m-0 font-display text-[clamp(28px,2.3vw,36px)] font-normal leading-[1.02]">{r.name}</h3>
+        <h3 className="m-0 font-display text-[clamp(28px,2.3vw,36px)] font-normal leading-[1.02]">
+          <Link to={rabbiPath(r)} className="text-ink after:absolute after:inset-0 after:rounded-[28px] group-hover:text-blue">
+            {r.name}
+          </Link>
+        </h3>
         <p className="mb-0 mt-2 text-[19px] leading-snug text-blue">{r.title}</p>
       </div>
       {r.bio && <p className="m-0 text-[17px] leading-[1.65] text-muted [text-wrap:pretty]">{r.bio}</p>}
@@ -69,6 +80,9 @@ function RabbiCard({ r, i }: { r: Rabbi; i: number }) {
           ))}
         </ul>
       )}
+      <span aria-hidden="true" className={cn("text-[15px] text-blue", !r.regions && "mt-auto")}>
+        לעמוד האישי ←
+      </span>
     </li>
   );
 }

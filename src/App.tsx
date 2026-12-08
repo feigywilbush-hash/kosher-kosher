@@ -9,6 +9,8 @@ import RestaurantPage from "./pages/Restaurant";
 import RestaurantReportPage from "./pages/RestaurantReport";
 import WorldPage from "./pages/World";
 import CountryRoute from "./pages/Country";
+import RabbiPage from "./pages/Rabbi";
+import KashrutUpdatesPage from "./pages/KashrutUpdates";
 import JoinPage from "./pages/Join";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
@@ -26,8 +28,10 @@ const App = () => {
         <Route path="/qa" element={<QAPage />} />
         <Route path="/beit-din" element={<BeitDinPage />} />
         <Route path="/rabbis" element={<RabbisPage />} />
+        <Route path="/rabbis/:id" element={<RabbiPage />} />
         <Route path="/world" element={<WorldPage />} />
         <Route path="/world/:code" element={<CountryRoute />} />
+        <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="*" element={<Index />} />
       </Routes>
