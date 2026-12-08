@@ -2,7 +2,6 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { type KType } from "../data";
 
-const COUNTRY_OPTS = ["קפריסין", "יוון", "תאילנד", "הונגריה", "בריטניה", "אוקראינה", "אחר"];
 const TYPES: KType[] = ["בשרי", "חלבי", "פרווה"];
 const STEPS = [
   { n: "01", t: "מגישים בקשה", d: "ממלאים את פרטי המסעדה, מיקומה וסוג הכשרות המבוקשת." },
@@ -98,21 +97,7 @@ export function AddRestaurant() {
                 <input id="ar-name" name="name" required className={input} />
               </Field>
               <Field id="ar-country" label="מדינה" required>
-                <span className="relative">
-                  <select id="ar-country" name="country" required defaultValue="" className={cn(input, "cursor-pointer appearance-none pe-10 invalid:text-[#757575]")}>
-                    <option value="" disabled>
-                      בחירת מדינה
-                    </option>
-                    {COUNTRY_OPTS.map((c) => (
-                      <option key={c} className="text-ink">
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                  <span aria-hidden="true" className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-sm">
-                    ▾
-                  </span>
-                </span>
+                <input id="ar-country" name="country" required className={input} />
               </Field>
               <Field id="ar-city" label="עיר" required>
                 <input id="ar-city" name="city" required className={input} />
