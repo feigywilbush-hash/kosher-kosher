@@ -3,7 +3,6 @@ import Index from "./pages/Index";
 import RestaurantsPage from "./pages/Restaurants";
 import ProductsPage from "./pages/Products";
 import QAPage from "./pages/QA";
-import BeitDinPage from "./pages/BeitDin";
 import RabbisPage from "./pages/Rabbis";
 import RestaurantPage from "./pages/Restaurant";
 import RestaurantReportPage from "./pages/RestaurantReport";
@@ -26,7 +25,6 @@ const App = () => {
         <Route path="/restaurants/:slug/report" element={<RestaurantReportPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/qa" element={<QAPage />} />
-        <Route path="/beit-din" element={<BeitDinPage />} />
         <Route path="/rabbis" element={<RabbisPage />} />
         <Route path="/rabbis/:id" element={<RabbiPage />} />
         <Route path="/world" element={<WorldPage />} />

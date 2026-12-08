@@ -76,7 +76,6 @@ export const NAV = [
   { label: "עדכוני כשרות", href: "/updates" },
   { label: "שאלות ותשובות", href: "/qa" },
   { label: "רבני כשר כשר", href: "/rabbis" },
-  { label: "בית הדין", href: "/beit-din" },
 ];
 
 export const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
