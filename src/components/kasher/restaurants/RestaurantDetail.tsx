@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, UserRound } from "lucide-react";
+import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
@@ -26,6 +26,7 @@ const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
     r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
+    r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];

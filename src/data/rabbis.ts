@@ -17,6 +17,12 @@ export type Rabbi = {
   group: RabbiGroup;
   /** Region or place of service, shown as tags. */
   regions?: string[];
+  /** Personal page: areas this rabbi is responsible for. */
+  responsibilities?: string[];
+  /** Personal page: countries of activity. Names that match a destination link to its country page. */
+  countries?: string[];
+  /** Personal page: only certifications the council approved for publication. */
+  certifications?: string[];
   bio?: string;
   photo?: string;
   /** Face centre in the photo (0-1) and zoom, so the portrait sits centred in the round frame. */
@@ -37,6 +43,8 @@ export const PRESIDENT: Rabbi = {
   title: "הרב הראשי של קפריסין ויוון · נשיא ועד רבני אירופה",
   group: "rabbis",
   regions: ["קפריסין", "יוון"],
+  countries: ["קפריסין", "יוון"],
+  responsibilities: ["הפיקוח השוטף על העסקים בהשגחה", "הדרכת המשגיחים", "מענה כשרותי לציבור המטייל והתושב"],
   bio: "הרב ידידיה כהן עומד בראש מערך הכשרות בקפריסין ויוון ומשמש כנשיא ועד רבני אירופה שע״י תפארת ישראל. אחראי על הפיקוח השוטף על העסקים, הדרכת המשגיחים ומתן מענה כשרותי לציבור המטייל והתושב בארץ ובעולם.",
   photo: photo("cohen"),
 };
@@ -104,6 +112,7 @@ export const RABBIS: Rabbi[] = [
     title: "מפקח כשרות",
     group: "supervision",
     regions: ["חו״ל"],
+    responsibilities: ["פיקוח כשרות"],
   },
   {
     id: "chanukah",
@@ -112,8 +121,14 @@ export const RABBIS: Rabbi[] = [
     title: "משגיח כשרות",
     group: "supervision",
     regions: ["מלון בראון, חלקידיקי, יוון"],
+    countries: ["יוון"],
+    responsibilities: ["השגחת כשרות במלון בראון, חלקידיקי"],
   },
 ];
+
+export const ALL_RABBIS: Rabbi[] = [PRESIDENT, ...RABBIS];
+export const findRabbi = (id = "") => ALL_RABBIS.find((r) => r.id === id);
+export const rabbiPath = (r: Rabbi) => `/rabbis/${r.id}`;
 
 export const RABBI_CONTACT = [
   { k: "וואטסאפ", v: "+357 94305152", href: "https://wa.me/35794305152", ltr: true },
