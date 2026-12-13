@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import { DESTINATIONS } from "@/data/destinations";
-import { ALL_RABBIS, PRESIDENT, RABBI_CONTACT, rabbiPath, type Rabbi, type RabbiGroup } from "@/data/rabbis";
+import { ALL_RABBIS, PRESIDENT, RABBI_CONTACT, rabbiPath, type Certification, type Rabbi, type RabbiGroup } from "@/data/rabbis";
 import { countryPath } from "../world/paths";
 import { SiteLink } from "../SiteLink";
 import { RabbiPhoto } from "./RabbiPhoto";
+import { CertMedia } from "./CertMedia";
 
 const GROUP_LABEL: Record<RabbiGroup, string> = { rabbis: "רבני הארגון", supervision: "השגחה ופיקוח" };
 
@@ -13,9 +14,9 @@ function Pending({ children }: { children: string }) {
   return <p className="m-0 text-[17px] leading-[1.6] text-muted">{children}</p>;
 }
 
-function Fact({ n, title, children, delay }: { n: string; title: string; children: ReactNode; delay: number }) {
+function Fact({ n, title, children, delay, wide }: { n: string; title: string; children: ReactNode; delay: number; wide?: boolean }) {
   return (
-    <section data-reveal={String(delay)} aria-labelledby={`fact-${n}`} className="flex flex-col gap-4 rounded-[28px] bg-paper p-[clamp(22px,2.4vw,36px)]">
+    <section data-reveal={String(delay)} aria-labelledby={`fact-${n}`} className={`flex flex-col gap-4 rounded-[28px] bg-paper p-[clamp(22px,2.4vw,36px)] ${wide ? "cmp:col-span-2" : ""}`}>
       <div className="flex items-baseline justify-between gap-4 border-b border-ink/[.12] pb-4">
         <h2 id={`fact-${n}`} className="m-0 font-display text-[clamp(28px,2.4vw,38px)] font-normal leading-none">
           {title}
@@ -82,6 +83,11 @@ export function RabbiDetail({ r }: { r: Rabbi }) {
   });
   const places = countries.length ? countries : (r.regions ?? []).map((g) => ({ label: g }));
 
+  // Text-only certifications are listed; ones with a picture or video go in the gallery.
+  const certs = r.certifications ?? [];
+  const certMedia = certs.filter((c): c is Exclude<Certification, string> => typeof c !== "string" && !!(c.image || c.video));
+  const certText = certs.filter((c) => !certMedia.includes(c as never)).map((c) => (typeof c === "string" ? c : c.title));
+
   const others = ALL_RABBIS.filter((x) => x.id !== r.id && x.group === r.group).slice(0, 3);
 
   return (
@@ -140,15 +146,13 @@ export function RabbiDetail({ r }: { r: Rabbi }) {
           <Fact n="02" title="תחומי אחריות" delay={90}>
             {r.responsibilities?.length ? <List items={r.responsibilities} /> : <Pending>הפרטים יעודכנו בקרוב.</Pending>}
           </Fact>
-          <Fact n="03" title="מדינות פעילות" delay={0}>
+          <Fact n="03" title="מדינות פעילות" delay={0} wide={certMedia.length > 0}>
             {places.length ? <Tags items={places} /> : <Pending>הפרטים יעודכנו בקרוב.</Pending>}
           </Fact>
-          <Fact n="04" title="הסמכות" delay={90}>
-            {r.certifications?.length ? (
-              <List items={r.certifications} />
-            ) : (
-              <Pending>ההסמכות יפורסמו כאן לאחר אישור הוועד.</Pending>
-            )}
+          <Fact n="04" title="הסמכות" delay={90} wide={certMedia.length > 0}>
+            {certText.length > 0 && <List items={certText} />}
+            {certMedia.length > 0 && <CertMedia items={certMedia} />}
+            {!certText.length && !certMedia.length && <Pending>ההסמכות יפורסמו כאן לאחר אישור הוועד.</Pending>}
             <p className="m-0 mt-auto text-sm text-muted">מוצגות רק הסמכות שאושרו לפרסום.</p>
           </Fact>
         </div>

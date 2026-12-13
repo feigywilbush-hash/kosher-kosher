@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ZoomIn } from "lucide-react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { QA, QA_TOPICS, type QaItem, type QaTopic } from "@/data/qa";
@@ -6,6 +7,8 @@ import { SiteLink } from "../SiteLink";
 import { FilterSelect } from "../restaurants/FilterSelect";
 import { Pagination } from "../products/Pagination";
 import { Highlight } from "./Highlight";
+import { MediaViewer } from "../MediaViewer";
+import { asset } from "../data";
 import { highlightTerms, searchQa } from "./search";
 
 const ALL = "הכל";
@@ -14,6 +17,28 @@ const PER = 10;
 const dateFmt = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
 const TOPIC_ORDER = new Map<string, number>(QA_TOPICS.map((t, i) => [t, i]));
 const TOPICS = QA_TOPICS.filter((t) => QA.some((x) => x.topic === t));
+
+/** Small picture at the start (right) of the answer; a click opens it full size. */
+function AnswerImage({ src, q }: { src: string; q: string }) {
+  const [open, setOpen] = useState(false);
+  const url = /^(https?:|data:)/.test(src) ? src : asset(src.replace(/^\//, ""));
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="הגדלת התמונה"
+        className="group relative block w-[140px] flex-none cursor-zoom-in overflow-hidden rounded-[16px] border-0 bg-white p-0 cmp:w-[160px]"
+      >
+        <img src={url} alt="" loading="lazy" decoding="async" className="block aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+        <span aria-hidden="true" className="absolute bottom-2 left-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-ink shadow">
+          <ZoomIn size={16} strokeWidth={2} />
+        </span>
+      </button>
+      {open && <MediaViewer media={{ title: "", image: url }} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
 
 function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; onToggle: () => void; terms: string[] }) {
   const panel = `qa-a-${item.id}`;
@@ -44,9 +69,12 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
             <span className="text-[clamp(19px,1.5vw,22px)] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
             {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[14px] text-accent">ממתין לאישור</span>}
           </div>
-          <p className="m-0 whitespace-pre-line text-[clamp(18px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">
-            <Highlight text={item.a} terms={terms} />
-          </p>
+          <div className={cn(item.image && "flex flex-col gap-5 cmp:flex-row cmp:items-start cmp:gap-7")}>
+            {item.image && <AnswerImage src={item.image} q={item.q} />}
+            <p className="m-0 min-w-0 flex-1 whitespace-pre-line text-[clamp(18px,1.3vw,20px)] leading-[1.75] text-ink [text-wrap:pretty]">
+              <Highlight text={item.a} terms={terms} />
+            </p>
+          </div>
         </div>
       </div>
     </li>
