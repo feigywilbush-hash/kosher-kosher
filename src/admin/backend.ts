@@ -3,6 +3,7 @@
  * Tables and rules: supabase/schema.sql.
  */
 import type { CollectionId } from "./schema";
+import { cleanUrls } from "@/lib/safe-url";
 import { COLLECTIONS } from "./schema";
 import { DraftStore, seed, titleOf, type ContentStore, type Item, type LogEntry } from "./store";
 import type { RequestStatus, SiteRequest } from "./requests";
@@ -82,7 +83,7 @@ class SupabaseStore implements ContentStore {
   async load(c: CollectionId) {
     const { data, error } = await this.sb.from("content").select("data").eq("collection", c).order("sort", { ascending: true });
     if (error) throw new Error(error.message);
-    return (data ?? []).map((r) => r.data as Item);
+    return (data ?? []).map((r) => cleanUrls(r.data) as Item);
   }
 
   async save(c: CollectionId, item: Item) {
@@ -128,8 +129,8 @@ class SupabaseStore implements ContentStore {
     if (error) throw new Error(error.message);
     return (data ?? []).map(
       (r): SiteRequest => ({
-        id: r.id, kind: r.kind, status: r.status, createdAt: r.created_at, data: r.data ?? {}, contact: r.contact ?? {},
-        files: r.files ?? [], adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
+        id: r.id, kind: r.kind, status: r.status, createdAt: r.created_at, data: cleanUrls(r.data ?? {}), contact: cleanUrls(r.contact ?? {}),
+        files: cleanUrls(r.files ?? []).filter(Boolean), adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
       }),
     );
   }

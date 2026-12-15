@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { SiteLink } from "./SiteLink";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -148,10 +150,10 @@ export function World() {
       <div className="flex flex-wrap items-end justify-between gap-8">
         <div data-reveal="0">
           <h2 className="mb-0 mt-[18px] font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
-            כשרות <span className="text-sky">בעולם</span>
+            <Accent text={pageText("home", "worldTitle")} className="text-sky" />
           </h2>
           <p className="mb-0 mt-5 max-w-[520px] text-lg leading-[1.6] text-mist [text-wrap:pretty]">
-            נוסעים? בכל יעד בלוח יש מסעדות ומוסדות בהשגחה, ורב אחראי שאפשר לפנות אליו לפני הטיסה ובמהלכה.
+            <Lines text={pageText("home", "worldText")} />
           </p>
         </div>
         <div data-reveal="150" className="hidden flex-col items-end gap-[18px] cmp:flex">
@@ -186,6 +188,7 @@ export function World() {
                 <path d="M -200 200 H 2000" stroke="rgba(142,166,255,.22)" strokeWidth="1.5" strokeDasharray="4 8" />
               </svg>
               <span
+                role="img"
                 aria-label="ישראל"
                 className="absolute z-[4] -ml-[3.5px] -mt-[3.5px] h-[7px] w-[7px] rounded-full bg-paper shadow-[0_0_0_3px_rgba(238,242,251,.2)]"
                 style={{ left: `${ISRAEL_POS[0]}%`, top: `${ISRAEL_POS[1]}%` }}

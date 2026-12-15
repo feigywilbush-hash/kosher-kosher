@@ -8,6 +8,7 @@ import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams }
 import type { Session } from "@supabase/supabase-js";
 import { ArrowLeft, Building2, ImagePlus, Inbox, LogOut, Megaphone, Trash2, UserRound, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { cleanUrls } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/kasher/LogoMark";
 import { UPDATE_KINDS, type UpdateKind } from "@/data/kashrut-updates";
@@ -58,7 +59,13 @@ export default function MashgiachApp() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!supabase) return <p dir="rtl" className="p-8">ממשק המשגיחים עוד לא מחובר למסד הנתונים.</p>;
+  if (!supabase)
+    return (
+      <main dir="rtl" lang="he" className="p-8">
+        <h1 className="m-0 text-xl">ממשק המשגיחים</h1>
+        <p>הממשק עוד לא מחובר למסד הנתונים.</p>
+      </main>
+    );
   if (!state.ready) return null;
   if (!state.session || !state.me)
     return (
@@ -84,10 +91,10 @@ function Portal({ me }: { me: Me }) {
     const [r, m, u] = await Promise.all([
       sb.rpc("mashgiach_restaurants"),
       sb.from("requests").select("*").eq("kind", "contact").order("created_at", { ascending: false }),
-      sb.from("content").select("data").eq("collection", "updates").eq("data->>postedBy", me.email.toLowerCase()).order("sort"),
+      sb.from("content").select("data").eq("collection", "updates").eq("data->>postedBy", me.id).order("sort"),
     ]);
     setRests((r.data as Rest[]) ?? []);
-    setMsgs((m.data as Msg[]) ?? []);
+    setMsgs(cleanUrls((m.data as Msg[]) ?? []));
     setMine(((u.data ?? []) as { data: GeneralUpdate }[]).map((x) => x.data));
   }, [me.email]);
 

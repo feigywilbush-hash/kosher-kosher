@@ -42,7 +42,7 @@ export function Header() {
             scrolled ? "py-[17px]" : "py-[22px]",
           )}
         >
-          <SiteLink to="/" aria-label="כשר כשר, ועד רבני אירופה. לדף הבית" className="flex items-center gap-2 text-ink hover:text-ink cmp:gap-3">
+          <SiteLink to="/" className="flex items-center gap-2 text-ink hover:text-ink cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px] text-deep" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px]">
@@ -50,6 +50,7 @@ export function Header() {
               </span>
               <span className="mt-px text-xs tracking-[.02em] text-muted">ועד רבני אירופה</span>
             </span>
+            <span className="sr-only">לדף הבית</span>
           </SiteLink>
 
           <nav aria-label="ניווט ראשי" className="hidden items-center gap-[clamp(16px,2vw,34px)] dsk:flex">

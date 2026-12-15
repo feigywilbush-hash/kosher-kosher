@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { QS } from "./data";
@@ -128,7 +130,7 @@ export function QA() {
       <div className="flex flex-wrap items-end justify-between gap-8">
         <div data-reveal="0">
           <h2 className="mb-0 mt-[18px] font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
-            שאלות <span className="text-sky">ותשובות</span>
+            <Accent text={pageText("home", "qaTitle")} className="text-sky" />
           </h2>
         </div>
         <SiteLink

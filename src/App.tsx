@@ -13,6 +13,7 @@ import RabbiPage from "./pages/Rabbi";
 import KashrutUpdatesPage from "./pages/KashrutUpdates";
 import JoinPage from "./pages/Join";
 import SuggestPage from "./pages/Suggest";
+import LegalPage from "./pages/Legal";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 
@@ -38,6 +39,9 @@ const App = () => {
         <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/suggest" element={<SuggestPage />} />
+        <Route path="/terms" element={<LegalPage page="terms" />} />
+        <Route path="/privacy" element={<LegalPage page="privacy" />} />
+        <Route path="/accessibility" element={<LegalPage page="accessibility" />} />
         <Route path="/mashgiach/*" element={<Suspense fallback={null}><MashgiachApp /></Suspense>} />
         <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
         <Route path="*" element={<Index />} />

@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { RESTAURANTS } from "@/data/restaurants";
 import { TYPE_C, TYPE_DOT, asset, type KType } from "./data";
@@ -47,7 +49,7 @@ export function Restaurants() {
     >
       <div className="flex flex-wrap items-end justify-between gap-8">
         <div data-reveal="0">
-          <h2 className="mb-0 mt-3.5 flex items-start gap-3.5 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">מסעדות כשרות</h2>
+          <h2 className="mb-0 mt-3.5 flex items-start gap-3.5 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]"><Accent text={pageText("home", "restaurantsTitle")} /></h2>
         </div>
         <div data-reveal="150" className="w-[min(100%,380px)]">
           <label htmlFor="rest-q" className="mb-1.5 block text-sm font-bold">

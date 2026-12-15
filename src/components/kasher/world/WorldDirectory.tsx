@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { MapPin, Search, Utensils, X, Globe2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -130,14 +132,13 @@ export function WorldDirectory() {
           <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
             <span className="block overflow-hidden pb-[.06em]">
               <span data-line className="block">
-                כשרות <span className="text-blue">בעולם</span>
+                <PageTitle page="world" />
               </span>
             </span>
           </h1>
           <div data-hero-in="100" className="w-[min(100%,440px)] dsk:mb-[calc(clamp(68px,11vw,196px)*0.107-11px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              לאן נוסעים? חפשו מדינה, עיר או מסעדה,
-              <br className="hidden cmp:block" /> ותראו מה כשר שם לפני שאורזים.
+              <Lines text={pageText("world", "intro")} brClassName="hidden cmp:block" />
             </p>
             <dl className="m-0 mt-5 flex gap-6 text-ink">
               {[
@@ -261,6 +262,7 @@ export function WorldDirectory() {
 
         </div>
 
+        <h2 className="sr-only">רשימת המדינות</h2>
         <p aria-live="polite" className="sr-only">
           {query ? `${shown.length} יעדים ו־${restaurants.length} מסעדות נמצאו` : ""}
         </p>

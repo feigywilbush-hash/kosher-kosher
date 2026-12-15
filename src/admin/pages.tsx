@@ -184,7 +184,7 @@ export function EditPage() {
 /* ───────────── Requests ───────────── */
 
 const STATUS_TONE: Record<RequestStatus, "blue" | "green" | "red" | "grey"> = { new: "blue", approved: "green", rejected: "red", handled: "grey" };
-const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || KINDS[r.kind]?.label || r.kind;
+const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || r.data.topic || KINDS[r.kind]?.label || r.kind;
 
 export function RequestsPage() {
   const { requests } = useAdmin();
@@ -536,7 +536,7 @@ function Stat({ to, n, label, tone, icon }: { to: string; n: number; label: stri
         <span className="font-display text-[44px] leading-none">{n}</span>
         {icon}
       </span>
-      <span className={cn("text-sm", tone ? "text-white/90" : "text-muted")}>{label}</span>
+      <span className={cn("text-sm", tone ? "text-white" : "text-muted")}>{label}</span>
     </Link>
   );
 }

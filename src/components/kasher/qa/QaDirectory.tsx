@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { ZoomIn } from "lucide-react";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -153,15 +155,15 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
           <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
             <span className="block overflow-hidden pb-[.06em]">
               <span data-line className="block">
-                שאלות <span className="text-blue">ותשובות</span>
+                <PageTitle page="qa" />
               </span>
             </span>
           </h1>
           <div data-hero-in="100" className="w-[min(100%,420px)] dsk:mb-[calc(clamp(68px,11vw,196px)*0.107-11px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              שאלות נפוצות בכשרות, עם תשובות מרבני ועד רבני אירופה. לא מצאתם תשובה?{" "}
+              <Lines text={pageText("qa", "intro")} />{" "}
               <a href="#ask" className="text-blue underline underline-offset-4 hover:text-accent">
-                שאלו את הרב
+                {pageText("qa", "askLink")}
               </a>
               .
             </p>
@@ -206,6 +208,7 @@ export function QaDirectory({ onAsk }: { onAsk: (prefill: { topic?: QaTopic; que
         </div>
 
         <div id="qa-results" className="mt-6 flex scroll-mt-28 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 className="sr-only">רשימת השאלות</h2>
           <p aria-live="polite" className="sr-only">
             <span className="font-body tabular-nums text-ink">{filtered.length}</span> שאלות {filtersOn ? "נמצאו" : "במאגר"}
           </p>

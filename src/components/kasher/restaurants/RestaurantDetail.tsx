@@ -195,7 +195,7 @@ function ShareButton({ r }: { r: Restaurant }) {
     <button
       type="button"
       onClick={share}
-      className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#25D366] bg-[#25D366] px-[22px] text-base font-bold text-white transition-[background,border-color] duration-[250ms] hover:border-[#1EBE5A] hover:bg-[#1EBE5A]"
+      className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#137A3E] bg-[#137A3E] px-[22px] text-base font-bold text-white transition-[background,border-color] duration-[250ms] hover:border-[#0F6632] hover:bg-[#0F6632]"
     >
       {copied ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <Share2 size={18} strokeWidth={2} aria-hidden="true" />}
       <span aria-live="polite">{copied ? "הקישור הועתק" : "שיתוף"}</span>

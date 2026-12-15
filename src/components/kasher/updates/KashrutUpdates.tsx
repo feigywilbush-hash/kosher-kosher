@@ -1,4 +1,6 @@
 import { useCallback, useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { KASHRUT_UPDATES, UPDATE_KINDS, type KashrutUpdate, type UpdateKind } from "@/data/kashrut-updates";
@@ -115,12 +117,12 @@ export function KashrutUpdates() {
           <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
             <span className="block overflow-hidden pb-[.06em]">
               <span data-line className="block">
-                עדכוני <span className="text-blue">כשרות</span>
+                <PageTitle page="updates" />
               </span>
             </span>
           </h1>
           <p data-hero-in="100" className="m-0 w-[min(100%,460px)] text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-            הודעות רשמיות של ועד רבני אירופה: הענקת כשרות, חידוש תעודות, השעיה או הסרה של כשרות והודעות אזהרה לציבור.
+            <Lines text={pageText("updates", "intro")} />
           </p>
         </div>
 

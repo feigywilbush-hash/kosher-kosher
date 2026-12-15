@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { ScanBarcode, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PRODUCTS, PRODUCT_CATEGORIES, type KosherType, type Product } from "@/data/products";
@@ -108,13 +110,13 @@ export function ProductsDirectory() {
           <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
             <span className="block overflow-hidden pb-[.06em]">
               <span data-line className="block">
-                מוצרים <span className="text-blue">כשרים</span>
+                <PageTitle page="products" />
               </span>
             </span>
           </h1>
           <div data-hero-in="100" className="w-[min(100%,420px)] dsk:mb-[calc(clamp(68px,11vw,196px)*0.107-11px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים. המוצרים מאושרים בכשרות רגילה ולימות השנה בלבד (לא לפסח). מוצרי חלב מאושרים לאוכלי חלב נכרי.
+              <Lines text={pageText("products", "intro")} />
             </p>
           </div>
         </div>
@@ -202,6 +204,7 @@ export function ProductsDirectory() {
         </div>
 
         <div id="prod-results" className="mt-6 flex scroll-mt-28 items-center justify-between gap-4">
+          <h2 className="sr-only">רשימת המוצרים</h2>
           <p aria-live="polite" className="m-0 text-[15px] text-muted">
             <span className="font-body tabular-nums text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
           </p>

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report" | "contact";
+export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report" | "contact" | "message";
 
 /**
  * Sends a site form to the admin's request inbox: text fields go to data, the visitor's
