@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { LogoMark } from "@/components/kasher/LogoMark";
 import type { ContentStore } from "./store";
+
+type Auth = Pick<ContentStore, "signIn" | "signUp" | "resetPassword" | "signOut">;
 import { Btn, inputCls } from "./ui";
 
-export function Login({ store, denied }: { store: ContentStore; denied?: string }) {
+export function Login({ store, denied, subtitle = "כניסה לניהול האתר", deniedText = "עוד לא קיבל/ה הרשאת ניהול. מנהל/ת האתר צריך/ה להוסיף אותך." }: { store: Auth; denied?: string; subtitle?: string; deniedText?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
@@ -48,12 +50,12 @@ export function Login({ store, denied }: { store: ContentStore; denied?: string 
             <span className="font-display text-[26px]">
               כשר <span className="text-blue">כשר</span>
             </span>
-            <span className="mt-0.5 text-xs text-muted">כניסה לניהול האתר</span>
+            <span className="mt-0.5 text-xs text-muted">{subtitle}</span>
           </span>
         </div>
         {denied && (
           <div role="alert" className="rounded-xl bg-meat-bg p-4 text-sm text-meat">
-            <b>{denied}</b> מחובר/ת, אבל עוד לא קיבל/ה הרשאת ניהול. מנהל/ת האתר צריך/ה להוסיף אותך.
+            <b>{denied}</b> מחובר/ת, אבל {deniedText}
             <button type="button" onClick={store.signOut} className="mt-2 block cursor-pointer border-0 bg-transparent p-0 font-bold text-meat underline">
               יציאה
             </button>

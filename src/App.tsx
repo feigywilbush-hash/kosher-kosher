@@ -18,6 +18,7 @@ import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 
 /** The admin loads only for /admin, so it adds nothing to the public pages. */
 const AdminApp = lazy(() => import("./admin/AdminApp"));
+const MashgiachApp = lazy(() => import("./mashgiach/MashgiachApp"));
 
 const App = () => {
   useSmoothScroll();
@@ -37,6 +38,7 @@ const App = () => {
         <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/suggest" element={<SuggestPage />} />
+        <Route path="/mashgiach/*" element={<Suspense fallback={null}><MashgiachApp /></Suspense>} />
         <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
         <Route path="*" element={<Index />} />
       </Routes>
