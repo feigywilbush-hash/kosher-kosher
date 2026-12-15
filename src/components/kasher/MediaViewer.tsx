@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useModal } from "@/hooks/use-modal";
 import { X } from "lucide-react";
 
 /** YouTube id from any common link shape (watch, youtu.be, shorts, embed). */
@@ -8,23 +9,17 @@ export type ViewerMedia = { title: string; note?: string; image?: string; video?
 
 /** Full-screen viewer for one picture or video. Closes on Escape, the ✕ or a click outside. */
 export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, onClose);
 
   const yt = media.video && youTubeId(media.video);
   return (
     <div
+      ref={ref}
       role="dialog"
       aria-modal="true"
       aria-label={media.title}
+      data-lenis-prevent
       onClick={onClose}
       className="fixed inset-0 z-[95] flex flex-col items-center justify-center gap-4 bg-ink/90 p-4 cmp:p-10"
     >

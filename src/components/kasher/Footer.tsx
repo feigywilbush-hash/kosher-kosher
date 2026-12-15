@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Consent } from "./Consent";
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
 import { Accent, Lines } from "./PageText";
 import { pageText } from "@/data/pages";
@@ -26,7 +27,7 @@ const CONTACTS = [
 const TOPICS = ["בירור כשרות של מוצר", "מסעדה או עסק", "הצטרפות להשגחה", "אחר"];
 const DOTS = `url(${asset("images/world-dots.svg")})`;
 
-const field = "w-full h-[52px] border-0 border-b-[1.5px] border-paper/30 bg-transparent p-0 text-lg text-paper outline-none focus:border-paper";
+const field = "w-full h-[52px] border-0 border-b-[1.5px] border-paper/60 bg-transparent p-0 text-lg text-paper outline-none focus:border-paper";
 const fieldLabel = "block text-[13px] font-bold text-sky";
 
 export function Footer() {
@@ -189,6 +190,7 @@ export function Footer() {
                     {sendErr}
                   </p>
                 )}
+                <Consent dark />
                 <div className="col-span-full">
                   <button type="submit" className="inline-flex h-[60px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[34px] text-[17px] font-normal text-white hover:bg-accent-hover">
                     שליחה <span aria-hidden="true">←</span>

@@ -127,10 +127,18 @@ class SupabaseStore implements ContentStore {
   async requests() {
     const { data, error } = await this.sb.from("requests").select("*").order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
+    // Files sent since the private bucket are paths; older ones are public URLs.
+    const paths = [...new Set((data ?? []).flatMap((r) => (r.files ?? []) as string[]).filter((f) => f && !/^https?:/.test(f)))];
+    const signed = new Map<string, string>();
+    if (paths.length) {
+      const { data: urls } = await this.sb.storage.from("requests").createSignedUrls(paths, 60 * 60 * 6);
+      for (const u of urls ?? []) if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
+    }
     return (data ?? []).map(
       (r): SiteRequest => ({
         id: r.id, kind: r.kind, status: r.status, createdAt: r.created_at, data: cleanUrls(r.data ?? {}), contact: cleanUrls(r.contact ?? {}),
-        files: cleanUrls(r.files ?? []).filter(Boolean), adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
+        paths: (r.files ?? []).filter(Boolean),
+        files: cleanUrls(((r.files ?? []) as string[]).map((f) => (/^https?:/.test(f) ? f : (signed.get(f) ?? "")))).filter(Boolean), adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
       }),
     );
   }
@@ -139,11 +147,34 @@ class SupabaseStore implements ContentStore {
     const { data: r } = await this.sb.from("requests").select("kind,data").eq("id", id).maybeSingle();
     const { error } = await this.sb
       .from("requests")
-      .update({ status, admin_note: patch.adminNote ?? null, result_id: patch.resultId ?? null, handled_at: new Date().toISOString(), handled_by: this.who })
+      .update({
+        status,
+        ...(patch.adminNote !== undefined && { admin_note: patch.adminNote || null }),
+        ...(patch.resultId !== undefined && { result_id: patch.resultId || null }),
+        handled_at: new Date().toISOString(),
+        handled_by: this.who,
+      })
       .eq("id", id);
     if (error) throw new Error(error.message);
     const title = r ? String(r.data?.name || r.data?.question || r.data?.restaurant || r.kind) : id;
     await this.addLog(status === "approved" ? "approve" : status === "rejected" ? "reject" : "update", "requests", title);
+  }
+
+  async publishFiles(paths: string[]) {
+    const out: string[] = [];
+    for (const p of paths) {
+      if (/^https?:/.test(p)) {
+        out.push(p);
+        continue;
+      }
+      const { data: blob, error } = await this.sb.storage.from("requests").download(p);
+      if (error || !blob) continue;
+      const ext = (p.split(".").pop() || "jpg").toLowerCase();
+      const dest = `requests/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: upErr } = await this.sb.storage.from("media").upload(dest, blob, { contentType: blob.type, cacheControl: "31536000" });
+      if (!upErr) out.push(this.sb.storage.from("media").getPublicUrl(dest).data.publicUrl);
+    }
+    return out;
   }
 
   async log() {

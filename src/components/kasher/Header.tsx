@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useModal } from "@/hooks/use-modal";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
 import { NAV } from "./data";
@@ -17,7 +18,9 @@ export function Header() {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
-  const close = () => setMenu(false);
+  const close = useCallback(() => setMenu(false), []);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useModal(menuRef, close, menu);
 
   return (
     <>
@@ -94,7 +97,7 @@ export function Header() {
       </header>
 
       {menu && (
-        <div role="dialog" aria-label="תפריט" className="fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-ink p-6 text-paper">
+        <div ref={menuRef} role="dialog" aria-modal="true" aria-label="תפריט" tabIndex={-1} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col overflow-y-auto overscroll-contain bg-ink p-6 text-paper outline-none">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-white cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" />

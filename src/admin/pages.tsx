@@ -251,6 +251,10 @@ export function RequestPage() {
   const nav = useNavigate();
   const [mode, setMode] = useState<"view" | "approve" | "reject" | "update">("view");
   const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [prefill, setPrefill] = useState<Record<string, unknown> | null>(null);
+  // The site item already created from this request, if marking the request failed afterwards.
+  const [savedId, setSavedId] = useState<string | null>(null);
   const r = requests?.find((x) => x.id === rid);
   if (!requests) return <p className="text-muted">טוען…</p>;
   if (!r) return <p>הבקשה לא נמצאה.</p>;
@@ -258,20 +262,47 @@ export function RequestPage() {
   const target = info.target ? byId(info.target) : undefined;
 
   const finish = async (status: RequestStatus, patch?: { adminNote?: string; resultId?: string }) => {
-    await store.setRequest(r.id, status, patch);
-    await refresh("requests");
-    toast(status === "approved" ? "פורסם באתר" : status === "rejected" ? "הבקשה נדחתה" : "סומן כטופל");
-    nav("/admin/requests");
+    setBusy(true);
+    try {
+      await store.setRequest(r.id, status, patch);
+      await refresh("requests");
+      toast(status === "approved" ? "פורסם באתר" : status === "rejected" ? "הבקשה נדחתה" : "סומן כטופל");
+      nav("/admin/requests");
+    } catch (e) {
+      setMode("view");
+      toast(`עדכון הבקשה נכשל${e instanceof Error ? `: ${e.message}` : ""}. נסו שוב.`);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  if (mode === "approve" && target && info.toItem) {
+  const startApprove = async () => {
+    if (savedId) return finish("approved", { resultId: savedId });
+    setBusy(true);
+    try {
+      // Files sent with the request are private; copy them to the site's media before using them.
+      const files = store.publishFiles && r.paths?.length ? await store.publishFiles(r.paths) : r.files;
+      setPrefill(info.toItem!({ ...r, files }));
+      setMode("approve");
+    } catch {
+      toast("טעינת הקבצים נכשלה. נסו שוב.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (mode === "approve" && target && info.toItem && prefill) {
     return (
       <ItemEditor
         col={target}
-        prefill={info.toItem(r)}
+        prefill={prefill}
         saveLabel="אישור ופרסום באתר"
         intro={<p className="m-0 rounded-2xl bg-dairy-bg px-5 py-4 text-[15px] text-deep">הטופס מולא מתוך הבקשה. כדאי להשלים ולתקן, ואז ללחוץ "אישור ופרסום באתר".</p>}
-        onDone={(saved) => (saved ? finish("approved", { resultId: saved.id }) : setMode("view"))}
+        onDone={(saved) => {
+          if (!saved) return setMode("view");
+          setSavedId(saved.id);
+          finish("approved", { resultId: saved.id });
+        }}
       />
     );
   }
@@ -309,11 +340,14 @@ export function RequestPage() {
               r.data[k] ? (
                 <div key={k} className="contents">
                   <dt className="text-[13px] font-bold text-muted">{label}</dt>
-                  <dd className="m-0 whitespace-pre-wrap text-[15px] leading-[1.6]">{r.data[k]}</dd>
+                  <dd className="m-0 whitespace-pre-wrap text-[15px] leading-[1.6]">{r.data[k] === "yes" || r.data[k] === "on" ? "כן" : r.data[k]}</dd>
                 </div>
               ) : null,
             )}
           </dl>
+          {r.kind === "question" && !r.data.publish && (
+            <p className="mb-0 mt-4 rounded-xl bg-meat-bg px-4 py-3 text-[14px] font-bold text-meat">הפונה לא אישר/ה לפרסם את השאלה במאגר. אפשר לענות לו ישירות.</p>
+          )}
           {!!r.files?.length && (
             <div className="mt-5 flex flex-wrap gap-3">
               {r.files.map((f) => (
@@ -361,8 +395,8 @@ export function RequestPage() {
       {r.status === "new" && mode === "view" && (
         <div className="flex flex-wrap gap-3">
           {target ? (
-            <Btn variant="primary" className="h-11 px-6" onClick={() => setMode("approve")}>
-              עריכה ואישור
+            <Btn variant="primary" className="h-11 px-6" onClick={startApprove} disabled={busy}>
+              {savedId ? "סימון הבקשה כמאושרת" : busy ? "מכין…" : "עריכה ואישור"}
             </Btn>
           ) : (
             <>
@@ -371,7 +405,7 @@ export function RequestPage() {
                   פרסום עדכון כשרות
                 </Btn>
               )}
-              <Btn className="h-11" onClick={() => finish("handled")}>
+              <Btn className="h-11" onClick={() => finish("handled")} disabled={busy}>
                 סימון כטופל
               </Btn>
             </>
@@ -388,7 +422,7 @@ export function RequestPage() {
           </label>
           <textarea id="reject-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={cn(inputCls, "h-auto py-2.5")} />
           <div className="flex gap-3">
-            <Btn variant="danger" onClick={() => finish("rejected", { adminNote: reason })}>
+            <Btn variant="danger" onClick={() => finish("rejected", { adminNote: reason })} disabled={busy}>
               דחיית הבקשה
             </Btn>
             <Btn variant="quiet" onClick={() => setMode("view")}>

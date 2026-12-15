@@ -114,3 +114,7 @@
 .kk-map .kk-tip-main { font-size: 14px; background: #0c1733; color: #fff; border: none; }
 .kk-map .kk-tip-main::before { border-top-color: #0c1733; }
 .kk-tip-link { color: #1f3fbf; }
+
+/* Keyboard focus ring wins over component "outline-none" (WCAG 2.4.7). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid hsl(var(--accent)) !important; outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none !important; }

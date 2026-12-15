@@ -1,4 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Consent } from "../Consent";
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { Restaurant } from "@/data/restaurants";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,7 @@ const TOPICS = [
 ];
 
 const input =
-  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/[.16] bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink/40 focus:border-blue";
+  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/50 bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink focus:border-blue";
 const locked = "cursor-default border-ink/[.08] bg-paper text-ink/80 hover:border-ink/[.08] focus:border-ink/[.08]";
 
 function Field({ id, label, required, className, children }: { id: string; label: string; required?: boolean; className?: string; children: ReactNode }) {
@@ -176,6 +177,7 @@ export function KashrutReport({ r }: { r: Restaurant }) {
                 <input id="kr-email" name="email" type="email" autoComplete="email" dir="ltr" className={cn(input, "text-right")} />
               </Field>
 
+              <Consent />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
                 <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">פרטי המדווח נשמרים אצל הוועד בלבד ולא מועברים למסעדה.</p>
                 {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}

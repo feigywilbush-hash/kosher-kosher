@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { HERO_COUNTRIES as COUNTRIES, DISHES, EASE_IO, TYPE_C, TYPE_DOT, asset } from "./data";
 import { SiteLink } from "./SiteLink";
+import { Pause, Play } from "lucide-react";
 
 const MODES = [
   { id: "product", label: "בדיקת מוצר", href: "/products" },
@@ -73,6 +74,9 @@ export function Hero() {
   const idxRef = useRef(0);
   const rotRef = useRef(0);
   const hoverRef = useRef(false);
+  // Auto-rotation can be paused (WCAG 2.2.2); it also waits while keyboard focus is in the dial.
+  const [paused, setPaused] = useState(false);
+  const focusRef = useRef(false);
   const visRef = useRef(true);
   const sectionRef = useRef<HTMLElement>(null);
   const dialRef = useRef<HTMLDivElement>(null);
@@ -136,18 +140,18 @@ export function Hero() {
   };
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || paused) return;
     const io = new IntersectionObserver((es) => (visRef.current = es[0].isIntersecting));
     if (sectionRef.current) io.observe(sectionRef.current);
     const t = setInterval(() => {
-      if (!visRef.current || hoverRef.current) return;
+      if (!visRef.current || hoverRef.current || focusRef.current) return;
       goWorld((idxRef.current + 1) % N);
     }, 4200);
     return () => {
       io.disconnect();
       clearInterval(t);
     };
-  }, [reduced, goWorld]);
+  }, [reduced, paused, goWorld]);
 
   const cur = COUNTRIES[wIdx];
   const dish = DISHES[cur.code];
@@ -220,8 +224,21 @@ export function Hero() {
             <div
               onMouseEnter={() => (hoverRef.current = true)}
               onMouseLeave={() => (hoverRef.current = false)}
+              onFocus={() => (focusRef.current = true)}
+              onBlur={() => (focusRef.current = false)}
               className="relative mb-[115px] aspect-square w-full [container-type:inline-size] cmp:mb-0"
             >
+              {!reduced && (
+                <button
+                  type="button"
+                  onClick={() => setPaused(!paused)}
+                  aria-pressed={paused}
+                  aria-label={paused ? "הפעלת סיבוב היעדים" : "עצירת סיבוב היעדים"}
+                  className="absolute -bottom-[2%] left-[2%] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-navy/25 bg-white text-ink shadow-sm hover:border-ink"
+                >
+                  {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                </button>
+              )}
               <div aria-hidden="true" className="absolute inset-[-5%] rounded-full border-[1.5px] border-dashed border-navy/[.28]" />
               <div aria-hidden="true" className="absolute inset-[-5%]">
                 <span className="absolute left-1/2 top-[-6px] -ml-1.5 h-3 w-3 rounded-full bg-accent shadow-[0_0_0_5px_rgba(208,65,40,.18)]" />

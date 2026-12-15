@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { asset } from "@/components/kasher/data";
 
 export const inputCls =
-  "h-11 w-full rounded-xl border-[1.5px] border-ink/[.14] bg-white px-3.5 text-[15px] text-ink outline-none transition-[border-color] hover:border-ink/35 focus:border-blue";
+  "h-11 w-full rounded-xl border-[1.5px] border-ink/50 bg-white px-3.5 text-[15px] text-ink outline-none transition-[border-color] hover:border-ink focus:border-blue";
 
 type Variant = "primary" | "ghost" | "danger" | "quiet";
 const VARIANT: Record<Variant, string> = {

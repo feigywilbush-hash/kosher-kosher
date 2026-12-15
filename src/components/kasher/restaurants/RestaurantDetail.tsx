@@ -1,4 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Consent } from "../Consent";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
@@ -93,7 +94,7 @@ function MessageMashgiach({ r }: { r: Restaurant }) {
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState("");
   const input =
-    "h-12 w-full rounded-[14px] border-[1.5px] border-ink/[.16] bg-white px-4 text-base text-ink outline-none transition-[border-color] hover:border-ink/40 focus:border-blue";
+    "h-12 w-full rounded-[14px] border-[1.5px] border-ink/50 bg-white px-4 text-base text-ink outline-none transition-[border-color] hover:border-ink focus:border-blue";
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -138,6 +139,7 @@ function MessageMashgiach({ r }: { r: Restaurant }) {
         אימייל
         <input name="email" type="email" autoComplete="email" dir="ltr" className={cn(input, "text-right font-normal")} />
       </label>
+      <Consent />
       <div className="flex flex-wrap items-center gap-4 cmp:col-span-3">
         <button type="submit" disabled={sending} className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-accent px-6 text-base text-white hover:bg-accent-hover disabled:opacity-60">
           {sending ? "שולח…" : "שליחה למשגיח"} <span aria-hidden="true">←</span>
