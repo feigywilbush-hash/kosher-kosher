@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,37 +42,109 @@ const digits = (p: string) => p.replace(/[^\d]/g, "");
  */
 function MashgiachContact({ r }: { r: Restaurant }) {
   const phone = r.mashgiachPhone ? digits(r.mashgiachPhone) : "";
-  const btn = "inline-flex h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
+  const [open, setOpen] = useState(false);
+  const btn = "inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-[background,color] duration-[250ms]";
   return (
-    <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[20px] bg-white p-4 cmp:p-5">
-      <div className="flex min-w-0 items-center gap-3.5">
-        <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-blue">
-          <UserRound size={22} strokeWidth={1.8} />
-        </span>
-        <div className="min-w-0">
-          <div className="text-[13px] text-muted">משגיח אחראי</div>
-          <div className={cn("mt-1.5 truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
+    <div className="relative mt-6 rounded-[20px] bg-white p-4 cmp:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-paper text-blue">
+            <UserRound size={22} strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[13px] text-muted">משגיח אחראי</div>
+            <div className={cn("mt-1.5 truncate text-[17px]", r.mashgiach ? "font-bold" : "text-muted")}>{r.mashgiach || "הפרטים יעודכנו בקרוב"}</div>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {phone && (
+            <>
+              <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
+                <WhatsAppIcon size={17} aria-hidden="true" />
+                וואטסאפ למשגיח
+              </a>
+              <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+                <Phone size={17} strokeWidth={2} aria-hidden="true" />
+                <span className="[direction:ltr]">{r.mashgiachPhone}</span>
+              </a>
+            </>
+          )}
+          {r.mashgiach ? (
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(btn, "border-[1.5px] border-ink bg-transparent text-ink hover:bg-ink hover:text-white")}>
+              {open ? "סגירה" : "הודעה למשגיח"}
+            </button>
+          ) : (
+            !phone && (
+              <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
+                שאלה למשגיח
+              </SiteLink>
+            )
+          )}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {phone ? (
-          <>
-            <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className={cn(btn, "bg-ink text-white hover:bg-blue hover:text-white")}>
-              <WhatsAppIcon size={17} aria-hidden="true" />
-              וואטסאפ למשגיח
-            </a>
-            <a href={`tel:+${phone}`} className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
-              <Phone size={17} strokeWidth={2} aria-hidden="true" />
-              <span className="[direction:ltr]">{r.mashgiachPhone}</span>
-            </a>
-          </>
-        ) : (
-          <SiteLink to="/qa#ask" className={cn(btn, "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white")}>
-            שאלה למשגיח
-          </SiteLink>
-        )}
-      </div>
+      {open && <MessageMashgiach r={r} />}
     </div>
+  );
+}
+
+/** A visitor's message to the restaurant's mashgiach. It reaches him in his own area (/mashgiach), where he answers. */
+function MessageMashgiach({ r }: { r: Restaurant }) {
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
+  const input =
+    "h-12 w-full rounded-[14px] border-[1.5px] border-ink/[.16] bg-white px-4 text-base text-ink outline-none transition-[border-color] hover:border-ink/40 focus:border-blue";
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (!form.reportValidity()) return;
+    if (!(form.elements.namedItem("phone") as HTMLInputElement).value && !(form.elements.namedItem("email") as HTMLInputElement).value)
+      return setErr("השאירו טלפון או אימייל, כדי שהמשגיח יוכל לענות");
+    setErr("");
+    setSending(true);
+    try {
+      await sendRequest("contact", form, "name");
+      setSent(true);
+    } catch {
+      setErr(SEND_ERROR);
+    } finally {
+      setSending(false);
+    }
+  };
+  if (sent)
+    return (
+      <p role="status" className="mb-0 mt-5 rounded-[14px] bg-paper px-5 py-4 text-base text-ink">
+        ההודעה נשלחה למשגיח. הוא יחזור אליכם בטלפון או במייל שהשארתם.
+      </p>
+    );
+  return (
+    <form onSubmit={submit} noValidate className="mt-5 grid grid-cols-1 gap-3 border-t border-ink/10 pt-5 cmp:grid-cols-3">
+      <input type="hidden" name="restaurantId" value={r.id} />
+      <input type="hidden" name="restaurant" value={r.name} />
+      <input type="hidden" name="mashgiach" value={r.mashgiach} />
+      <label className="flex flex-col gap-1.5 text-sm font-bold cmp:col-span-3">
+        ההודעה <span className="sr-only">(חובה)</span>
+        <textarea name="message" required rows={3} placeholder="מה תרצו לשאול או לעדכן?" className={cn(input, "h-auto resize-y py-3 font-normal leading-[1.6]")} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-bold">
+        שם
+        <input name="name" autoComplete="name" className={cn(input, "font-normal")} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-bold">
+        טלפון / וואטסאפ
+        <input name="phone" type="tel" autoComplete="tel" dir="ltr" className={cn(input, "text-right font-normal")} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-bold">
+        אימייל
+        <input name="email" type="email" autoComplete="email" dir="ltr" className={cn(input, "text-right font-normal")} />
+      </label>
+      <div className="flex flex-wrap items-center gap-4 cmp:col-span-3">
+        <button type="submit" disabled={sending} className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-accent px-6 text-base text-white hover:bg-accent-hover disabled:opacity-60">
+          {sending ? "שולח…" : "שליחה למשגיח"} <span aria-hidden="true">←</span>
+        </button>
+        {err && <p role="alert" className="m-0 text-sm font-bold text-accent">{err}</p>}
+      </div>
+    </form>
   );
 }
 

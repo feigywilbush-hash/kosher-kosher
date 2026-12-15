@@ -129,7 +129,7 @@ class SupabaseStore implements ContentStore {
     return (data ?? []).map(
       (r): SiteRequest => ({
         id: r.id, kind: r.kind, status: r.status, createdAt: r.created_at, data: r.data ?? {}, contact: r.contact ?? {},
-        files: r.files ?? [], adminNote: r.admin_note ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
+        files: r.files ?? [], adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
       }),
     );
   }

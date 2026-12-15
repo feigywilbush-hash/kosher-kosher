@@ -4,7 +4,7 @@
  */
 import type { CollectionId } from "./schema";
 
-export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report";
+export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report" | "contact";
 export type RequestStatus = "new" | "approved" | "rejected" | "handled";
 
 export type SiteRequest = {
@@ -22,6 +22,9 @@ export type SiteRequest = {
   /** Id of the content item created from it. */
   resultId?: string;
   handledAt?: string;
+  /** The mashgiach's answer to a visitor's message. */
+  reply?: string;
+  repliedBy?: string;
 };
 
 type KindInfo = {
@@ -71,6 +74,10 @@ export const KINDS: Record<RequestKind, KindInfo> = {
     target: "qa",
     fields: { question: "השאלה", topic: "נושא" },
     toItem: (r) => ({ q: r.data.question, topic: r.data.topic, a: "", image: r.files?.[0] }),
+  },
+  contact: {
+    label: "פנייה למשגיח",
+    fields: { restaurant: "העסק", mashgiach: "המשגיח", message: "ההודעה" },
   },
   report: {
     label: "דיווח על עסק",

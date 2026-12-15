@@ -368,7 +368,7 @@ export const COLLECTIONS: Collection[] = [
         fields: [
           { key: "phone", label: "טלפון", type: "tel" },
           { key: "whatsapp", label: "וואטסאפ", type: "tel" },
-          { key: "email", label: "אימייל", type: "text" },
+          { key: "email", label: "אימייל (לכניסה לממשק המשגיחים)", type: "text", help: "המשגיח נרשם בכתובת /mashgiach עם המייל הזה, ומיד רואה את העסקים שלו" },
           { key: "showPhone", label: "להציג את הטלפון בעמודי העסקים שלו", type: "bool" },
         ],
       },

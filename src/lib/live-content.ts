@@ -63,7 +63,7 @@ async function fetchRows(): Promise<Row[] | null> {
  * background for the next visit), or waits up to `wait` ms for the first load.
  */
 export async function loadContent(wait = 2500) {
-  if (!supabase || location.pathname.includes("/admin")) return;
+  if (!supabase || /\/(admin|mashgiach)/.test(location.pathname)) return;
   let cached: string | null = null;
   try {
     cached = localStorage.getItem(CACHE);

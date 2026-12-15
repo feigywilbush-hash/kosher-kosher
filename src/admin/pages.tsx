@@ -184,7 +184,7 @@ export function EditPage() {
 /* ───────────── Requests ───────────── */
 
 const STATUS_TONE: Record<RequestStatus, "blue" | "green" | "red" | "grey"> = { new: "blue", approved: "green", rejected: "red", handled: "grey" };
-const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || KINDS[r.kind].label;
+const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || KINDS[r.kind]?.label || r.kind;
 
 export function RequestsPage() {
   const { requests } = useAdmin();
@@ -342,6 +342,13 @@ export function RequestPage() {
             )}
             <p className="mb-0 mt-3 text-[13px] text-muted">נשלח ב-{fmtDate(r.createdAt)}</p>
           </Card>
+          {r.reply && (
+            <Card className="p-6">
+              <h2 className="mb-2 mt-0 text-base font-bold">תשובת המשגיח</h2>
+              <p className="m-0 whitespace-pre-wrap text-[15px]">{r.reply}</p>
+              {r.repliedBy && <p className="mb-0 mt-2 text-xs text-muted" dir="ltr">{r.repliedBy}</p>}
+            </Card>
+          )}
           {r.adminNote && (
             <Card className="p-6">
               <h2 className="mb-2 mt-0 text-base font-bold">הערה</h2>
@@ -359,9 +366,11 @@ export function RequestPage() {
             </Btn>
           ) : (
             <>
-              <Btn variant="primary" className="h-11 px-6" onClick={() => setMode("update")}>
-                פרסום עדכון כשרות
-              </Btn>
+              {r.kind === "report" && (
+                <Btn variant="primary" className="h-11 px-6" onClick={() => setMode("update")}>
+                  פרסום עדכון כשרות
+                </Btn>
+              )}
               <Btn className="h-11" onClick={() => finish("handled")}>
                 סימון כטופל
               </Btn>
