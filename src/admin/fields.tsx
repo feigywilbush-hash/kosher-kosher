@@ -84,6 +84,9 @@ function FilePick({ id, accept, folder, multiple, onFiles, children }: { id: str
 }
 
 function ImageField({ id, f, value, onChange }: { id: string; f: Extract<Field, { type: "image" | "pdf" }>; value: string; onChange: (v: string) => void }) {
+  // Uploads finish later; by then the form may have changed, so call the latest handler.
+  const latest = useRef(onChange);
+  latest.current = onChange;
   const pdf = f.type === "pdf";
   return (
     <div className="flex items-center gap-3">
@@ -101,7 +104,7 @@ function ImageField({ id, f, value, onChange }: { id: string; f: Extract<Field, 
         <span className="grid h-16 w-16 place-items-center rounded-xl border-[1.5px] border-dashed border-ink/20 text-mist">{pdf ? <FileText size={22} /> : <ImagePlus size={22} />}</span>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <FilePick id={id} accept={pdf ? "application/pdf" : "image/*"} folder={f.folder} onFiles={(u) => onChange(u[0])}>
+        <FilePick id={id} accept={pdf ? "application/pdf" : "image/*"} folder={f.folder} onFiles={(u) => latest.current(u[0])}>
           <Upload size={15} /> {value ? "החלפה" : "העלאה"}
         </FilePick>
         {value && (
@@ -115,6 +118,8 @@ function ImageField({ id, f, value, onChange }: { id: string; f: Extract<Field, 
 }
 
 function ImagesField({ id, f, value, onChange }: { id: string; f: Extract<Field, { type: "images" }>; value: string[]; onChange: (v: string[]) => void }) {
+  const latest = useRef({ value, onChange });
+  latest.current = { value, onChange };
   return (
     <div className="flex flex-wrap items-center gap-3">
       {value.map((v, i) => (
@@ -125,7 +130,7 @@ function ImagesField({ id, f, value, onChange }: { id: string; f: Extract<Field,
           </button>
         </span>
       ))}
-      <FilePick id={id} accept="image/*" multiple folder={f.folder} onFiles={(u) => onChange([...value, ...u])}>
+      <FilePick id={id} accept="image/*" multiple folder={f.folder} onFiles={(u) => latest.current.onChange([...latest.current.value, ...u])}>
         <ImagePlus size={15} /> הוספת תמונות
       </FilePick>
     </div>
@@ -232,11 +237,11 @@ export function FieldInput({ f, value, onChange, error, path }: { f: Field; valu
       control = (
         <input
           id={id}
-          type={f.type === "date" ? "date" : f.type === "url" ? "url" : f.type === "tel" ? "tel" : "text"}
-          dir={f.type === "url" || f.type === "tel" ? "ltr" : undefined}
+          type={f.type === "date" ? "date" : f.type === "url" ? "url" : f.type === "tel" ? "tel" : f.type === "email" ? "email" : "text"}
+          dir={f.type === "url" || f.type === "tel" || f.type === "email" ? "ltr" : undefined}
           value={str}
           onChange={(e) => onChange(e.target.value)}
-          className={cn(inputCls, (f.type === "url" || f.type === "tel") && "text-right")}
+          className={cn(inputCls, (f.type === "url" || f.type === "tel" || f.type === "email") && "text-right")}
         />
       );
   }

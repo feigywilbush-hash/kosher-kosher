@@ -34,18 +34,24 @@ function apply(rows: Row[]) {
   const by: Record<string, Record<string, unknown>[]> = {};
   for (const r of rows) (by[r.collection] ??= []).push(fixMedia(cleanUrls(r.data)) as Record<string, unknown>);
   // Only swap lists the admin has content for, so an empty table never blanks a page.
-  if (by.restaurants?.length) {
+  // Lists already moved into the database are authoritative, even when empty.
+  const owned = new Set(((by.meta?.find((m) => m.id === "imported")?.collections as string[]) ?? []));
+  const has = (c: string) => {
+    if (owned.has(c)) by[c] ??= [];
+    return owned.has(c) || !!by[c]?.length;
+  };
+  if (has("restaurants")) {
     replace(RESTAURANTS, by.restaurants);
     for (const r of by.restaurants) {
       const [lat, lon] = [Number(r.lat), Number(r.lon)];
       if (r.lat != null && r.lon != null && !isNaN(lat) && !isNaN(lon)) RESTAURANT_GEO[r.id as string] = r.geoApprox ? [lat, lon, true] : [lat, lon];
     }
   }
-  if (by.hotels?.length) replace(HOTELS, by.hotels);
-  if (by.products?.length) replace(PRODUCTS, by.products);
+  if (has("hotels")) replace(HOTELS, by.hotels);
+  if (has("products")) replace(PRODUCTS, by.products);
   if (by.updates) replace(KASHRUT_UPDATES, by.updates);
-  if (by.qa?.length) replace(QA, by.qa);
-  if (by.supermarkets?.length) replace(SUPERMARKETS, by.supermarkets);
+  if (has("qa")) replace(QA, by.qa);
+  if (has("supermarkets")) replace(SUPERMARKETS, by.supermarkets);
   for (const pg of by.pages ?? []) PAGE_OVERRIDES[pg.id as string] = pg;
   if (by.rabbis?.length) {
     const president = by.rabbis.find((r) => r.president === true);

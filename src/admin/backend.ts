@@ -15,6 +15,8 @@ class SupabaseStore implements ContentStore {
   private session: Session | null = null;
   private ready = false;
   private allowed = false;
+  /** updated_at of each item as last loaded, to catch saves that would overwrite someone else's change. */
+  private seen = new Map<string, string>();
 
   constructor(private onAuth: () => void) {
     const sb = supabase!;
@@ -81,18 +83,26 @@ class SupabaseStore implements ContentStore {
   };
 
   async load(c: CollectionId) {
-    const { data, error } = await this.sb.from("content").select("data").eq("collection", c).order("sort", { ascending: true });
+    const { data, error } = await this.sb.from("content").select("id,data,updated_at").eq("collection", c).order("sort", { ascending: true });
     if (error) throw new Error(error.message);
+    for (const r of data ?? []) this.seen.set(`${c}:${r.id}`, r.updated_at);
     return (data ?? []).map((r) => cleanUrls(r.data) as Item);
   }
 
   async save(c: CollectionId, item: Item) {
-    const { data: prev } = await this.sb.from("content").select("id").eq("collection", c).eq("id", item.id).maybeSingle();
+    const { data: prev } = await this.sb.from("content").select("id,updated_at").eq("collection", c).eq("id", item.id).maybeSingle();
+    // Someone else (a mashgiach adding a notice, another editor) saved this item since it was opened.
+    const seen = this.seen.get(`${c}:${item.id}`);
+    if (prev && seen && prev.updated_at !== seen) {
+      throw new Error("הפריט עודכן בינתיים במקום אחר (למשל הודעה של משגיח). העתיקו את השינויים, רעננו את העמוד ונסו שוב");
+    }
     const row: Record<string, unknown> = { collection: c, id: item.id, data: item, updated_by: this.who, updated_at: new Date().toISOString() };
     // New items go to the top of their list.
     if (!prev) row.sort = -Math.floor(Date.now() / 1000);
     const { error } = await this.sb.from("content").upsert(row);
     if (error) throw new Error(error.message);
+    const { data: now } = await this.sb.from("content").select("updated_at").eq("collection", c).eq("id", item.id).maybeSingle();
+    if (now) this.seen.set(`${c}:${item.id}`, now.updated_at);
     await this.addLog(prev ? "update" : "create", c, titleOf(c, item));
   }
 
@@ -120,8 +130,15 @@ class SupabaseStore implements ContentStore {
       if (error) throw new Error(error.message);
       n += rows.length;
     }
+    // From now on the database decides each list, even when empty (deleting everything stays deleted).
+    await this.sb.from("content").upsert({ collection: "meta", id: "imported", data: { id: "imported", collections: COLLECTIONS.map((c) => c.id) }, updated_by: this.who });
     await this.addLog("create", "content", `העברת התוכן הקיים (${n} פריטים)`);
     return n;
+  }
+
+  async importedCollections() {
+    const { data } = await this.sb.from("content").select("data").eq("collection", "meta").eq("id", "imported").maybeSingle();
+    return ((data?.data as { collections?: string[] } | undefined)?.collections ?? []) as string[];
   }
 
   async requests() {

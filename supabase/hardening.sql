@@ -126,3 +126,9 @@ create policy "requests admins delete" on storage.objects for delete to authenti
 
 -- Visitors no longer upload into the public bucket.
 drop policy if exists "media visitors upload" on storage.objects;
+
+-- ───────────── Content already moved into the database ─────────────
+-- The site then trusts each list, even when empty, and the admin stops offering to import it.
+insert into public.content (collection, id, data, sort)
+values ('meta', 'imported', '{"id":"imported","collections":["restaurants","hotels","products","updates","qa","rabbis","supermarkets","mashgichim"]}', 0)
+on conflict (collection, id) do nothing;

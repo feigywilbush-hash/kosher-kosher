@@ -29,6 +29,8 @@ export interface ContentStore {
   setRequest(id: string, status: RequestStatus, patch?: { adminNote?: string; resultId?: string }): Promise<void>;
   /** Copies a request's private files to the public media folder, for use on the site. */
   publishFiles?(paths: string[]): Promise<string[]>;
+  /** Lists already moved into the database (never offered for import again). */
+  importedCollections?(): Promise<string[]>;
   /** Who changed what, newest first. */
   log(): Promise<LogEntry[]>;
   /** For stores that need a signed-in admin. */

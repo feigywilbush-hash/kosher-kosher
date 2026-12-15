@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Inbox, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -449,9 +449,14 @@ function parseDate(s: unknown): Date | null {
 function ImportCard() {
   const { store, data, refresh, toast } = useAdmin();
   const [busy, setBusy] = useState(false);
-  const loaded = COLLECTIONS.every((c) => data[c.id]);
-  // Lists that are still empty in the database but have content in the site's code.
-  const missing = loaded ? COLLECTIONS.filter((c) => !data[c.id]!.length && seed(c.id).length) : [];
+  const [done, setDone] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (store.importedCollections) store.importedCollections().then(setDone, () => setDone([]));
+    else setDone([]);
+  }, [store]);
+  const loaded = done && COLLECTIONS.every((c) => data[c.id]);
+  // Lists that are still empty in the database, have content in the site's code, and were never imported.
+  const missing = loaded ? COLLECTIONS.filter((c) => !done.includes(c.id) && !data[c.id]!.length && seed(c.id).length) : [];
   if (!store.importAll || !missing.length) return null;
   const run = async () => {
     setBusy(true);
@@ -644,7 +649,10 @@ export function UsersPage() {
               <Badge tone={u.role === "admin" ? "blue" : "grey"}>{u.role === "admin" ? "מנהל ראשי" : "עורך"}</Badge>
               <Btn
                 variant="quiet"
+                disabled={u.email === (store as { email?: string }).email}
+                title={u.email === (store as { email?: string }).email ? "אי אפשר להסיר את עצמך" : undefined}
                 onClick={async () => {
+                  if (!window.confirm(`להסיר את ההרשאה של ${u.email}?`)) return;
                   try {
                     await store.users!.revoke(u.user_id);
                     load();
