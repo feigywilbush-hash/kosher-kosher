@@ -11,7 +11,7 @@ const COUNTRIES = [...new Set(SUPERMARKETS.map((s) => s.country))];
 const RADIUS_KM = 25;
 
 type Branch = { id: string; name: string; chain: SupermarketChain; lat: number; lon: number; km: number; address?: string };
-type GeoState = { status: "idle" | "locating" | "loading" | "done" | "denied" | "error"; branches: Branch[] };
+type GeoState = { status: "idle" | "locating" | "loading" | "done" | "denied" | "error" | "timeout"; branches: Branch[]; closest?: Branch[] };
 
 const productCount = (c: SupermarketChain) => PRODUCTS.filter((p) => p.notes.some((n) => n.includes(c.productKeyword))).length;
 
@@ -24,14 +24,14 @@ function km(a: [number, number], b: [number, number]) {
 }
 
 /** Nearest branches of the listed chains, from the bundled branch list (no server call). */
-function nearest(lat: number, lon: number): Branch[] {
+function nearest(lat: number, lon: number, radius = RADIUS_KM, n = 12): Branch[] {
   return BRANCHES.map(([chainId, name, bLat, bLon, city]) => {
     const chain = SUPERMARKETS.find((c) => c.id === chainId)!;
     return { id: `${chainId}-${bLat}-${bLon}`, name, chain, lat: bLat, lon: bLon, km: km([lat, lon], [bLat, bLon]), address: city || undefined };
   })
-    .filter((b) => b.chain && b.km <= RADIUS_KM)
+    .filter((b) => b.chain && b.km <= radius)
     .sort((a, b) => a.km - b.km)
-    .slice(0, 12);
+    .slice(0, n);
 }
 
 export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: string) => void }) {
@@ -42,9 +42,22 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
   const locate = () => {
     if (!navigator.geolocation) return setGeo({ status: "error", branches: [] });
     setGeo({ status: "locating", branches: [] });
+    // Phones can sit on the permission prompt (or with location services off) without ever answering; don't spin forever.
+    let settled = false;
+    const guard = window.setTimeout(() => !settled && ((settled = true), setGeo({ status: "timeout", branches: [] })), 20000);
+    const finish = (s: GeoState) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(guard);
+      setGeo(s);
+    };
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setGeo({ status: "done", branches: nearest(coords.latitude, coords.longitude) }),
-      (err) => setGeo({ status: err.code === err.PERMISSION_DENIED ? "denied" : "error", branches: [] }),
+      ({ coords }) => {
+        const near = nearest(coords.latitude, coords.longitude);
+        // Nothing close by: still show the closest branches anywhere, with their distance.
+        finish({ status: "done", branches: near, closest: near.length ? undefined : nearest(coords.latitude, coords.longitude, Infinity, 3) });
+      },
+      (err) => finish({ status: err.code === err.PERMISSION_DENIED ? "denied" : err.code === err.TIMEOUT ? "timeout" : "error", branches: [] }),
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
     );
   };
@@ -119,9 +132,40 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
               </>
             )}
             {geo.status === "done" && geo.branches.length === 0 && (
-              <p className="m-0 text-base leading-[1.6] text-muted">לא מצאנו סניפים של הרשתות ברשימה ברדיוס {RADIUS_KM} ק״מ ממך. אפשר לראות את כל הסניפים באתר של כל רשת.</p>
+              <>
+                <p className="m-0 text-base leading-[1.6] text-muted">
+                  אין סניפים של הרשתות ברשימה ברדיוס {RADIUS_KM} ק״מ ממך.
+                  {geo.closest?.[0] && <> הסניף הקרוב ביותר נמצא ב{geo.closest[0].chain.country}, במרחק {Math.round(geo.closest[0].km).toLocaleString("he-IL")} ק״מ.</>}
+                </p>
+                {geo.closest && geo.closest.length > 0 && (
+                  <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-2 p-0 cmp:grid-cols-3">
+                    {geo.closest.map((b) => (
+                      <li key={b.id}>
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-full items-center justify-between gap-3 rounded-[18px] bg-paper px-4 py-3.5 text-ink hover:bg-ink hover:text-white"
+                        >
+                          <span className="min-w-0 truncate font-bold" dir="auto">
+                            {b.name}
+                          </span>
+                          <span className="flex-none text-sm tabular-nums">{Math.round(b.km).toLocaleString("he-IL")} ק״מ</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
             )}
-            {geo.status === "denied" && <p className="m-0 text-base leading-[1.6] text-muted">לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן ולנסות שוב, או לסנן לפי מדינה.</p>}
+            {geo.status === "denied" && (
+              <p className="m-0 text-base leading-[1.6] text-muted">
+                הדפדפן לא נתן הרשאה למיקום. בטלפון: בהגדרות המכשיר צריך לאפשר שירותי מיקום לדפדפן (Chrome או Safari), ואז לנסות שוב. אם האתר נפתח מתוך וואטסאפ או אינסטגרם, כדאי לפתוח אותו בדפדפן עצמו.
+              </p>
+            )}
+            {geo.status === "timeout" && (
+              <p className="m-0 text-base leading-[1.6] text-muted">לא הצלחנו לקבל מיקום מהטלפון. כדאי לבדוק ששירותי המיקום פועלים ושאישרת לאתר גישה למיקום, ואז לנסות שוב.</p>
+            )}
             {geo.status === "error" && <p className="m-0 text-base leading-[1.6] text-muted">לא הצלחנו לאתר סניפים כרגע. נסו שוב בעוד רגע.</p>}
           </div>
         )}
