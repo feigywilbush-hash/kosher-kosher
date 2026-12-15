@@ -15,6 +15,7 @@ function validate(fields: Field[], v: Record<string, unknown>, path = ""): Recor
     const val = getPath(v, f.key);
     if ("required" in f && f.required && (val == null || String(val).trim() === "")) out[full] = "שדה חובה";
     if (f.type === "url" && typeof val === "string" && val && !/^https?:\/\//.test(val)) out[full] = "קישור צריך להתחיל ב-https://";
+    if (f.type === "email" && typeof val === "string" && val.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim())) out[full] = "כתובת מייל לא תקינה";
     if (f.type === "list" && Array.isArray(val)) val.forEach((x, i) => Object.assign(out, validate(f.fields, x as Record<string, unknown>, `${full}.${i}`)));
   }
   if (path === "" && Array.isArray(v.barcodes) && (v.barcodes as string[]).some((b) => !/^\d+$/.test(b))) out.barcodes = "ברקוד מכיל ספרות בלבד";
@@ -54,7 +55,7 @@ export function ItemEditor({
 }) {
   const { data, store, refresh, toast } = useAdmin();
   const existing = useMemo(() => (id ? data[col.id]?.find((x) => x.id === id) : undefined), [data, col.id, id]);
-  const [value, setValue] = useState<Record<string, unknown>>(() => existing ?? { ...col.blank(), ...prefill });
+  const [value, setValue] = useState<Record<string, unknown>>(() => existing ?? { ...col.blank(), ...Object.fromEntries(Object.entries(prefill ?? {}).filter(([, x]) => x !== undefined && x !== "")) });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -91,6 +92,7 @@ export function ItemEditor({
     try {
       const item = { ...(clean(value) as Record<string, unknown>), id: (value.id as string) || newId() } as Item;
       // The site filters by country code; keep it in step with the chosen country.
+      if (col.id === "mashgichim" && typeof item.email === "string") item.email = item.email.trim().toLowerCase();
       if ((col.id === "restaurants" || col.id === "hotels") && item.country) {
         const d = DESTINATIONS.find((x) => x.name === item.country);
         if (d) item.countryCode = d.code;
@@ -116,9 +118,16 @@ export function ItemEditor({
       setDirty(false);
       toast("נמחק");
       onDone();
+    } catch (e) {
+      toast(e instanceof Error ? `המחיקה נכשלה: ${e.message}` : "המחיקה נכשלה");
     } finally {
       setBusy(false);
     }
+  };
+
+  const leave = () => {
+    if (dirty && !window.confirm("יש שינויים שלא נשמרו. לצאת בלי לשמור?")) return;
+    onDone();
   };
 
   const title = String(getPath(value, col.titleKey) ?? "") || (id ? "" : `${col.single} חדש`);
@@ -126,7 +135,7 @@ export function ItemEditor({
   return (
     <div data-admin-form className="flex flex-col gap-5 pb-28">
       <div className="flex flex-wrap items-center gap-3">
-        <Btn variant="quiet" onClick={() => onDone()} className="px-2.5">
+        <Btn variant="quiet" onClick={leave} className="px-2.5">
           <ArrowRight size={16} /> חזרה
         </Btn>
         <h1 className="m-0 min-w-0 flex-1 truncate font-display text-[32px] font-normal leading-tight">{title}</h1>
@@ -144,7 +153,7 @@ export function ItemEditor({
           <Btn variant="primary" onClick={save} disabled={busy} className="h-11 px-6">
             {busy ? "שומר…" : saveLabel}
           </Btn>
-          <Btn onClick={() => onDone()} disabled={busy}>
+          <Btn onClick={leave} disabled={busy}>
             ביטול
           </Btn>
           {dirty && <span className="text-xs text-muted">יש שינויים שלא נשמרו</span>}

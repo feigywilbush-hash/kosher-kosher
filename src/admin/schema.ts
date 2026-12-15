@@ -11,7 +11,7 @@ import { DESTINATIONS } from "@/data/destinations";
 export type Option = { value: string; label: string };
 
 export type Field =
-  | { key: string; label: string; type: "text" | "textarea" | "date" | "url" | "tel"; help?: string; required?: boolean; wide?: boolean }
+  | { key: string; label: string; type: "text" | "textarea" | "date" | "url" | "tel" | "email"; help?: string; required?: boolean; wide?: boolean }
   | { key: string; label: string; type: "number"; help?: string; min?: number; max?: number; step?: number }
   | { key: string; label: string; type: "select"; options: Option[]; help?: string; required?: boolean; allowEmpty?: boolean }
   | { key: string; label: string; type: "bool"; help?: string }
@@ -81,7 +81,7 @@ export const COLLECTIONS: Collection[] = [
         title: "מיקום",
         fields: [
           { key: "country", label: "מדינה", type: "select", options: COUNTRY_OPTS, required: true },
-          { key: "city", label: "עיר", type: "text", help: "כמו שהיא כתובה בעמוד המדינה, כדי שהסינון לפי אזור ימצא אותה" },
+          { key: "city", label: "עיר", type: "text", required: true, help: "כמו שהיא כתובה בעמוד המדינה, כדי שהסינון לפי אזור ימצא אותה" },
           { key: "address", label: "כתובת", type: "text", wide: true },
           { key: "maps", label: "קישור לגוגל מפות", type: "url" },
           { key: "lat", label: "קו רוחב (lat) למפה", type: "number", step: 0.000001, help: "מגוגל מפות: קליק ימני על המקום, המספר הראשון" },
@@ -262,7 +262,7 @@ export const COLLECTIONS: Collection[] = [
         title: "השאלה",
         fields: [
           { key: "q", label: "השאלה", type: "textarea", required: true, wide: true },
-          { key: "a", label: "התשובה", type: "textarea", wide: true },
+          { key: "a", label: "התשובה", type: "textarea", required: true, wide: true },
           { key: "topic", label: "נושא", type: "select", options: opts(QA_TOPICS) },
           { key: "date", label: "תאריך עדכון", type: "date" },
           { key: "reviewer", label: "הרב שענה", type: "text", wide: true },
@@ -368,7 +368,7 @@ export const COLLECTIONS: Collection[] = [
         fields: [
           { key: "phone", label: "טלפון", type: "tel" },
           { key: "whatsapp", label: "וואטסאפ", type: "tel" },
-          { key: "email", label: "אימייל (לכניסה לממשק המשגיחים)", type: "text", help: "המשגיח נרשם בכתובת /mashgiach עם המייל הזה, ומיד רואה את העסקים שלו" },
+          { key: "email", label: "אימייל (לכניסה לממשק המשגיחים)", type: "email", help: "המשגיח נרשם בכתובת /mashgiach עם המייל הזה, ומיד רואה את העסקים שלו" },
           { key: "showPhone", label: "להציג את הטלפון בעמודי העסקים שלו", type: "bool" },
         ],
       },

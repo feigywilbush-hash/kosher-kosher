@@ -9,6 +9,8 @@ import { CollectionPage, Dashboard, EditPage, LogPage, RequestPage, RequestsPage
 import type { CollectionId } from "./schema";
 import { COLLECTIONS } from "./schema";
 import { Login } from "./Login";
+import { NewPassword } from "./NewPassword";
+import { recovery } from "@/lib/supabase";
 import { PageEdit, PagesList } from "./PagesAdmin";
 
 const ICONS: Record<CollectionId, typeof Hotel> = {
@@ -125,6 +127,7 @@ export default function AdminApp() {
   const [session, setSession] = useState(0);
   const store = useMemo(() => createStore(() => setSession((n) => n + 1)), []);
   void session;
+  if (recovery.active && (store as { isReady?: () => boolean }).isReady?.()) return <NewPassword onDone={() => setSession((n) => n + 1)} />;
   if (store.needsLogin?.()) {
     const s = store as { isReady?: () => boolean; isDenied?: () => boolean; email?: string };
     if (s.isReady?.() === false) return null;

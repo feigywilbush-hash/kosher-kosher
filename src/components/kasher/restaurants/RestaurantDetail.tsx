@@ -1,4 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Consent } from "../Consent";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
@@ -24,11 +25,14 @@ const isPast = (iso: string) => {
   return !isNaN(+d) && d.getTime() < Date.now() - 864e5;
 };
 
+/** The admin stores a phone number; older items hold a full wa.me link. */
+const waLink = (v: string) => (/^https?:/.test(v) ? v : `https://wa.me/${v.replace(/\D/g, "").replace(/^0/, "972")}`);
+
 type Action = { href: string; label: string; Icon: typeof MapPin; primary?: boolean; ltr?: boolean; brand?: string };
 const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
-    r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
+    r.whatsapp && { href: waLink(r.whatsapp), label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
     r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag, brand: "border-[#009DE0] bg-[#009DE0] text-white hover:border-[#0089C4] hover:bg-[#0089C4] hover:text-white" },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
@@ -93,7 +97,7 @@ function MessageMashgiach({ r }: { r: Restaurant }) {
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState("");
   const input =
-    "h-12 w-full rounded-[14px] border-[1.5px] border-ink/[.16] bg-white px-4 text-base text-ink outline-none transition-[border-color] hover:border-ink/40 focus:border-blue";
+    "h-12 w-full rounded-[14px] border-[1.5px] border-ink/50 bg-white px-4 text-base text-ink outline-none transition-[border-color] hover:border-ink focus:border-blue";
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -138,6 +142,7 @@ function MessageMashgiach({ r }: { r: Restaurant }) {
         אימייל
         <input name="email" type="email" autoComplete="email" dir="ltr" className={cn(input, "text-right font-normal")} />
       </label>
+      <Consent />
       <div className="flex flex-wrap items-center gap-4 cmp:col-span-3">
         <button type="submit" disabled={sending} className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-accent px-6 text-base text-white hover:bg-accent-hover disabled:opacity-60">
           {sending ? "שולח…" : "שליחה למשגיח"} <span aria-hidden="true">←</span>

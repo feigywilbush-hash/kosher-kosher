@@ -17,6 +17,8 @@ export type SiteRequest = {
   contact: { name?: string; phone?: string; email?: string };
   /** Uploaded pictures or files (URLs). */
   files?: string[];
+  /** The same files as stored (private paths), for publishing them on approval. */
+  paths?: string[];
   /** Internal note, or the reason for a rejection. */
   adminNote?: string;
   /** Id of the content item created from it. */
@@ -72,7 +74,7 @@ export const KINDS: Record<RequestKind, KindInfo> = {
   question: {
     label: "שאלה לרב",
     target: "qa",
-    fields: { question: "השאלה", topic: "נושא" },
+    fields: { question: "השאלה", topic: "נושא", publish: "מותר לפרסם במאגר" },
     toItem: (r) => ({ q: r.data.question, topic: r.data.topic, a: "", image: r.files?.[0] }),
   },
   message: {

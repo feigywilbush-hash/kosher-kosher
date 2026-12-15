@@ -1,4 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Consent } from "../Consent";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { QA_TOPICS, type QaTopic } from "@/data/qa";
@@ -9,7 +10,7 @@ const STEPS = [
 ];
 
 const input =
-  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/[.16] bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink/40 focus:border-blue";
+  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/50 bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink focus:border-blue";
 
 function Field({ id, label, required, hint, className, children }: { id: string; label: string; required?: boolean; hint?: string; className?: string; children: ReactNode }) {
   return (
@@ -122,10 +123,11 @@ function AskForm({ prefill }: { prefill: AskPrefill }) {
       </Field>
 
       <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-[1.5] cmp:col-span-2">
-        <input type="checkbox" name="publish" defaultChecked className="mt-0.5 h-5 w-5 flex-none cursor-pointer accent-[hsl(var(--blue))]" />
+        <input type="checkbox" name="publish" value="yes" className="mt-0.5 h-5 w-5 flex-none cursor-pointer accent-[hsl(var(--blue))]" />
         <span>אפשר לפרסם את השאלה והתשובה במאגר, בלי שם ופרטים מזהים.</span>
       </label>
 
+      <Consent />
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
         <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">הפרטים ישמשו רק כדי לחזור אליכם עם תשובה.</p>
         {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}

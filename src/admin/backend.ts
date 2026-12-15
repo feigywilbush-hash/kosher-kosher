@@ -15,6 +15,8 @@ class SupabaseStore implements ContentStore {
   private session: Session | null = null;
   private ready = false;
   private allowed = false;
+  /** updated_at of each item as last loaded, to catch saves that would overwrite someone else's change. */
+  private seen = new Map<string, string>();
 
   constructor(private onAuth: () => void) {
     const sb = supabase!;
@@ -81,18 +83,26 @@ class SupabaseStore implements ContentStore {
   };
 
   async load(c: CollectionId) {
-    const { data, error } = await this.sb.from("content").select("data").eq("collection", c).order("sort", { ascending: true });
+    const { data, error } = await this.sb.from("content").select("id,data,updated_at").eq("collection", c).order("sort", { ascending: true });
     if (error) throw new Error(error.message);
+    for (const r of data ?? []) this.seen.set(`${c}:${r.id}`, r.updated_at);
     return (data ?? []).map((r) => cleanUrls(r.data) as Item);
   }
 
   async save(c: CollectionId, item: Item) {
-    const { data: prev } = await this.sb.from("content").select("id").eq("collection", c).eq("id", item.id).maybeSingle();
+    const { data: prev } = await this.sb.from("content").select("id,updated_at").eq("collection", c).eq("id", item.id).maybeSingle();
+    // Someone else (a mashgiach adding a notice, another editor) saved this item since it was opened.
+    const seen = this.seen.get(`${c}:${item.id}`);
+    if (prev && seen && prev.updated_at !== seen) {
+      throw new Error("הפריט עודכן בינתיים במקום אחר (למשל הודעה של משגיח). העתיקו את השינויים, רעננו את העמוד ונסו שוב");
+    }
     const row: Record<string, unknown> = { collection: c, id: item.id, data: item, updated_by: this.who, updated_at: new Date().toISOString() };
     // New items go to the top of their list.
     if (!prev) row.sort = -Math.floor(Date.now() / 1000);
     const { error } = await this.sb.from("content").upsert(row);
     if (error) throw new Error(error.message);
+    const { data: now } = await this.sb.from("content").select("updated_at").eq("collection", c).eq("id", item.id).maybeSingle();
+    if (now) this.seen.set(`${c}:${item.id}`, now.updated_at);
     await this.addLog(prev ? "update" : "create", c, titleOf(c, item));
   }
 
@@ -120,17 +130,32 @@ class SupabaseStore implements ContentStore {
       if (error) throw new Error(error.message);
       n += rows.length;
     }
+    // From now on the database decides each list, even when empty (deleting everything stays deleted).
+    await this.sb.from("content").upsert({ collection: "meta", id: "imported", data: { id: "imported", collections: COLLECTIONS.map((c) => c.id) }, updated_by: this.who });
     await this.addLog("create", "content", `העברת התוכן הקיים (${n} פריטים)`);
     return n;
+  }
+
+  async importedCollections() {
+    const { data } = await this.sb.from("content").select("data").eq("collection", "meta").eq("id", "imported").maybeSingle();
+    return ((data?.data as { collections?: string[] } | undefined)?.collections ?? []) as string[];
   }
 
   async requests() {
     const { data, error } = await this.sb.from("requests").select("*").order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
+    // Files sent since the private bucket are paths; older ones are public URLs.
+    const paths = [...new Set((data ?? []).flatMap((r) => (r.files ?? []) as string[]).filter((f) => f && !/^https?:/.test(f)))];
+    const signed = new Map<string, string>();
+    if (paths.length) {
+      const { data: urls } = await this.sb.storage.from("requests").createSignedUrls(paths, 60 * 60 * 6);
+      for (const u of urls ?? []) if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl);
+    }
     return (data ?? []).map(
       (r): SiteRequest => ({
         id: r.id, kind: r.kind, status: r.status, createdAt: r.created_at, data: cleanUrls(r.data ?? {}), contact: cleanUrls(r.contact ?? {}),
-        files: cleanUrls(r.files ?? []).filter(Boolean), adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
+        paths: (r.files ?? []).filter(Boolean),
+        files: cleanUrls(((r.files ?? []) as string[]).map((f) => (/^https?:/.test(f) ? f : (signed.get(f) ?? "")))).filter(Boolean), adminNote: r.admin_note ?? undefined, reply: r.reply ?? undefined, repliedBy: r.replied_by ?? undefined, resultId: r.result_id ?? undefined, handledAt: r.handled_at ?? undefined,
       }),
     );
   }
@@ -139,11 +164,34 @@ class SupabaseStore implements ContentStore {
     const { data: r } = await this.sb.from("requests").select("kind,data").eq("id", id).maybeSingle();
     const { error } = await this.sb
       .from("requests")
-      .update({ status, admin_note: patch.adminNote ?? null, result_id: patch.resultId ?? null, handled_at: new Date().toISOString(), handled_by: this.who })
+      .update({
+        status,
+        ...(patch.adminNote !== undefined && { admin_note: patch.adminNote || null }),
+        ...(patch.resultId !== undefined && { result_id: patch.resultId || null }),
+        handled_at: new Date().toISOString(),
+        handled_by: this.who,
+      })
       .eq("id", id);
     if (error) throw new Error(error.message);
     const title = r ? String(r.data?.name || r.data?.question || r.data?.restaurant || r.kind) : id;
     await this.addLog(status === "approved" ? "approve" : status === "rejected" ? "reject" : "update", "requests", title);
+  }
+
+  async publishFiles(paths: string[]) {
+    const out: string[] = [];
+    for (const p of paths) {
+      if (/^https?:/.test(p)) {
+        out.push(p);
+        continue;
+      }
+      const { data: blob, error } = await this.sb.storage.from("requests").download(p);
+      if (error || !blob) continue;
+      const ext = (p.split(".").pop() || "jpg").toLowerCase();
+      const dest = `requests/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error: upErr } = await this.sb.storage.from("media").upload(dest, blob, { contentType: blob.type, cacheControl: "31536000" });
+      if (!upErr) out.push(this.sb.storage.from("media").getPublicUrl(dest).data.publicUrl);
+    }
+    return out;
   }
 
   async log() {

@@ -1,4 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Consent } from "../Consent";
 import { Accent, Lines } from "../PageText";
 import { pageText } from "@/data/pages";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -13,7 +14,7 @@ const STEPS = [
 ];
 
 const input =
-  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/[.16] bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink/40 focus:border-blue";
+  "h-14 w-full rounded-[18px] border-[1.5px] border-ink/50 bg-white px-[18px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] placeholder:text-[#757575] hover:border-ink focus:border-blue";
 
 function Field({ id, label, required, className, children }: { id: string; label: string; required?: boolean; className?: string; children: ReactNode }) {
   return (
@@ -154,6 +155,7 @@ export function AddRestaurant() {
                 <input id="ar-notes" name="notes" className={input} />
               </Field>
 
+              <Consent />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
                 <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">הפרטים ישמשו רק לבדיקת הבקשה ולחזרה אליכם.</p>
                 {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}

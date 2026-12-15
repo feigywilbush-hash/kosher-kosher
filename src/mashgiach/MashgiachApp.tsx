@@ -7,12 +7,13 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import { Link, NavLink, Route, Routes, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Session } from "@supabase/supabase-js";
 import { ArrowLeft, Building2, ImagePlus, Inbox, LogOut, Megaphone, Trash2, UserRound, X } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { recovery, supabase } from "@/lib/supabase";
 import { cleanUrls } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/kasher/LogoMark";
 import { UPDATE_KINDS, type UpdateKind } from "@/data/kashrut-updates";
 import { Login } from "@/admin/Login";
+import { NewPassword } from "@/admin/NewPassword";
 import { Badge, Btn, Card, fmtDate, inputCls, mediaSrc, Thumb } from "@/admin/ui";
 
 type Me = { id: string; name: string; email: string; phone?: string; whatsapp?: string; photo?: string; role?: string; countries?: string[]; cities?: string[] };
@@ -67,6 +68,7 @@ export default function MashgiachApp() {
       </main>
     );
   if (!state.ready) return null;
+  if (recovery.active && state.session) return <NewPassword onDone={() => setState({ ...state })} />;
   if (!state.session || !state.me)
     return (
       <Login
@@ -93,6 +95,7 @@ function Portal({ me }: { me: Me }) {
       sb.from("requests").select("*").eq("kind", "contact").order("created_at", { ascending: false }),
       sb.from("content").select("data").eq("collection", "updates").eq("data->>postedBy", me.id).order("sort"),
     ]);
+    if (r.error || m.error || u.error) setToast("חלק מהמידע לא נטען. רעננו את העמוד.");
     setRests((r.data as Rest[]) ?? []);
     setMsgs(cleanUrls((m.data as Msg[]) ?? []));
     setMine(((u.data ?? []) as { data: GeneralUpdate }[]).map((x) => x.data));
@@ -224,15 +227,20 @@ function MessagePage({ ctx }: { ctx: Ctx }) {
 
   const phone = (m.contact.phone ?? "").replace(/\D/g, "").replace(/^0/, "972");
   const signed = `${reply.trim()}\n\n${ctx.me.name}, משגיח כשרות · כשר כשר`;
-  const save = async (then?: () => void) => {
+  const save = async (then?: (w: Window | null) => void, popup = false) => {
     if (!reply.trim()) return ctx.toast("כתבו קודם תשובה");
+    // Open the WhatsApp tab during the click, or mobile browsers block it after the save finishes.
+    const w = popup ? window.open("about:blank", "_blank") : null;
     setBusy(true);
     const { error } = await sb.rpc("mashgiach_reply", { p_id: m.id, p_reply: reply.trim() });
     setBusy(false);
-    if (error) return ctx.toast(errText(error));
+    if (error) {
+      w?.close();
+      return ctx.toast(errText(error));
+    }
     await ctx.reload();
     ctx.toast("התשובה נשמרה");
-    then?.();
+    then?.(w);
   };
 
   return (
@@ -268,7 +276,11 @@ function MessagePage({ ctx }: { ctx: Ctx }) {
         <p className="m-0 text-xs text-muted">התשובה נשמרת כאן, ונשלחת לגולש בוואטסאפ או במייל מהטלפון שלך.</p>
         <div className="flex flex-wrap gap-2">
           {phone && (
-            <Btn variant="primary" disabled={busy} onClick={() => save(() => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(signed)}`, "_blank"))}>
+            <Btn variant="primary" disabled={busy} onClick={() => save((w) => {
+                const url = `https://wa.me/${phone}?text=${encodeURIComponent(signed)}`;
+                if (w) w.location.href = url;
+                else window.open(url, "_blank");
+              }, true)}>
               שמירה ושליחה בוואטסאפ
             </Btn>
           )}
@@ -367,7 +379,11 @@ function NewUpdate({ ctx }: { ctx: Ctx }) {
     nav(mode === "restaurant" ? "/mashgiach/restaurants" : "/mashgiach/profile");
   };
 
-  const showKind = mode === "general" || general;
+  // About a business outside his supervision a mashgiach may only post a public warning.
+  const showKind = mode === "restaurant" && general;
+  useEffect(() => {
+    if (mode === "general") setKind("warning");
+  }, [mode]);
   return (
     <>
       <H1 sub="העדכון מתפרסם באתר מיד">עדכון חדש</H1>
@@ -395,6 +411,9 @@ function NewUpdate({ ctx }: { ctx: Ctx }) {
             </Field>
           ) : (
             <>
+              <p className="m-0 rounded-xl bg-paper px-4 py-3 text-sm leading-[1.6] text-muted md:col-span-2">
+                עדכון על עסק שלא בהשגחתך מתפרסם כ"אזהרה לציבור". הענקה, חידוש, השעיה או הסרה של כשרות מתפרסמות דרך הוועד.
+              </p>
               <Field label="שם העסק">
                 <input value={biz.name} onChange={(e) => setBiz({ ...biz, name: e.target.value })} className={inputCls} required />
               </Field>
@@ -432,7 +451,7 @@ function NewUpdate({ ctx }: { ctx: Ctx }) {
               לפרסם גם בעמוד עדכוני הכשרות הכללי
             </label>
           )}
-          {showKind && (
+          {(mode === "general" || general) && (
             <div className="flex flex-col gap-1.5 md:col-span-2">
               <span className="text-[13px] font-bold">תמונות (תעודה, שלט, תווית)</span>
               <Images value={images} onChange={setImages} />
@@ -453,8 +472,8 @@ function NewUpdate({ ctx }: { ctx: Ctx }) {
 
 function Restaurants({ ctx }: { ctx: Ctx }) {
   const [confirm, setConfirm] = useState("");
-  const remove = async (rid: string, i: number) => {
-    const { error } = await sb.rpc("mashgiach_delete_restaurant_update", { p_restaurant: rid, p_index: i });
+  const remove = async (rid: string, u: { date: string; text: string }) => {
+    const { error } = await sb.rpc("mashgiach_delete_restaurant_notice", { p_restaurant: rid, p_date: String(u.date), p_text: u.text });
     if (error) return ctx.toast(errText(error));
     setConfirm("");
     await ctx.reload();
@@ -493,7 +512,7 @@ function Restaurants({ ctx }: { ctx: Ctx }) {
                       </span>
                       {confirm === key ? (
                         <span className="flex shrink-0 items-center gap-1">
-                          <Btn variant="danger" className="h-8 px-3" onClick={() => remove(r.id, i)}>
+                          <Btn variant="danger" className="h-8 px-3" onClick={() => remove(r.id, u)}>
                             הסרה
                           </Btn>
                           <Btn variant="quiet" className="h-8 px-2" onClick={() => setConfirm("")}>
