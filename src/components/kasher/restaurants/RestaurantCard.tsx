@@ -5,7 +5,7 @@ import { TypeTag } from "./tags";
 import { restaurantPath } from "./paths";
 
 /** The whole card links to the restaurant's page (the title's link is stretched over it). */
-export function RestaurantCard({ r, headingLevel = 3 }: { r: Restaurant; headingLevel?: 2 | 3 }) {
+export function RestaurantCard({ r, headingLevel = 3, distance }: { r: Restaurant; headingLevel?: 2 | 3; /** "1.2 ק״מ ממך", from "near me". */ distance?: string }) {
   const H = `h${headingLevel}` as const;
   return (
     <article className="group relative flex flex-col rounded-[24px] bg-paper/50 p-2.5 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.16,1,.3,1)] focus-within:-translate-y-1 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(12,23,51,.45)]">
@@ -27,6 +27,7 @@ export function RestaurantCard({ r, headingLevel = 3 }: { r: Restaurant; heading
       <div className="flex flex-1 flex-col px-3 pb-2 pt-5">
         <div className="text-[13px] text-muted">
           {r.country} · {r.city}
+          {distance && <span className="font-bold text-blue"> · {distance}</span>}
         </div>
         <H className="mb-0 mt-2 font-body text-[22px] font-bold leading-[1.25] [text-wrap:balance]">
           <Link

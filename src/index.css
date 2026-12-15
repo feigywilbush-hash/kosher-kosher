@@ -100,3 +100,16 @@
     --footer-top: #fff;
   }
 }
+
+/* Restaurant map (Leaflet) */
+.kk-map { font-family: inherit; z-index: 0; }
+.kk-map .leaflet-control-attribution { font-size: 10px; direction: ltr; }
+.kk-dot { display: block; width: 16px; height: 16px; border-radius: 9999px; background: #1f3fbf; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(12,23,51,.35); opacity: .75; cursor: pointer; transition: transform .2s, opacity .2s; }
+.kk-dot.kk-approx { background: #8a96b8; }
+.kk-dot:hover { transform: scale(1.35); opacity: 1; }
+.kk-pin-big { position: relative; display: block; width: 40px; height: 40px; border-radius: 50% 50% 50% 0; background: #d04128; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 6px 16px rgba(12,23,51,.45); }
+.kk-pin-big > span { position: absolute; inset: 11px; border-radius: 9999px; background: #fff; }
+.kk-map .leaflet-tooltip { text-align: right; font-family: inherit; font-size: 13px; line-height: 1.45; border-radius: 10px; padding: 6px 10px; color: #0c1733; }
+.kk-map .kk-tip-main { font-size: 14px; background: #0c1733; color: #fff; border: none; }
+.kk-map .kk-tip-main::before { border-top-color: #0c1733; }
+.kk-tip-link { color: #1f3fbf; }

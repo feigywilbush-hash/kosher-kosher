@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Loader2, LocateFixed, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RESTAURANTS, type Authority, type Restaurant } from "@/data/restaurants";
 import { TYPE_DOT, type KType } from "../data";
 import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "./RestaurantCard";
 import { FilterSelect } from "./FilterSelect";
+import { fmtKm, km, restaurantPoint } from "./geo";
+
+const NEAR_KM = 50;
+type Geo = { status: "idle" | "locating" | "done" | "denied" | "timeout" | "error"; at?: [number, number] };
 
 const COUNTRY_ORDER = ["קפריסין", "יוון", "תאילנד", "הונגריה"];
 const COUNTRIES = [...new Set(RESTAURANTS.map((r) => r.country))].sort((a, b) => COUNTRY_ORDER.indexOf(a) - COUNTRY_ORDER.indexOf(b));
@@ -48,7 +52,44 @@ export function Directory() {
       (!q || haystack(r).includes(q)),
     [country, type, auth, q],
   );
-  const filtered = useMemo(() => RESTAURANTS.filter((r) => matches(r)), [matches]);
+  // "Near me": the visitor's position sorts the list by distance.
+  const [geo, setGeo] = useState<Geo>({ status: "idle" });
+  const locate = () => {
+    if (!navigator.geolocation) return setGeo({ status: "error" });
+    setGeo({ status: "locating" });
+    // Phones can sit on the permission prompt without ever answering; don't spin forever.
+    let settled = false;
+    const finish = (g: Geo) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(guard);
+      setGeo(g);
+    };
+    const guard = window.setTimeout(() => finish({ status: "timeout" }), 20000);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        finish({ status: "done", at: [coords.latitude, coords.longitude] });
+        setCountry("הכל");
+        setLimit(page);
+      },
+      (err) => finish({ status: err.code === err.PERMISSION_DENIED ? "denied" : err.code === err.TIMEOUT ? "timeout" : "error" }),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+    );
+  };
+  const distOf = useMemo(() => {
+    const m = new Map<string, number>();
+    if (geo.status === "done" && geo.at) for (const r of RESTAURANTS) {
+      const p = restaurantPoint(r);
+      if (p) m.set(r.id, km(geo.at, [p.lat, p.lon]));
+    }
+    return m;
+  }, [geo]);
+  const nearMode = distOf.size > 0;
+  const filtered = useMemo(() => {
+    const list = RESTAURANTS.filter((r) => matches(r));
+    return nearMode ? list.filter((r) => distOf.has(r.id)).sort((a, b) => distOf.get(a.id)! - distOf.get(b.id)!) : list;
+  }, [matches, nearMode, distOf]);
+  const nearest = nearMode && filtered.length ? distOf.get(filtered[0].id)! : 0;
   const countFor = (c: string) => RESTAURANTS.filter((r) => matches(r, true) && (c === "הכל" || r.country === c)).length;
 
   const reset = () => {
@@ -172,6 +213,38 @@ export function Directory() {
           />
         </div>
 
+        {/* Near me */}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {nearMode ? (
+            <button
+              type="button"
+              onClick={() => setGeo({ status: "idle" })}
+              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-none bg-blue px-5 text-[15px] text-white hover:bg-ink"
+            >
+              <LocateFixed size={18} aria-hidden="true" /> ממוין לפי מרחק ממך <X size={16} aria-label="ביטול" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={locate}
+              disabled={geo.status === "locating"}
+              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink bg-white px-5 text-[15px] text-ink hover:bg-ink hover:text-white disabled:cursor-wait"
+            >
+              {geo.status === "locating" ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
+              {geo.status === "locating" ? "מאתרים את המיקום שלך…" : "מסעדות קרובות אליי"}
+            </button>
+          )}
+          <p aria-live="polite" className="m-0 text-[15px] leading-[1.5] text-muted">
+            {geo.status === "denied" && "לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור מדינה."}
+            {geo.status === "timeout" && "איתור המיקום לקח יותר מדי זמן. ודאו ששירותי המיקום בטלפון פועלים ונסו שוב. אם פתחתם את האתר מתוך וואטסאפ או פייסבוק, נסו לפתוח אותו בדפדפן."}
+            {geo.status === "error" && "לא הצלחנו לאתר מיקום כרגע. נסו שוב, או בחרו מדינה."}
+            {nearMode && filtered.length > 0 &&
+              (nearest > NEAR_KM
+                ? `אין מסעדות ברדיוס ${NEAR_KM} ק״מ ממך. הקרובה ביותר נמצאת במרחק ${fmtKm(nearest)}, והרשימה ממוינת מהקרובה לרחוקה.`
+                : "המסעדות ממוינות מהקרובה אליך לרחוקה.")}
+          </p>
+        </div>
+
         <p aria-live="polite" className="sr-only">
           {filtered.length} מסעדות נמצאו
         </p>
@@ -179,7 +252,7 @@ export function Directory() {
         {filtered.length > 0 ? (
           <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid cmp:mx-0 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] dsk:grid-cols-4 gap-[clamp(14px,1.6vw,24px)]">
             {filtered.slice(0, limit).map((r) => (
-              <RestaurantCard key={r.id} r={r} />
+              <RestaurantCard key={r.id} r={r} distance={nearMode ? `${fmtKm(distOf.get(r.id)!)} ממך${restaurantPoint(r)?.approx ? " (משוער)" : ""}` : undefined} />
             ))}
           </div>
         ) : (
