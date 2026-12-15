@@ -181,7 +181,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                   <div>
                     <ChainLogo chain={c} className="mb-4" />
                     <div className="text-[13px] text-muted">{c.country}</div>
-                    <h3 className="m-0 mt-1.5 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none" dir="ltr">
+                    <h3 className="m-0 mt-1.5 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none text-right" dir="ltr">
                       {c.name}
                     </h3>
                   </div>

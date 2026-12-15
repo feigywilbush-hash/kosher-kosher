@@ -491,7 +491,7 @@ export function CountryPage({ d }: { d: Destination }) {
                         <div className="flex items-start justify-between gap-4">
                           <div>
                             <ChainLogo chain={c} className="mb-4" />
-                            <h3 className="m-0 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none" dir="ltr">
+                            <h3 className="m-0 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none text-right" dir="ltr">
                               {c.name}
                             </h3>
                             <div className="mt-2 text-[14px] text-muted">{total} סניפים ב{d.name}</div>

@@ -137,7 +137,7 @@ export function Directory() {
 
         {/* Filters */}
         <div data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-[clamp(40px,4.4vw,72px)] flex cmp:mx-0 flex-wrap items-center gap-3 rounded-[24px] bg-paper p-[clamp(12px,1.4vw,20px)]">
-          <div className="relative min-w-[min(100%,220px)] flex-1">
+          <div className="relative min-w-[min(100%,220px)] flex-1 dsk:max-w-[240px]">
             <label htmlFor="dir-q" className="sr-only">
               חיפוש מסעדה
             </label>
@@ -147,7 +147,7 @@ export function Directory() {
               type="search"
               value={rq}
               onChange={(e) => withReset(setRq)(e.target.value)}
-              placeholder="שם מסעדה, עיר או מדינה"
+              placeholder="חיפוש מסעדה"
               autoComplete="off"
               className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-white pe-12 ps-[52px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
             />
@@ -162,6 +162,25 @@ export function Directory() {
               </button>
             )}
           </div>
+          {nearMode ? (
+            <button
+              type="button"
+              onClick={() => setGeo({ status: "idle" })}
+              className="inline-flex h-14 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded-full border-none bg-blue px-4 cmp:w-auto text-[15px] text-white hover:bg-ink"
+            >
+              <LocateFixed size={18} aria-hidden="true" /> ממוין לפי מרחק ממך <X size={16} aria-label="ביטול" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={locate}
+              disabled={geo.status === "locating"}
+              className="inline-flex h-14 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent bg-white px-4 cmp:w-auto text-[15px] text-ink hover:bg-ink hover:text-white disabled:cursor-wait"
+            >
+              {geo.status === "locating" ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
+              {geo.status === "locating" ? "מאתרים את המיקום שלך…" : "מסעדות קרובות אליי"}
+            </button>
+          )}
           <div role="group" aria-label="סינון לפי סוג" className="hidden gap-1 rounded-full bg-white p-1 cmp:flex">
             {TYPES.map((t) => {
               const on = type === t;
@@ -198,7 +217,7 @@ export function Directory() {
             value={country}
             onChange={withReset(setCountry)}
             options={["הכל", ...COUNTRIES].map((c) => ({ value: c, label: c === "הכל" ? "כל המדינות" : c, count: countFor(c) }))}
-            className="min-w-[200px] flex-1 cmp:flex-none"
+            className="min-w-[200px] flex-1 cmp:flex-none dsk:min-w-[170px]"
           />
           <FilterSelect<"הכל" | Authority>
             label="כשרות:"
@@ -209,32 +228,13 @@ export function Directory() {
               label: AUTH_CHIP[a],
               count: RESTAURANTS.filter((r) => matches(r, false, true) && (a === "הכל" || r.authority === a)).length,
             }))}
-            className="min-w-[200px] flex-1 cmp:flex-none"
+            className="min-w-[200px] flex-1 cmp:flex-none dsk:min-w-[170px]"
           />
         </div>
 
-        {/* Near me */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {nearMode ? (
-            <button
-              type="button"
-              onClick={() => setGeo({ status: "idle" })}
-              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-none bg-blue px-5 text-[15px] text-white hover:bg-ink"
-            >
-              <LocateFixed size={18} aria-hidden="true" /> ממוין לפי מרחק ממך <X size={16} aria-label="ביטול" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={locate}
-              disabled={geo.status === "locating"}
-              className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink bg-white px-5 text-[15px] text-ink hover:bg-ink hover:text-white disabled:cursor-wait"
-            >
-              {geo.status === "locating" ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
-              {geo.status === "locating" ? "מאתרים את המיקום שלך…" : "מסעדות קרובות אליי"}
-            </button>
-          )}
-          <p aria-live="polite" className="m-0 text-[15px] leading-[1.5] text-muted">
+        {/* Near me: messages */}
+        <div className="mt-3 empty:hidden">
+          <p aria-live="polite" className="m-0 text-[15px] empty:hidden leading-[1.5] text-muted">
             {geo.status === "denied" && "לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור מדינה."}
             {geo.status === "timeout" && "איתור המיקום לקח יותר מדי זמן. ודאו ששירותי המיקום בטלפון פועלים ונסו שוב. אם פתחתם את האתר מתוך וואטסאפ או פייסבוק, נסו לפתוח אותו בדפדפן."}
             {geo.status === "error" && "לא הצלחנו לאתר מיקום כרגע. נסו שוב, או בחרו מדינה."}
