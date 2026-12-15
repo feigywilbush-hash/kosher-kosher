@@ -147,7 +147,7 @@ export function Directory() {
               type="search"
               value={rq}
               onChange={(e) => withReset(setRq)(e.target.value)}
-              placeholder="חיפוש מסעדה או עיר"
+              placeholder="חיפוש מסעדה"
               autoComplete="off"
               className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-white pe-12 ps-[52px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
             />
