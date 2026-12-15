@@ -1,10 +1,11 @@
 -- Kosher Kosher: security hardening. Run after schema.sql and mashgiach.sql. Safe to run again.
 
 -- ───────────── Visitors see content, not who edited it ─────────────
--- updated_by holds staff emails; the site only needs the content itself.
-revoke select on public.content from anon, authenticated;
-grant select (collection, id, data, sort, updated_at) on public.content to anon, authenticated;
--- Nobody reads updated_by through the API; the activity log shows who changed what.
+-- updated_by holds staff emails; visitors only need the content itself.
+-- Signed-in users keep full read access, which the admin's saves (upsert) need.
+revoke select on public.content from anon;
+grant select (collection, id, data, sort, updated_at) on public.content to anon;
+grant select on public.content to authenticated;
 
 -- ───────────── Mashgiach updates carry his card id, not his email ─────────────
 update public.content u
