@@ -28,13 +28,13 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
   return (
     <article className="group flex h-full gap-3 rounded-[24px] bg-paper/50 p-2.5 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(12,23,51,.45)] cmp:gap-4">
       {/* Fixed square frame: every photo is contained and centred, whatever the pack shape. */}
-      <div className="relative aspect-square w-[38%] max-w-[180px] flex-none self-start overflow-hidden rounded-[18px] bg-white">
+      <div className="relative min-h-[150px] w-[38%] max-w-[190px] flex-none self-stretch overflow-hidden rounded-[18px] bg-white">
         <img
           src={asset(p.image)}
           alt={p.brand ? `${p.name}, ${p.brand}` : p.name}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-contain p-[10%] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]"
+          className="absolute inset-0 h-full w-full object-contain p-[8%] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05]"
         />
       </div>
 
