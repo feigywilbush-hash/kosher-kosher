@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { KASHRUT_UPDATES, UPDATE_KINDS, type KashrutUpdate, type UpdateKind } from "@/data/kashrut-updates";
 import { RESTAURANTS } from "@/data/restaurants";
 import { restaurantPath } from "../restaurants/paths";
 import { SiteLink } from "../SiteLink";
+import { MediaViewer } from "../MediaViewer";
+import { asset } from "../data";
+import { ZoomIn } from "lucide-react";
 
 const KIND_LABEL = Object.fromEntries(UPDATE_KINDS.map((k) => [k.id, k.label])) as Record<UpdateKind, string>;
 
@@ -21,6 +24,36 @@ const fmtDate = (iso: string) => {
   const d = new Date(iso);
   return isNaN(+d) ? iso : d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric", year: "numeric" });
 };
+
+const imgUrl = (src: string) => (/^(https?:|data:)/.test(src) ? src : asset(src.replace(/^\//, "")));
+
+/** Small thumbnails under the notice; a click opens the picture full size. */
+function UpdateImages({ images, name }: { images: string[]; name: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  return (
+    <>
+      <ul className="m-0 mt-4 flex list-none flex-wrap gap-2.5 p-0">
+        {images.map((src, i) => (
+          <li key={src}>
+            <button
+              type="button"
+              onClick={() => setOpen(imgUrl(src))}
+              aria-label={`הגדלת תמונה ${i + 1} של ${name}`}
+              className="group relative block h-[96px] w-[96px] cursor-zoom-in overflow-hidden rounded-[14px] border-0 bg-white p-0 cmp:h-[112px] cmp:w-[112px]"
+            >
+              <img src={imgUrl(src)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+              <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-ink shadow">
+                <ZoomIn size={14} strokeWidth={2} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && <MediaViewer media={{ title: name, image: open }} onClose={close} />}
+    </>
+  );
+}
 
 function UpdateCard({ u }: { u: KashrutUpdate }) {
   const r = u.business.restaurantId ? RESTAURANTS.find((x) => x.id === u.business.restaurantId) : undefined;
@@ -48,6 +81,7 @@ function UpdateCard({ u }: { u: KashrutUpdate }) {
           </h3>
           {place && <p className="mb-0 mt-1.5 text-[15px] text-muted">{place}</p>}
           <p className="mb-0 mt-3 text-[17px] leading-[1.65] text-ink [text-wrap:pretty]">{u.text}</p>
+          {u.images && u.images.length > 0 && <UpdateImages images={u.images} name={u.business.name} />}
         </div>
         <div className="border-t border-ink/[.12] pt-4 cmp:border-r cmp:border-t-0 cmp:pr-6 cmp:pt-0">
           <p className="m-0 text-sm text-muted">פורסם על ידי</p>

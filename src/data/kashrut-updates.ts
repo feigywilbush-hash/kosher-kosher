@@ -20,6 +20,8 @@ export type KashrutUpdate = {
   /** Who published the notice, e.g. "הרב ידידיה כהן, נשיא ועד רבני אירופה". */
   publisher: string;
   text: string;
+  /** Optional pictures (certificate, warning label, the business): under public/images/updates/ or full URLs. Shown small, open full size on click. */
+  images?: string[];
 };
 
 export const UPDATE_KINDS: { id: UpdateKind; label: string }[] = [
