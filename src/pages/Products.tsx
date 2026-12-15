@@ -4,9 +4,11 @@ import { SubmitProduct } from "@/components/kasher/products/SubmitProduct";
 import { Supermarkets } from "@/components/kasher/products/Supermarkets";
 import { requestProductSearch } from "@/components/kasher/products/ProductsDirectory";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 const ProductsPage = () => {
   useKasherMotion();
+  usePageTitle("מוצרים כשרים");
   return (
     <SiteShell>
       <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">

@@ -1,31 +1,42 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Index from "./pages/Index";
-import RestaurantsPage from "./pages/Restaurants";
-import ProductsPage from "./pages/Products";
-import QAPage from "./pages/QA";
-import RabbisPage from "./pages/Rabbis";
-import RestaurantPage from "./pages/Restaurant";
-import RestaurantReportPage from "./pages/RestaurantReport";
-import WorldPage from "./pages/World";
-import CountryRoute from "./pages/Country";
-import RabbiPage from "./pages/Rabbi";
-import KashrutUpdatesPage from "./pages/KashrutUpdates";
-import JoinPage from "./pages/Join";
-import SuggestPage from "./pages/Suggest";
-import LegalPage from "./pages/Legal";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
+import { usePageTitle } from "./hooks/use-page-title";
+
+/** Each page loads its own code, so the first visit downloads only the page it opens. */
+const Index = lazy(() => import("./pages/Index"));
+const RestaurantsPage = lazy(() => import("./pages/Restaurants"));
+const ProductsPage = lazy(() => import("./pages/Products"));
+const QAPage = lazy(() => import("./pages/QA"));
+const RabbisPage = lazy(() => import("./pages/Rabbis"));
+const RestaurantPage = lazy(() => import("./pages/Restaurant"));
+const RestaurantReportPage = lazy(() => import("./pages/RestaurantReport"));
+const WorldPage = lazy(() => import("./pages/World"));
+const CountryRoute = lazy(() => import("./pages/Country"));
+const RabbiPage = lazy(() => import("./pages/Rabbi"));
+const KashrutUpdatesPage = lazy(() => import("./pages/KashrutUpdates"));
+const JoinPage = lazy(() => import("./pages/Join"));
+const SuggestPage = lazy(() => import("./pages/Suggest"));
+const LegalPage = lazy(() => import("./pages/Legal"));
+const NotFoundPage = lazy(() => import("./pages/NotFound"));
 
 /** The admin loads only for /admin, so it adds nothing to the public pages. */
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 const MashgiachApp = lazy(() => import("./mashgiach/MashgiachApp"));
+
+/** Admin and mashgiach screens stay out of search results. */
+const Private = ({ title, children }: { title: string; children: ReactNode }) => {
+  usePageTitle(title, { noindex: true });
+  return <>{children}</>;
+};
 
 const App = () => {
   useSmoothScroll();
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
       <ScrollManager />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/restaurants" element={<RestaurantsPage />} />
         <Route path="/restaurants/:slug" element={<RestaurantPage />} />
@@ -42,10 +53,12 @@ const App = () => {
         <Route path="/terms" element={<LegalPage page="terms" />} />
         <Route path="/privacy" element={<LegalPage page="privacy" />} />
         <Route path="/accessibility" element={<LegalPage page="accessibility" />} />
-        <Route path="/mashgiach/*" element={<Suspense fallback={null}><MashgiachApp /></Suspense>} />
-        <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
-        <Route path="*" element={<Index />} />
+        <Route path="/mashgiach/*" element={<Private title="אזור המשגיחים"><MashgiachApp /></Private>} />
+        <Route path="/admin/*" element={<Private title="ניהול האתר"><AdminApp /></Private>} />
+        <Route path="/" element={<Index />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

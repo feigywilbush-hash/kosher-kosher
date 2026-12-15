@@ -44,7 +44,7 @@ const variants = (w: string) => {
 };
 
 type Indexed = { item: QaItem; q: string; a: string; k: string };
-const INDEX: Indexed[] = QA.map((item) => ({ item, q: norm(item.q), a: norm(item.a), k: norm([item.topic, ...(item.keywords ?? [])].join(" ")) }));
+const INDEX: Indexed[] = QA.map((item) => ({ item, q: norm(item.q ?? ""), a: norm(item.a ?? ""), k: norm([item.topic, ...(item.keywords ?? [])].join(" ")) }));
 
 /**
  * Every typed word (or one of its variants) must appear somewhere.

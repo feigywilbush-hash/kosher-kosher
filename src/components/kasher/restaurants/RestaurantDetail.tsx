@@ -1,5 +1,5 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, Clock, FileCheck2, Flag, Globe, MapPin, Phone, Share2, ShoppingBag, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -223,14 +223,6 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
   const actions = actionsFor(r);
   const nearby = nearbyRestaurants(r);
   const sameCity = nearby.length > 0 && nearby.every((x) => x.city === r.city);
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = `${r.name} · ${r.city} · מסעדות כשרות · כשר כשר`;
-    return () => {
-      document.title = prev;
-    };
-  }, [r]);
 
   const certRows = [
     { k: "סטטוס", v: reviewing ? "בבדיקה" : "פעיל", tone: reviewing ? ("warn" as const) : undefined },
