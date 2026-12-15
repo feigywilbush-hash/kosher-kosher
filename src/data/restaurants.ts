@@ -35,7 +35,19 @@ export type Restaurant = {
   mashgiachPhone?: string;
   /** Notices from the mashgiach about this place (hours, closures, kashrut changes), newest first. Date as YYYY-MM-DD. */
   updates?: { date: string; text: string }[];
+  /** What kind of business it is. Empty means a restaurant. */
+  category?: BizCategory;
 };
+
+export type BizCategory = "מסעדה" | "קייטרינג" | "מפעל" | "אחר";
+/** Filter labels, in display order. */
+export const BIZ_CATEGORIES: { id: BizCategory; label: string }[] = [
+  { id: "מסעדה", label: "מסעדות" },
+  { id: "קייטרינג", label: "קייטרינג" },
+  { id: "מפעל", label: "מפעלים" },
+  { id: "אחר", label: "אחר" },
+];
+export const bizCategory = (r: Restaurant): BizCategory => r.category ?? "מסעדה";
 
 /** Imported from the previous kosher-kosher.com site. */
 export const RESTAURANTS: Restaurant[] = [
@@ -416,31 +428,6 @@ export const RESTAURANTS: Restaurant[] = [
     "supervisionType": "קבוע",
     "certValidUntil": "",
     "img": "images/restaurants/ee7d28.webp",
-    "mashgiachPhone": ""
-  },
-  {
-    "id": "6aa98aaba1d358f70898c9ca",
-    "name": "מלון ermss",
-    "country": "יוון",
-    "countryCode": "GR",
-    "city": "אתונה",
-    "description": "",
-    "address": "",
-    "phone": "",
-    "whatsapp": "",
-    "hours": "",
-    "wolt": "",
-    "maps": "https://www.google.com/maps/dir/?api=1&destination=%D7%9E%D7%9C%D7%95%D7%9F%20ermss%2C%20%D7%90%D7%AA%D7%95%D7%A0%D7%94%2C%20%D7%99%D7%95%D7%95%D7%9F",
-    "type": "חלבי",
-    "level": "כשר",
-    "status": "פעיל",
-    "authority": "vaad",
-    "supervisor": "ועד רבני אירופה שע״י תפארת ישראל",
-    "rabbi": "הרב ידידיה כהן שליט\"א",
-    "mashgiach": "",
-    "supervisionType": "יוצא ונכנס",
-    "certValidUntil": "",
-    "img": "images/restaurants/98c9ca.webp",
     "mashgiachPhone": ""
   },
   {

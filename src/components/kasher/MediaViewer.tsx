@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 /** YouTube id from any common link shape (watch, youtu.be, shorts, embed). */
 export const youTubeId = (url: string) => url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
 
-export type ViewerMedia = { title: string; note?: string; image?: string; video?: string };
+export type ViewerMedia = { title: string; note?: string; image?: string; video?: string; pdf?: string };
 
 /** Full-screen viewer for one picture or video. Closes on Escape, the ✕ or a click outside. */
 export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: () => void }) {
@@ -50,11 +50,23 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
           ) : (
             <video src={media.video} controls autoPlay playsInline className="max-h-[78vh] w-full rounded-[18px] bg-black" />
           )
+        ) : media.pdf ? (
+          <iframe src={media.pdf} title={media.title} className="h-[72vh] w-full rounded-[18px] border-0 bg-white" />
         ) : (
           <img src={media.image} alt={media.title} className="max-h-[78vh] max-w-full rounded-[18px] bg-white object-contain" />
         )}
         {media.title && <p className="m-0 text-center text-lg font-bold text-white">{media.title}</p>}
         {media.note && <p className="-mt-2 mb-0 text-center text-[15px] text-mist">{media.note}</p>}
+        {media.pdf && !media.video && (
+          <a
+            href={media.pdf}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-ink hover:bg-sky hover:text-ink"
+          >
+            פתיחת הקובץ בחלון חדש <span aria-hidden="true">←</span>
+          </a>
+        )}
       </div>
     </div>
   );

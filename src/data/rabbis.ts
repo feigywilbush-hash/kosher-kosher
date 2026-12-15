@@ -11,8 +11,9 @@ const photo = (id: string) => asset(`images/rabbis/${id}.jpg`);
  * A certification on the rabbi's page. A plain string is just a line of text.
  * image: a scan or photo of the certificate, under public/images/rabbis/certs/ (use asset("images/rabbis/certs/x.jpg")) or a full URL.
  * video: a YouTube link, or an .mp4 under public/videos/ (asset("videos/x.mp4")).
+ * pdf: a PDF of the certificate under public/docs/ (asset("docs/x.pdf")). Add image too for a nicer thumbnail.
  */
-export type Certification = string | { title: string; note?: string; image?: string; video?: string };
+export type Certification = string | { title: string; note?: string; image?: string; video?: string; pdf?: string };
 
 export type RabbiGroup = "rabbis" | "supervision";
 

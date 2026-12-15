@@ -5,6 +5,15 @@
  * barcodes: digits only (EAN/UPC), one per pack size; [] when unknown. Search and the camera scanner match them.
  */
 export type KosherType = "חלבי" | "פרווה" | "בשרי";
+export type ProductLevel = "כשר" | "מהדרין";
+
+/** Short name of the council, shown next to the kashrut level. */
+export const COUNCIL = "VRU";
+export const productLevel = (p: Product): ProductLevel => p.level ?? "כשר";
+export const levelLabel = (p: Product) => (productLevel(p) === "מהדרין" ? `כשר למהדרין ${COUNCIL}` : `כשר ${COUNCIL}`);
+/** The kashrut on the pack (e.g. OU) or, without one, who approved it. */
+export const productAuthority = (p: Product) =>
+  p.certification ? { label: "נותן הכשרות", value: p.certification } : { label: "נותן האישור", value: p.approvedBy || "ועד רבני אירופה" };
 
 export type Product = {
   id: string;
@@ -15,6 +24,14 @@ export type Product = {
   kosherType: KosherType;
   /** Certification symbol printed on the pack (e.g. OU), when the approval relies on one. */
   certification: string;
+  /** Kashrut level. Empty means "כשר". */
+  level?: ProductLevel;
+  /** Who approved the product for the list, when it has no symbol on the pack. Empty means the council (VRU). */
+  approvedBy?: string;
+  /** Kosher for Passover. Empty means not for Passover. */
+  passover?: boolean;
+  /** Supermarket chains that sell it (names as in supermarkets.ts). Empty: taken from the notes, if they name a chain. */
+  stores?: string[];
   barcodes: string[];
   notes: string[];
   image: string;

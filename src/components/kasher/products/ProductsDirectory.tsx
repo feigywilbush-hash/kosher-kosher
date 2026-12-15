@@ -213,7 +213,7 @@ export function ProductsDirectory() {
         </div>
 
         {filtered.length > 0 ? (
-          <div className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-2 gap-[clamp(10px,1.6vw,24px)] cmp:mx-0 cmp:grid-cols-[repeat(auto-fill,minmax(230px,1fr))] dsk:grid-cols-5">
+          <div className="-mx-[calc(20px-2.5vw)] mt-4 grid grid-cols-1 gap-[clamp(10px,1.6vw,24px)] cmp:mx-0 cmp:grid-cols-2 dsk:grid-cols-3">
             {filtered.slice((cur - 1) * per, cur * per).map((p) => (
               <ProductCard key={p.id} p={p} />
             ))}
