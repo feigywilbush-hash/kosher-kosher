@@ -85,7 +85,7 @@ export function RabbiDetail({ r }: { r: Rabbi }) {
 
   // Text-only certifications are listed; ones with a picture or video go in the gallery.
   const certs = r.certifications ?? [];
-  const certMedia = certs.filter((c): c is Exclude<Certification, string> => typeof c !== "string" && !!(c.image || c.video));
+  const certMedia = certs.filter((c): c is Exclude<Certification, string> => typeof c !== "string" && !!(c.image || c.video || c.pdf));
   const certText = certs.filter((c) => !certMedia.includes(c as never)).map((c) => (typeof c === "string" ? c : c.title));
 
   const others = ALL_RABBIS.filter((x) => x.id !== r.id && x.group === r.group).slice(0, 3);

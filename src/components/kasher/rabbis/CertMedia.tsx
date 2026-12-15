@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Play } from "lucide-react";
+import { FileText, Play } from "lucide-react";
 import { MediaViewer, youTubeId } from "../MediaViewer";
 import type { Certification } from "@/data/rabbis";
 
@@ -27,8 +27,18 @@ export function CertMedia({ items }: { items: Media[] }) {
                 <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-white">
                   {thumb ? (
                     <img src={thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+                  ) : m.pdf && !m.video ? (
+                    <span className="grid h-full w-full place-items-center bg-white text-blue">
+                      <span className="flex flex-col items-center gap-2">
+                        <FileText size={44} strokeWidth={1.5} aria-hidden="true" />
+                        <span className="rounded-full bg-tint px-3 py-1 text-xs font-bold">PDF</span>
+                      </span>
+                    </span>
                   ) : (
                     m.video && <video src={m.video} preload="metadata" muted playsInline className="h-full w-full object-cover" />
+                  )}
+                  {m.pdf && !m.video && thumb && (
+                    <span aria-hidden="true" className="absolute bottom-2 left-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-blue shadow">PDF</span>
                   )}
                   {m.video && (
                     <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-ink/20">
