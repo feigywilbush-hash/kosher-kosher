@@ -35,7 +35,19 @@ export type Restaurant = {
   mashgiachPhone?: string;
   /** Notices from the mashgiach about this place (hours, closures, kashrut changes), newest first. Date as YYYY-MM-DD. */
   updates?: { date: string; text: string }[];
+  /** What kind of business it is. Empty means a restaurant. */
+  category?: BizCategory;
 };
+
+export type BizCategory = "מסעדה" | "קייטרינג" | "מפעל" | "אחר";
+/** Filter labels, in display order. */
+export const BIZ_CATEGORIES: { id: BizCategory; label: string }[] = [
+  { id: "מסעדה", label: "מסעדות" },
+  { id: "קייטרינג", label: "קייטרינג" },
+  { id: "מפעל", label: "מפעלים" },
+  { id: "אחר", label: "אחר" },
+];
+export const bizCategory = (r: Restaurant): BizCategory => r.category ?? "מסעדה";
 
 /** Imported from the previous kosher-kosher.com site. */
 export const RESTAURANTS: Restaurant[] = [

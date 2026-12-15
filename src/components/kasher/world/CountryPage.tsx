@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation, Search, ShoppingBasket, Utensils, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
-import { RESTAURANTS } from "@/data/restaurants";
+import { BIZ_CATEGORIES, RESTAURANTS, bizCategory, type BizCategory } from "@/data/restaurants";
 import { GENERAL_NOTE, PRODUCTS, PRODUCT_CATEGORIES, type Product } from "@/data/products";
 import { SUPERMARKETS, type SupermarketChain } from "@/data/supermarkets";
 import { ChainLogo } from "../products/ChainLogo";
@@ -70,13 +70,23 @@ export function CountryPage({ d }: { d: Destination }) {
   const cities = useMemo(() => citiesWithRestaurants(d.name), [d]);
   const cityOf = (city: string) => d.cities.find((c) => c.name === city || c.aliases.some((a) => norm(a) === norm(city)))?.name ?? city;
 
-  // Restaurants
+  // Area (city / region) picked in the hero filters the whole page.
+  // Areas: towns with restaurants, then towns with supermarket branches nearby.
+  const areas = useMemo(() => {
+    const list = cities.map(([name, n]) => ({ name, n, at: d.cities.find((c) => c.name === name)?.at }));
+    d.cities.forEach((c) => {
+      if (c.at && !list.some((a) => a.name === c.name) && branchesNear(c.at, chains, 1).length) list.push({ name: c.name, n: 0, at: c.at });
+    });
+    return list;
+  }, [d, cities, chains]);
   const cityParam = params.get("city");
-  // A town with no restaurants yet (from the search) shows the whole country.
-  const [city, setCityState] = useState(() => (cityParam && cities.some(([c]) => c === cityParam) ? cityParam : "הכל"));
+  // A town with nothing in it yet (from the search) shows the whole country.
+  const [city, setCityState] = useState(() => (cityParam && areas.some((a) => a.name === cityParam) ? cityParam : "הכל"));
+  const area = areas.find((a) => a.name === city);
   const setCity = (c: string) => {
     setCityState(c);
     setRLimit(REST_STEP);
+    setGeo({ status: "idle" });
     // Straight to history: a router navigation would scroll the page back to the top.
     const url = new URL(window.location.href);
     if (c === "הכל") url.searchParams.delete("city");
@@ -84,9 +94,11 @@ export function CountryPage({ d }: { d: Destination }) {
     window.history.replaceState(window.history.state, "", url);
   };
   const [rtype, setRtype] = useState<"הכל" | KType>("הכל");
+  const [bcat, setBcat] = useState<"הכל" | BizCategory>("הכל");
   const [rLimit, setRLimit] = useState(REST_STEP);
-  const shownRests = rests
-    .filter((r) => (city === "הכל" || cityOf(r.city) === city) && (rtype === "הכל" || r.type === rtype))
+  const areaRests = city === "הכל" ? rests : rests.filter((r) => cityOf(r.city) === city);
+  const shownRests = areaRests
+    .filter((r) => (rtype === "הכל" || r.type === rtype) && (bcat === "הכל" || bizCategory(r) === bcat))
     .sort((a, b) => Number(b.status === "פעיל") - Number(a.status === "פעיל") || Number(b.authority === "vaad") - Number(a.authority === "vaad"));
 
   // Products
@@ -112,9 +124,13 @@ export function CountryPage({ d }: { d: Destination }) {
 
   // Supermarkets: branches near the towns travellers go to, or near the visitor.
   const towns = d.cities.filter((c) => c.at && chains.length);
-  const [town, setTown] = useState(() => towns.find((t) => cities.some(([c]) => c === t.name))?.name ?? towns[0]?.name ?? "");
+  const [townPick, setTown] = useState(() => towns.find((t) => cities.some(([c]) => c === t.name))?.name ?? towns[0]?.name ?? "");
+  // A picked area with a known centre decides the town; otherwise the visitor picks one here.
+  const town = area?.at ? area.name : townPick;
   const [geo, setGeo] = useState<{ status: "idle" | "locating" | "done" | "denied" | "error"; at?: [number, number] }>({ status: "idle" });
   const origin = geo.status === "done" ? geo.at : towns.find((t) => t.name === town)?.at;
+  // Chains with a branch in the picked area (all chains when the area has no known centre).
+  const areaChains = area?.at ? chains.filter((c) => branchesNear(area.at!, [c], 1).length) : chains;
   const near = origin ? branchesNear(origin, chains) : [];
   const locate = () => {
     if (!navigator.geolocation) return setGeo({ status: "error" });
@@ -127,9 +143,9 @@ export function CountryPage({ d }: { d: Destination }) {
   };
 
   const stats = [
-    { id: "restaurants" as const, label: "מסעדות", n: rests.length },
+    { id: "restaurants" as const, label: "מסעדות", n: areaRests.length },
     { id: "products" as const, label: "מוצרים כשרים", n: products.length },
-    { id: "supermarkets" as const, label: "רשתות סופר", n: chains.length },
+    { id: "supermarkets" as const, label: "רשתות סופר", n: areaChains.length },
   ];
 
   const soon = !rests.length && !products.length && !chains.length;
@@ -170,9 +186,37 @@ export function CountryPage({ d }: { d: Destination }) {
               </div>
               <p data-hero-in="150" className="m-0 max-w-[560px] text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-mist [text-wrap:pretty]">
                 {rests.length || products.length
-                  ? `כל מה שכשר ב${d.name} במקום אחד: מסעדות בפיקוח ובהמלצה, מוצרים מאושרים לסופר, והרשתות שבהן קונים אותם.`
+                  ? `כל מה שכשר ב${city === "הכל" ? d.name : city} במקום אחד: מסעדות בפיקוח ובהמלצה, מוצרים מאושרים לסופר, והרשתות שבהן קונים אותם.`
                   : d.blurb}
               </p>
+              {areas.length > 1 && (
+                <div data-hero-in="180">
+                  <div className="mb-2.5 flex items-center gap-2 text-[14px] text-mist">
+                    <MapPin size={16} aria-hidden="true" className="text-accent" />
+                    בחרו עיר או אזור
+                  </div>
+                  <div role="group" aria-label={`בחירת אזור ב${d.name}`} className="-mx-[clamp(20px,3.4vw,56px)] flex gap-2 overflow-x-auto px-[clamp(20px,3.4vw,56px)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
+                    {[{ name: "הכל", n: rests.length }, ...areas].map(({ name, n }) => {
+                      const on = city === name;
+                      return (
+                        <button
+                          key={name}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setCity(name)}
+                          className={cn(
+                            "inline-flex h-11 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-none px-4 text-[15px] backdrop-blur transition-colors duration-[250ms]",
+                            on ? "bg-white text-ink" : "bg-white/15 text-white hover:bg-white/25",
+                          )}
+                        >
+                          {name === "הכל" ? `כל ${d.name}` : name}
+                          {n > 0 && <span className={cn("font-mono text-[12px]", on ? "text-muted" : "text-white/60")}>{n}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -231,43 +275,52 @@ export function CountryPage({ d }: { d: Destination }) {
       {/* Restaurants */}
       <section id="restaurants" aria-labelledby="h-restaurants" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
         <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
-          <SectionHead id="h-restaurants" title="מסעדות כשרות">
-            {rests.length > 0 && (
-              <div role="group" aria-label="סינון לפי סוג" className="flex gap-1 rounded-full bg-paper p-1">
-                {TYPES.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={rtype === t}
-                    onClick={() => {
-                      setRtype(t);
-                      setRLimit(REST_STEP);
-                    }}
-                    className={cn(
-                      "flex h-11 cursor-pointer items-center gap-2 rounded-full border-none px-3.5 text-[15px] transition-all duration-[250ms]",
-                      rtype === t ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
-                    )}
-                  >
-                    <span className={cn("h-2 w-2 rounded-full", t === "הכל" ? (rtype === t ? "bg-white" : "bg-ink") : TYPE_DOT[t])} />
-                    {t}
-                  </button>
-                ))}
-              </div>
-            )}
-          </SectionHead>
+          <SectionHead id="h-restaurants" title={city === "הכל" ? "מסעדות כשרות" : `מסעדות ב${city}`} />
 
-          {rests.length > 0 ? (
+          {areaRests.length > 0 ? (
             <>
-              {cities.length > 1 && (
-                <div role="group" aria-label="סינון לפי עיר" className="-mx-[calc(20px-2.5vw)] mt-6 flex gap-2 overflow-x-auto px-[calc(20px-2.5vw)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
-                  {[["הכל", rests.length] as [string, number], ...cities].map(([c, n]) => (
-                    <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chip(city === c)}>
-                      {c === "הכל" ? "כל הערים" : c}
-                      <span className={cn("font-mono text-[12px]", city === c ? "text-white/60" : "text-muted")}>{n}</span>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <div role="group" aria-label="סינון לפי סוג עסק" className="-mx-[calc(20px-2.5vw)] flex gap-2 overflow-x-auto px-[calc(20px-2.5vw)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
+                  {[{ id: "הכל" as const, label: "הכל" }, ...BIZ_CATEGORIES].map(({ id, label }) => {
+                    const n = id === "הכל" ? areaRests.length : areaRests.filter((r) => bizCategory(r) === id).length;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={bcat === id}
+                        onClick={() => {
+                          setBcat(id);
+                          setRLimit(REST_STEP);
+                        }}
+                        className={chip(bcat === id)}
+                      >
+                        {label}
+                        <span className={cn("font-mono text-[12px]", bcat === id ? "text-white/60" : "text-muted")}>{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div role="group" aria-label="סינון לפי סוג" className="flex gap-1 rounded-full bg-paper p-1">
+                  {TYPES.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={rtype === t}
+                      onClick={() => {
+                        setRtype(t);
+                        setRLimit(REST_STEP);
+                      }}
+                      className={cn(
+                        "flex h-11 cursor-pointer items-center gap-2 rounded-full border-none px-3.5 text-[15px] transition-all duration-[250ms]",
+                        rtype === t ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
+                      )}
+                    >
+                      <span className={cn("h-2 w-2 rounded-full", t === "הכל" ? (rtype === t ? "bg-white" : "bg-ink") : TYPE_DOT[t])} />
+                      {t}
                     </button>
                   ))}
                 </div>
-              )}
+              </div>
               {shownRests.length ? (
                 <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
                   {shownRests.slice(0, rLimit).map((r) => (
@@ -275,7 +328,7 @@ export function CountryPage({ d }: { d: Destination }) {
                   ))}
                 </div>
               ) : (
-                <Empty title="אין מסעדות בסינון הזה">נסו עיר אחרת או סוג אחר.</Empty>
+                <Empty title="אין מסעדות בסינון הזה">נסו סוג אחר, או בחרו אזור אחר למעלה.</Empty>
               )}
               {shownRests.length > rLimit && (
                 <div className="mt-[clamp(28px,3vw,48px)] flex justify-center">
@@ -285,6 +338,13 @@ export function CountryPage({ d }: { d: Destination }) {
                 </div>
               )}
             </>
+          ) : rests.length > 0 ? (
+            <Empty title={`עוד אין מסעדות ב${city} ברשימה`}>
+              יש מסעדות במקומות אחרים ב{d.name}.{" "}
+              <button type="button" onClick={() => setCity("הכל")} className="cursor-pointer border-none bg-transparent p-0 text-base text-blue underline underline-offset-4">
+                להצגת כל {d.name}
+              </button>
+            </Empty>
           ) : (
             <Empty title={`עוד אין מסעדות ב${d.name} ברשימה`}>
               המדריך ל{d.name} בהכנה. נוסעים לשם? <SiteLink to="/qa" className="text-blue underline underline-offset-4">שלחו שאלה לרב</SiteLink> ונבדוק עבורכם מה כשר ביעד, או{" "}
@@ -327,6 +387,7 @@ export function CountryPage({ d }: { d: Destination }) {
 
           {products.length > 0 ? (
             <>
+              {city !== "הכל" && <p className="mb-0 mt-5 text-[15px] text-muted">המוצרים ברשימה נמכרים בכל {d.name}, וגם ב{city}.</p>}
               {GENERAL_NOTE[d.name] && <p className="mb-0 mt-5 max-w-[720px] rounded-[16px] bg-tint px-4 py-3 text-[15px] leading-[1.6] text-ink">{GENERAL_NOTE[d.name]}</p>}
               <div role="group" aria-label="סינון לפי קטגוריה" className="-mx-[calc(20px-2.5vw)] mt-5 flex gap-2 overflow-x-auto px-[calc(20px-2.5vw)] pb-1 cmp:mx-0 cmp:flex-wrap cmp:px-0">
                 {chainF && (
@@ -387,12 +448,16 @@ export function CountryPage({ d }: { d: Destination }) {
           {chains.length > 0 ? (
             <>
               <p className="mb-0 mt-5 max-w-[620px] text-[clamp(16px,1.2vw,19px)] leading-[1.6] text-muted [text-wrap:pretty]">
-                רשתות הסופר ב{d.name} שבהן נמכרים מוצרים מהרשימה הכשרה. בחרו עיר כדי לראות את הסניפים הקרובים.
+                {area?.at
+                  ? areaChains.length
+                    ? `רשתות הסופר עם סניפים ב${city} ובסביבה, שבהן נמכרים מוצרים מהרשימה הכשרה.`
+                    : `לא מצאנו סניפים של הרשתות ב${city}. אפשר ללחוץ "קרוב אליי" או לבחור את כל ${d.name} למעלה.`
+                  : `רשתות הסופר ב${d.name} שבהן נמכרים מוצרים מהרשימה הכשרה. בחרו עיר כדי לראות את הסניפים הקרובים.`}
               </p>
               <div className="mt-[clamp(20px,2.4vw,36px)] grid gap-[clamp(14px,1.6vw,24px)] dsk:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
                 {/* Chains */}
                 <div className="grid content-start gap-[clamp(14px,1.6vw,24px)]">
-                  {chains.map((c) => {
+                  {areaChains.map((c) => {
                     const n = products.filter((p) => sellsAt(p, c)).length;
                     const total = BRANCHES.filter(([id]) => id === c.id).length;
                     return (
@@ -443,7 +508,7 @@ export function CountryPage({ d }: { d: Destination }) {
                       קרוב אליי
                     </button>
                   </div>
-                  {towns.length > 0 && (
+                  {towns.length > 0 && !area?.at && (
                     <div role="group" aria-label="בחירת עיר" className="mt-4 flex flex-wrap gap-2">
                       {towns.map((t) => {
                         const on = geo.status !== "done" && town === t.name;
