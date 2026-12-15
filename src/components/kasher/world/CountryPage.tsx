@@ -437,7 +437,7 @@ export function CountryPage({ d }: { d: Destination }) {
                 ))}
               </div>
               {shownProducts.length ? (
-                <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-2 gap-[clamp(10px,1.4vw,22px)] cmp:mx-0 cmp:grid-cols-3 dsk:grid-cols-6">
+                <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-1 gap-[clamp(10px,1.4vw,22px)] cmp:mx-0 cmp:grid-cols-2 dsk:grid-cols-3">
                   {shownProducts.slice(0, pLimit).map((p) => (
                     <ProductCard key={p.id} p={p} />
                   ))}
