@@ -124,3 +124,16 @@ begin
 end $$;
 revoke all on function public.grant_admin(text, text) from public, anon;
 grant execute on function public.grant_admin(text, text) to authenticated;
+
+-- ───────────── Table privileges ─────────────
+-- New Supabase projects don't grant these by default; the policies above still decide which rows.
+grant usage on schema public to anon, authenticated;
+grant select on public.content to anon, authenticated;
+grant insert, update, delete on public.content to authenticated;
+grant insert on public.requests to anon, authenticated;
+grant select, update, delete on public.requests to authenticated;
+grant select, insert, update, delete on public.admins to authenticated;
+grant select, insert on public.activity_log to authenticated;
+grant usage on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_owner() to anon, authenticated;
