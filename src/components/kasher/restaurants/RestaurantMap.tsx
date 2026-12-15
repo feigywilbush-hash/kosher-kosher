@@ -25,10 +25,9 @@ export function RestaurantMap({ r, className }: { r: Restaurant; className?: str
     import("leaflet").then(({ default: L }) => {
       if (dead || !box.current) return;
       map = L.map(box.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true }).setView([here.lat, here.lon], here.approx ? 14 : 16);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        subdomains: "abcd",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       map.once("click focus", () => map?.scrollWheelZoom.enable());
 
