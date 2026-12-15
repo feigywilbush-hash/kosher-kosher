@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Inbox, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { byId, COLLECTIONS, getPath, labelOf, type Collection, type CollectionId } from "./schema";
-import { titleOf } from "./store";
+import { seed, titleOf } from "./store";
 import { useAdmin } from "./context";
 import { ItemEditor } from "./ItemEditor";
 import { KINDS, STATUS_LABEL, type RequestStatus, type SiteRequest } from "./requests";
@@ -333,8 +333,9 @@ function ImportCard() {
   const { store, data, refresh, toast } = useAdmin();
   const [busy, setBusy] = useState(false);
   const loaded = COLLECTIONS.every((c) => data[c.id]);
-  const empty = loaded && COLLECTIONS.every((c) => !data[c.id]!.length);
-  if (!store.importAll || !empty) return null;
+  // Lists that are still empty in the database but have content in the site's code.
+  const missing = loaded ? COLLECTIONS.filter((c) => !data[c.id]!.length && seed(c.id).length) : [];
+  if (!store.importAll || !missing.length) return null;
   const run = async () => {
     setBusy(true);
     try {
@@ -350,8 +351,8 @@ function ImportCard() {
   return (
     <Card className="flex flex-wrap items-center gap-4 border-blue/30 bg-dairy-bg p-6">
       <div className="min-w-[240px] flex-1">
-        <h2 className="m-0 text-lg font-bold">מסד הנתונים עוד ריק</h2>
-        <p className="mb-0 mt-1 text-[15px] text-muted">לחיצה אחת מעבירה את כל התוכן שיש היום באתר (מסעדות, מוצרים, שאלות, רבנים…) לניהול.</p>
+        <h2 className="m-0 text-lg font-bold">יש תוכן מהאתר שעוד לא הועבר לניהול</h2>
+        <p className="mb-0 mt-1 text-[15px] text-muted">{missing.map((c) => c.label).join(", ")}. לחיצה אחת מעבירה אותו. מה שכבר הוספת בניהול נשאר.</p>
       </div>
       <Btn variant="primary" className="h-11 px-6" onClick={run} disabled={busy}>
         {busy ? "מעביר…" : "העברת התוכן הקיים"}
