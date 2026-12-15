@@ -8,7 +8,8 @@ export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "
  * nameKey: the form field that holds the visitor's own name.
  */
 export async function sendRequest(kind: RequestKind, form: HTMLFormElement, nameKey: string) {
-  if (!supabase) return; // Not connected yet (local preview): behave as before.
+  // Without a database connection nothing can be sent, so the form shows its error instead of "received".
+  if (!supabase) throw new Error("not connected");
   const fd = new FormData(form);
   const data: Record<string, string> = {};
   const files: File[] = [];

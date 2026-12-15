@@ -1,9 +1,10 @@
-import { Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { SiteShell } from "@/components/kasher/SiteShell";
 import { CountryPage } from "@/components/kasher/world/CountryPage";
 import { findDestination } from "@/components/kasher/world/paths";
 import type { Destination } from "@/data/destinations";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 /** Keyed per country, so the intro motion replays when moving between countries. */
 function Country({ d }: { d: Destination }) {
@@ -11,16 +12,41 @@ function Country({ d }: { d: Destination }) {
   return <CountryPage d={d} />;
 }
 
+/** An unknown country code says so (instead of silently jumping to the list), with a way back. */
+function CountryNotFound() {
+  useKasherMotion();
+  return (
+    <section className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
+      <div className="bg-white px-[clamp(20px,4.6vw,80px)] py-[clamp(64px,9vw,140px)] text-center cmp:rounded-[32px]">
+        <h1 className="m-0 font-display text-[clamp(48px,6vw,96px)] font-normal leading-[.95]">
+          <span className="block overflow-hidden pb-[.06em]">
+            <span data-line className="block">
+              היעד <span className="text-blue">לא נמצא</span>
+            </span>
+          </span>
+        </h1>
+        <p data-hero-in="100" className="mx-auto mb-0 mt-5 max-w-[460px] text-lg leading-[1.6] text-muted">
+          ייתכן שהקישור שגוי. כל היעדים שבהשגחת הוועד מופיעים ברשימה.
+        </p>
+        <Link
+          data-hero-in="200"
+          to="/world"
+          className="mt-8 inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-[26px] text-base text-white hover:bg-blue hover:text-white"
+        >
+          לכל היעדים <span aria-hidden="true">←</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 const CountryRoute = () => {
   const { code } = useParams();
   const d = findDestination(code);
-  // An unknown code goes back to the list of destinations.
-  if (!d) return <Navigate to="/world" replace />;
+  usePageTitle(d ? `כשרות ב${d.name}` : "היעד לא נמצא", { noindex: !d });
   return (
     <SiteShell>
-      <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">
-        <Country key={d.code} d={d} />
-      </div>
+      <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">{d ? <Country key={d.code} d={d} /> : <CountryNotFound />}</div>
     </SiteShell>
   );
 };
