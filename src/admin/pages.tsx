@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Inbox, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { byId, COLLECTIONS, getPath, labelOf, type Collection, type CollectionId } from "./schema";
-import { titleOf } from "./store";
+import { seed, titleOf } from "./store";
 import { useAdmin } from "./context";
 import { ItemEditor } from "./ItemEditor";
 import { KINDS, STATUS_LABEL, type RequestStatus, type SiteRequest } from "./requests";
@@ -13,58 +13,130 @@ const fieldOf = (c: Collection, key: string) => c.sections.flatMap((s) => s.fiel
 
 /* ───────────── Content list ───────────── */
 
+/** The values of one field on an item, as strings (arrays give several; yes/no fields give "כן"/"לא"). */
+function filterValues(col: Collection, key: string, x: Record<string, unknown>): string[] {
+  const f = fieldOf(col, key);
+  const v = getPath(x, key);
+  if (f?.type === "bool") return [v ? "כן" : "לא"];
+  if (Array.isArray(v)) return v.map(String).filter(Boolean);
+  return v == null || v === "" ? [] : [String(v)];
+}
+
 export function CollectionPage() {
   const { cid = "" } = useParams();
   const col = byId(cid);
   const { data } = useAdmin();
   const nav = useNavigate();
-  const [q, setQ] = useState("");
-  const [country, setCountry] = useState("");
+  // Search, filters and sort live in the address, so "back" from an item returns to the same view.
+  const [params, setParams] = useSearchParams();
+  const q = params.get("q") ?? "";
+  const sort = params.get("sort") ?? "";
+  const active = Object.fromEntries([...params.entries()].filter(([k]) => k.startsWith("f.")).map(([k, v]) => [k.slice(2), v]));
+  const setParam = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    if (v) next.set(k, v);
+    else next.delete(k);
+    setParams(next, { replace: true });
+  };
   const items = data[col?.id as CollectionId];
 
-  const countries = useMemo(() => [...new Set((items ?? []).map((x) => x.country as string).filter(Boolean))].sort(), [items]);
+  // Each filter's choices, with how many items have them.
+  const filters = useMemo(() => {
+    if (!col || !items) return [];
+    return (col.filters ?? [])
+      .map((key) => {
+        const f = fieldOf(col, key);
+        const counts = new Map<string, number>();
+        // Count within the other active filters, so e.g. the cities follow the chosen country.
+        items
+          .filter((x) => Object.entries(active).every(([k, v]) => k === key || filterValues(col, k, x).includes(v)))
+          .forEach((x) => filterValues(col, key, x).forEach((v) => counts.set(v, (counts.get(v) ?? 0) + 1)));
+        const options = [...counts.entries()]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "he"))
+          .map(([value, n]) => ({ value, n, label: f && f.type === "select" ? labelOf(f, value) : value }));
+        return { key, label: f?.label ?? key, options };
+      })
+      .filter((f) => f.options.length > 1 || active[f.key]);
+  }, [col, items, active]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const shown = useMemo(() => {
+    if (!col) return [];
     const t = q.trim().toLowerCase();
-    return (items ?? []).filter(
-      (x) => (!country || x.country === country) && (!t || JSON.stringify(x).toLowerCase().includes(t)),
+    const list = (items ?? []).filter(
+      (x) =>
+        Object.entries(active).every(([k, v]) => filterValues(col, k, x).includes(v)) &&
+        (!t || JSON.stringify(x).toLowerCase().includes(t)),
     );
-  }, [items, q, country]);
+    if (sort === "az") return [...list].sort((a, b) => titleOf(col.id, a).localeCompare(titleOf(col.id, b), "he"));
+    return list;
+  }, [col, items, q, sort, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!col) return <p>אין סוג תוכן כזה.</p>;
+  const anyFilter = Object.keys(active).length > 0 || !!q;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 font-display text-[40px] font-normal leading-none">{col.label}</h1>
-          <p className="mb-0 mt-2 text-sm text-muted">{items ? `${items.length} פריטים` : "טוען…"}</p>
+          <p className="mb-0 mt-2 text-sm text-muted">
+            {!items ? "טוען…" : anyFilter ? `מוצגים ${shown.length} מתוך ${items.length}` : `${items.length} פריטים`}
+          </p>
         </div>
         <Btn variant="primary" className="h-11 px-5" onClick={() => nav(`/admin/c/${col.id}/new`)}>
           <Plus size={16} /> הוספת {col.single}
         </Btn>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <label className="relative min-w-[240px] flex-1">
-          <span className="sr-only">חיפוש</span>
-          <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש בכל השדות" className={cn(inputCls, "ps-10")} />
-        </label>
-        {countries.length > 1 && (
+      <Card className="flex flex-col gap-3 p-3">
+        <div className="flex flex-wrap gap-3">
+          <label className="relative min-w-[240px] flex-1">
+            <span className="sr-only">חיפוש</span>
+            <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input value={q} onChange={(e) => setParam("q", e.target.value)} placeholder="חיפוש בכל השדות" className={cn(inputCls, "ps-10")} />
+          </label>
           <label>
-            <span className="sr-only">מדינה</span>
-            <select value={country} onChange={(e) => setCountry(e.target.value)} className={cn(inputCls, "w-auto cursor-pointer")}>
-              <option value="">כל המדינות</option>
-              {countries.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
+            <span className="sr-only">מיון</span>
+            <select value={sort} onChange={(e) => setParam("sort", e.target.value)} className={cn(inputCls, "w-auto cursor-pointer")}>
+              <option value="">הסדר באתר</option>
+              <option value="az">לפי שם (א-ת)</option>
             </select>
           </label>
+        </div>
+        {filters.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {filters.map((f) => {
+              const on = active[f.key];
+              return (
+                <label key={f.key} className={cn("relative inline-flex h-10 items-center rounded-full border-[1.5px] ps-4 pe-9 text-sm transition-colors", on ? "border-blue bg-blue text-white" : "border-ink/[.14] bg-white text-ink hover:border-ink/35")}>
+                  <span className={cn("whitespace-nowrap", on ? "font-bold" : "text-muted")}>{f.label}:</span>
+                  <select
+                    value={on ?? ""}
+                    onChange={(e) => setParam(`f.${f.key}`, e.target.value)}
+                    className={cn("max-w-[200px] cursor-pointer appearance-none truncate border-0 bg-transparent ps-1.5 text-sm outline-none", on ? "font-bold text-white" : "text-ink")}
+                  >
+                    <option value="" className="text-ink">הכל</option>
+                    {f.options.map((o) => (
+                      <option key={o.value} value={o.value} className="text-ink">
+                        {o.label} ({o.n})
+                      </option>
+                    ))}
+                  </select>
+                  <span aria-hidden="true" className="pointer-events-none absolute end-3.5 text-xs">▾</span>
+                </label>
+              );
+            })}
+            {anyFilter && (
+              <Btn variant="quiet" onClick={() => setParams(new URLSearchParams(sort ? { sort } : {}), { replace: true })}>
+                ניקוי הסינון
+              </Btn>
+            )}
+          </div>
         )}
-      </div>
+      </Card>
 
       <Card className="overflow-hidden">
-        {items && !shown.length && <p className="m-0 p-8 text-center text-muted">{items.length ? "לא נמצאו תוצאות" : `עוד אין כאן ${col.label}. לחצו על "הוספת ${col.single}".`}</p>}
+        {items && !shown.length && <p className="m-0 p-8 text-center text-muted">{items.length ? "אין פריטים שמתאימים לסינון" : `עוד אין כאן ${col.label}. לחצו על "הוספת ${col.single}".`}</p>}
         <ul className="m-0 list-none p-0">
           {shown.map((x) => {
             const sub = col.subKeys
@@ -104,7 +176,9 @@ export function EditPage() {
   const col = byId(cid);
   const nav = useNavigate();
   if (!col) return <p>אין סוג תוכן כזה.</p>;
-  return <ItemEditor key={iid} col={col} id={iid === "new" ? undefined : decodeURIComponent(iid)} onDone={() => nav(`/admin/c/${col.id}`)} />;
+  // Back to the list as it was (search and filters are in its address).
+  const back = () => (window.history.state?.idx > 0 ? nav(-1) : nav(`/admin/c/${col.id}`));
+  return <ItemEditor key={iid} col={col} id={iid === "new" ? undefined : decodeURIComponent(iid)} onDone={back} />;
 }
 
 /* ───────────── Requests ───────────── */
@@ -333,8 +407,9 @@ function ImportCard() {
   const { store, data, refresh, toast } = useAdmin();
   const [busy, setBusy] = useState(false);
   const loaded = COLLECTIONS.every((c) => data[c.id]);
-  const empty = loaded && COLLECTIONS.every((c) => !data[c.id]!.length);
-  if (!store.importAll || !empty) return null;
+  // Lists that are still empty in the database but have content in the site's code.
+  const missing = loaded ? COLLECTIONS.filter((c) => !data[c.id]!.length && seed(c.id).length) : [];
+  if (!store.importAll || !missing.length) return null;
   const run = async () => {
     setBusy(true);
     try {
@@ -350,8 +425,8 @@ function ImportCard() {
   return (
     <Card className="flex flex-wrap items-center gap-4 border-blue/30 bg-dairy-bg p-6">
       <div className="min-w-[240px] flex-1">
-        <h2 className="m-0 text-lg font-bold">מסד הנתונים עוד ריק</h2>
-        <p className="mb-0 mt-1 text-[15px] text-muted">לחיצה אחת מעבירה את כל התוכן שיש היום באתר (מסעדות, מוצרים, שאלות, רבנים…) לניהול.</p>
+        <h2 className="m-0 text-lg font-bold">יש תוכן מהאתר שעוד לא הועבר לניהול</h2>
+        <p className="mb-0 mt-1 text-[15px] text-muted">{missing.map((c) => c.label).join(", ")}. לחיצה אחת מעבירה אותו. מה שכבר הוספת בניהול נשאר.</p>
       </div>
       <Btn variant="primary" className="h-11 px-6" onClick={run} disabled={busy}>
         {busy ? "מעביר…" : "העברת התוכן הקיים"}

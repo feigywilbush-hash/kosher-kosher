@@ -36,6 +36,8 @@ export type Collection = {
   /** Image key shown as a thumbnail in the list, if any. */
   thumbKey?: string;
   sections: Section[];
+  /** Fields offered as filters above the list, in this order. */
+  filters?: string[];
   /** Values a new item starts with. */
   blank: () => Record<string, unknown>;
 };
@@ -58,6 +60,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 export const COLLECTIONS: Collection[] = [
   {
     id: "restaurants",
+    filters: ["country", "city", "category", "type", "level", "status", "authority", "mashgiach"],
     label: "מסעדות ועסקים",
     single: "עסק",
     titleKey: "name",
@@ -132,6 +135,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "hotels",
+    filters: ["country", "city", "kosherScope", "level", "authority"],
     label: "מלונות",
     single: "מלון",
     titleKey: "name",
@@ -176,6 +180,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "products",
+    filters: ["country", "category", "kosherType", "level", "passover", "stores"],
     label: "מוצרים",
     single: "מוצר",
     titleKey: "name",
@@ -215,6 +220,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "updates",
+    filters: ["kind", "business.country", "business.type"],
     label: "עדכוני כשרות",
     single: "עדכון",
     titleKey: "business.name",
@@ -245,6 +251,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "qa",
+    filters: ["topic", "pending", "reviewer"],
     label: "שאלות ותשובות",
     single: "שאלה",
     titleKey: "q",
@@ -268,6 +275,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "rabbis",
+    filters: ["group", "countries"],
     label: "רבנים ומשגיחים",
     single: "רב",
     titleKey: "name",
@@ -313,6 +321,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "supermarkets",
+    filters: ["country"],
     label: "סופרמרקטים",
     single: "רשת",
     titleKey: "name",
@@ -335,6 +344,7 @@ export const COLLECTIONS: Collection[] = [
   },
   {
     id: "mashgichim",
+    filters: ["active", "countries", "cities", "rabbi"],
     label: "משגיחי כשרות",
     single: "משגיח",
     titleKey: "name",
