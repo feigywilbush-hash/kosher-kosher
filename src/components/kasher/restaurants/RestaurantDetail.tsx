@@ -21,12 +21,12 @@ const isPast = (iso: string) => {
   return !isNaN(+d) && d.getTime() < Date.now() - 864e5;
 };
 
-type Action = { href: string; label: string; Icon: typeof MapPin; primary?: boolean; ltr?: boolean };
+type Action = { href: string; label: string; Icon: typeof MapPin; primary?: boolean; ltr?: boolean; brand?: string };
 const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
     r.whatsapp && { href: r.whatsapp, label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
-    r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag },
+    r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag, brand: "border-[#009DE0] bg-[#009DE0] text-white hover:border-[#0089C4] hover:bg-[#0089C4] hover:text-white" },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];
@@ -81,7 +81,11 @@ function ActionLink({ a, className }: { a: Action; className?: string }) {
       rel="noopener noreferrer"
       className={cn(
         "inline-flex h-[52px] items-center justify-center gap-2.5 rounded-full px-[22px] text-base font-bold transition-[background,color,border-color] duration-[250ms]",
-        a.primary ? "bg-accent text-white hover:bg-accent-hover hover:text-white" : "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white",
+        a.primary
+          ? "bg-accent text-white hover:bg-accent-hover hover:text-white"
+          : a.brand
+            ? cn("border-[1.5px]", a.brand)
+            : "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white",
         className,
       )}
     >
@@ -116,9 +120,9 @@ function ShareButton({ r }: { r: Restaurant }) {
     <button
       type="button"
       onClick={share}
-      className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-ink/20 bg-transparent px-[22px] text-base font-normal text-ink transition-[border-color,color] duration-[250ms] hover:border-ink"
+      className="inline-flex h-[52px] cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#25D366] bg-[#25D366] px-[22px] text-base font-bold text-white transition-[background,border-color] duration-[250ms] hover:border-[#1EBE5A] hover:bg-[#1EBE5A]"
     >
-      {copied ? <Check size={18} strokeWidth={2} aria-hidden="true" className="text-blue" /> : <Share2 size={18} strokeWidth={2} aria-hidden="true" />}
+      {copied ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <Share2 size={18} strokeWidth={2} aria-hidden="true" />}
       <span aria-live="polite">{copied ? "הקישור הועתק" : "שיתוף"}</span>
     </button>
   );

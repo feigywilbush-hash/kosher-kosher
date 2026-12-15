@@ -74,8 +74,8 @@ export const NAV = [
   { label: "מסעדות כשרות", href: "/restaurants" },
   { label: "כשרות בעולם", href: "/world" },
   { label: "עדכוני כשרות", href: "/updates" },
-  { label: "שאלות ותשובות", href: "/qa" },
   { label: "רבני כשר כשר", href: "/rabbis" },
+  { label: "שאלות ותשובות", href: "/qa" },
 ];
 
 export const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
