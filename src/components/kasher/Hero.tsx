@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { HERO_COUNTRIES as COUNTRIES, DISHES, EASE_IO, TYPE_C, TYPE_DOT, asset } from "./data";
@@ -178,15 +180,15 @@ export function Hero() {
             <h1 className="max-[1210px]:order-1 mb-0 mt-0 cmp:mt-[clamp(20px,2.2vw,30px)] text-center font-display font-normal text-ink cmp:text-start">
               <span className="block overflow-hidden pb-[.06em] pt-[.08em] text-[clamp(72px,20vw,80px)] cmp:text-[clamp(63px,6.95vw,125px)] leading-[.9] tracking-[-.01em]">
                 <span data-line="0" className="inline-block">
-                  כשר <span className="text-blue">כשר.</span>
+                  <Accent text={pageText("home", "heroTop")} />
                 </span>
               </span>
               <span className="block overflow-hidden pb-[.1em] pt-[.06em] text-[clamp(46px,13vw,60px)] cmp:text-[clamp(63px,6.95vw,125px)] leading-[.94] tracking-[-.01em] [text-wrap:balance]">
-                <span data-line="1" className="inline-block">הבית שלכם לכשרות בעולם, מבית ועד רבני אירופה</span>
+                <span data-line="1" className="inline-block">{pageText("home", "heroTitle")}</span>
               </span>
             </h1>
             <p data-hero-in="250" className="max-[1210px]:order-3 mb-0 mt-[clamp(20px,2.2vw,30px)] max-[1210px]:mt-0 max-w-[500px] text-center text-[clamp(17px,1.3vw,20px)] cmp:text-start leading-[1.65] text-muted [text-wrap:pretty]">
-              מסעדות בהשגחה, מוצרים מאושרים ורב אחראי שזמין לכם, בארץ ובעשרות יעדים בעולם. בודקים לפני שיוצאים, אוכלים בראש שקט כשמגיעים.
+              <Lines text={pageText("home", "heroText")} />
             </p>
 
             <div data-hero-in="400" className="hidden max-[1210px]:order-4 cmp:block mt-[clamp(24px,2.6vw,38px)] max-[1210px]:mt-0 w-full max-w-[600px]">
@@ -290,7 +292,7 @@ export function Hero() {
                         aria-label={DISHES[c.code].dish}
                         className="absolute inset-[-6%] h-[112%] w-[112%] bg-cover bg-center"
                         style={{
-                          backgroundImage: `url(${DISHES[c.code].src})`,
+                          backgroundImage: `url("${asset(pageText("home", `dish${c.code}`) || DISHES[c.code].src).replace(/"/g, "%22")}")`,
                           opacity: on ? 1 : 0,
                           transform: on ? "rotate(0deg) scale(1)" : "rotate(-28deg) scale(1.08)",
                           transition: "opacity .9s ease, transform 1.4s cubic-bezier(.16,1,.3,1)",

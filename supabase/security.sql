@@ -83,3 +83,8 @@ grant execute on function public.mashgiach_restaurants() to authenticated;
 grant execute on function public.mashgiach_owns(text) to authenticated;
 grant execute on function public.mashgiach_post_update(text, text, date, jsonb, jsonb) to authenticated;
 grant execute on function public.mashgiach_delete_update(text) to authenticated;
+
+-- ───────────── General messages from the site's contact form ─────────────
+alter table public.requests drop constraint if exists requests_kind_check;
+alter table public.requests add constraint requests_kind_check
+  check (kind in ('restaurant', 'hotel', 'supermarket', 'product', 'question', 'report', 'contact', 'message'));

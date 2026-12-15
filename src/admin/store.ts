@@ -67,6 +67,7 @@ export function seed(c: CollectionId): Item[] {
     case "qa": return clone(QA) as Item[];
     case "supermarkets": return clone(SUPERMARKETS) as Item[];
     case "mashgichim": return [];
+    case "pages": return [];
     case "rabbis":
       return clone([{ ...PRESIDENT, president: true }, ...RABBIS]).map((r) => ({
         ...r,
@@ -137,4 +138,5 @@ export class DraftStore implements ContentStore {
   }
 }
 
-export const titleOf = (c: CollectionId, item: Item) => String(getPath(item, byId(c)?.titleKey ?? "id") ?? "");
+export const titleOf = (c: CollectionId, item: Item) =>
+  c === "pages" ? `עמוד: ${String(item.pageLabel ?? item.id)}` : String(getPath(item, byId(c)?.titleKey ?? "id") ?? "");

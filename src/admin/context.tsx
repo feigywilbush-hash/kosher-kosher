@@ -23,7 +23,7 @@ export function AdminProvider({ store, children }: { store: ContentStore; childr
   const refresh = useCallback(
     async (c?: CollectionId | "requests") => {
       if (!c || c === "requests") setRequests(await store.requests());
-      const ids = c ? (c === "requests" ? [] : [c]) : COLLECTIONS.map((x) => x.id);
+      const ids: CollectionId[] = c ? (c === "requests" ? [] : [c]) : [...COLLECTIONS.map((x) => x.id), "pages"];
       const loaded = await Promise.all(ids.map(async (id) => [id, await store.load(id)] as const));
       setData((d) => ({ ...d, ...Object.fromEntries(loaded) }));
     },

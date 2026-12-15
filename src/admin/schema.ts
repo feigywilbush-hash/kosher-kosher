@@ -42,7 +42,7 @@ export type Collection = {
   blank: () => Record<string, unknown>;
 };
 
-export type CollectionId = "restaurants" | "hotels" | "products" | "updates" | "qa" | "rabbis" | "supermarkets" | "mashgichim";
+export type CollectionId = "restaurants" | "hotels" | "products" | "updates" | "qa" | "rabbis" | "supermarkets" | "mashgichim" | "pages";
 
 const opts = (xs: readonly string[]): Option[] => xs.map((x) => ({ value: x, label: x }));
 

@@ -14,6 +14,7 @@ import { QA } from "@/data/qa";
 import { ALL_RABBIS, PRESIDENT, RABBIS } from "@/data/rabbis";
 import { RESTAURANT_GEO } from "@/data/restaurant-geo";
 import { SUPERMARKETS } from "@/data/supermarkets";
+import { PAGE_OVERRIDES } from "@/data/pages";
 
 type Row = { collection: string; id: string; data: Record<string, unknown> };
 const CACHE = "kk-content-v1";
@@ -45,6 +46,7 @@ function apply(rows: Row[]) {
   if (by.updates) replace(KASHRUT_UPDATES, by.updates);
   if (by.qa?.length) replace(QA, by.qa);
   if (by.supermarkets?.length) replace(SUPERMARKETS, by.supermarkets);
+  for (const pg of by.pages ?? []) PAGE_OVERRIDES[pg.id as string] = pg;
   if (by.rabbis?.length) {
     const president = by.rabbis.find((r) => r.president === true);
     if (president) Object.assign(PRESIDENT, president);

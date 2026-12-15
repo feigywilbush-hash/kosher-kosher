@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { Loader2, LocateFixed, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RESTAURANTS, type Authority, type Restaurant } from "@/data/restaurants";
@@ -122,15 +124,13 @@ export function Directory() {
           <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
             <span className="block overflow-hidden pb-[.06em]">
               <span data-line className="block">
-                מסעדות <span className="text-blue">כשרות</span>
+                <PageTitle page="restaurants" />
               </span>
             </span>
           </h1>
           <div data-hero-in="100" className="w-[min(100%,420px)] dsk:mb-[calc(clamp(68px,11vw,196px)*0.107-11px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              מסעדות בכשרות ועד רבני אירופה ובהמלצתו.
-              <br />
-              סננו לפי יעד וסוג, ובדקו את פרטי ההשגחה לפני שמגיעים.
+              <Lines text={pageText("restaurants", "intro")} />
             </p>
           </div>
         </div>

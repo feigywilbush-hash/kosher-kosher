@@ -184,7 +184,7 @@ export function EditPage() {
 /* ───────────── Requests ───────────── */
 
 const STATUS_TONE: Record<RequestStatus, "blue" | "green" | "red" | "grey"> = { new: "blue", approved: "green", rejected: "red", handled: "grey" };
-const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || KINDS[r.kind]?.label || r.kind;
+const reqTitle = (r: SiteRequest) => r.data.name || r.data.question || r.data.restaurant || r.data.topic || KINDS[r.kind]?.label || r.kind;
 
 export function RequestsPage() {
   const { requests } = useAdmin();

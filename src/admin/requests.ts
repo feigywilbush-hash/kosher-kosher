@@ -4,7 +4,7 @@
  */
 import type { CollectionId } from "./schema";
 
-export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report" | "contact";
+export type RequestKind = "restaurant" | "hotel" | "supermarket" | "product" | "question" | "report" | "contact" | "message";
 export type RequestStatus = "new" | "approved" | "rejected" | "handled";
 
 export type SiteRequest = {
@@ -74,6 +74,10 @@ export const KINDS: Record<RequestKind, KindInfo> = {
     target: "qa",
     fields: { question: "השאלה", topic: "נושא" },
     toItem: (r) => ({ q: r.data.question, topic: r.data.topic, a: "", image: r.files?.[0] }),
+  },
+  message: {
+    label: "פנייה מהאתר",
+    fields: { topic: "נושא", message: "ההודעה" },
   },
   contact: {
     label: "פנייה למשגיח",

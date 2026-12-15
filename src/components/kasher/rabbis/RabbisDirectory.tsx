@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Lines, PageTitle } from "../PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { SiteLink } from "../SiteLink";
@@ -110,12 +112,12 @@ export function RabbisDirectory() {
             <h1 className="m-0 font-display text-[clamp(68px,11vw,196px)] font-normal leading-[.86]">
               <span className="block overflow-hidden pb-[.06em]">
                 <span data-line className="block">
-                  רבני <span className="text-blue">כשר כשר</span>
+                  <PageTitle page="rabbis" />
                 </span>
               </span>
             </h1>
             <p data-hero-in="0" className="mb-0 mt-3 text-[clamp(17px,1.3vw,20px)] text-muted">
-              ועד רבני אירופה שע״י תפארת ישראל
+              {pageText("rabbis", "intro")}
             </p>
           </div>
           <div data-hero-in="100" className="w-[min(100%,440px)]">

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { NAV, asset } from "./data";
 import { SiteLink } from "./SiteLink";
@@ -14,11 +17,11 @@ const FREQS = [
   { id: "monthly", label: "הוראת קבע" },
 ] as const;
 const CONTACTS = [
-  { k: "טלפון", v: "02-000-0000" },
-  { k: "וואטסאפ", v: "050-000-0000" },
-  { k: "דוא״ל", v: "info@example.co.il" },
-  { k: "כתובת", v: "כתובת המשרד, ירושלים" },
-  { k: "שעות פעילות", v: "א׳–ה׳ · 9:00–17:00" },
+  { k: "טלפון", f: "phone" },
+  { k: "וואטסאפ", f: "whatsapp" },
+  { k: "דוא״ל", f: "email" },
+  { k: "כתובת", f: "address" },
+  { k: "שעות פעילות", f: "hours" },
 ];
 const TOPICS = ["בירור כשרות של מוצר", "מסעדה או עסק", "הצטרפות להשגחה", "אחר"];
 const DOTS = `url(${asset("images/world-dots.svg")})`;
@@ -34,6 +37,7 @@ export function Footer() {
   const shown = isFree ? (custom && customNum > 0 ? customNum : null) : amount;
   const [freq, setFreq] = useState<(typeof FREQS)[number]["id"]>("once");
   const [sent, setSent] = useState(false);
+  const [sendErr, setSendErr] = useState("");
 
   return (
     <footer
@@ -50,8 +54,8 @@ export function Footer() {
         <div aria-hidden="true" className="pointer-events-none absolute aspect-square rounded-full border-2 border-white/[.18]" style={{ left: "-12%", top: "-40%", width: "min(70vw,760px)" }} />
         <div aria-hidden="true" className="pointer-events-none absolute aspect-square rounded-full border border-dashed border-white/[.22]" style={{ left: "-6%", top: "-28%", width: "min(56vw,600px)" }} />
         <div data-reveal="0" className="relative">
-          <h2 className="mb-0 mt-[18px] font-display text-[clamp(48px,6.4vw,112px)] font-normal leading-[.94] [text-wrap:balance]">שותפים לכשרות של כולם.</h2>
-          <p className="mb-0 mt-[22px] max-w-[500px] text-lg font-normal leading-[1.6]">התרומה מממנת משגיחים בשטח, את מאגר המוצרים הפתוח ואת המענה לשאלות, לכל מי שצריך.</p>
+          <h2 className="mb-0 mt-[18px] font-display text-[clamp(48px,6.4vw,112px)] font-normal leading-[.94] [text-wrap:balance]"><Accent text={pageText("footer", "donateTitle")} /></h2>
+          <p className="mb-0 mt-[22px] max-w-[500px] text-lg font-normal leading-[1.6]"><Lines text={pageText("footer", "donateText")} /></p>
         </div>
         <div data-reveal="150" className="relative rounded-[26px] bg-white p-[clamp(24px,2.6vw,36px)] text-ink">
           <div role="group" aria-label="תדירות" className="grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
@@ -143,28 +147,34 @@ export function Footer() {
         <div className="mx-auto flex max-w-[1480px] flex-wrap gap-[clamp(48px,6vw,104px)] px-[clamp(20px,4.6vw,80px)] pt-[clamp(64px,8vw,120px)]">
           <div className="min-w-0 flex-[1_1_480px]">
             <h2 className="m-0 font-display text-[clamp(44px,5vw,84px)] font-normal leading-[.95]">
-              יצירת <span className="text-sky">קשר</span>
+              <Accent text={pageText("footer", "contactTitle")} className="text-sky" />
             </h2>
-            <p className="mb-0 mt-4 text-lg leading-[1.6] text-mist">שאלה, בירור כשרות או הצטרפות להשגחה. נחזור אליכם.</p>
+            <p className="mb-0 mt-4 text-lg leading-[1.6] text-mist"><Lines text={pageText("footer", "contactText")} /></p>
             {!sent ? (
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
-                  setSent(true);
+                  setSendErr("");
+                  try {
+                    await sendRequest("message", e.currentTarget, "name");
+                    setSent(true);
+                  } catch {
+                    setSendErr(SEND_ERROR);
+                  }
                 }}
                 className="mt-9 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-x-7 gap-y-6"
               >
                 <div>
                   <label htmlFor="c-name" className={fieldLabel}>שם מלא</label>
-                  <input id="c-name" required autoComplete="name" className={field} />
+                  <input id="c-name" name="name" required autoComplete="name" className={field} />
                 </div>
                 <div>
                   <label htmlFor="c-phone" className={fieldLabel}>טלפון</label>
-                  <input id="c-phone" type="tel" required autoComplete="tel" className={cn(field, "text-right [direction:ltr]")} />
+                  <input id="c-phone" name="phone" type="tel" required autoComplete="tel" className={cn(field, "text-right [direction:ltr]")} />
                 </div>
                 <div className="col-span-full">
                   <label htmlFor="c-topic" className={fieldLabel}>נושא הפנייה</label>
-                  <select id="c-topic" className={field}>
+                  <select id="c-topic" name="topic" className={field}>
                     {TOPICS.map((t) => (
                       <option key={t} className="text-ink">{t}</option>
                     ))}
@@ -172,8 +182,13 @@ export function Footer() {
                 </div>
                 <div className="col-span-full">
                   <label htmlFor="c-msg" className={fieldLabel}>הודעה</label>
-                  <textarea id="c-msg" rows={3} className={cn(field, "h-auto resize-y py-3.5")} />
+                  <textarea id="c-msg" name="message" required rows={3} className={cn(field, "h-auto resize-y py-3.5")} />
                 </div>
+                {sendErr && (
+                  <p role="alert" className="col-span-full m-0 text-[15px] font-bold text-[#FFB4A6]">
+                    {sendErr}
+                  </p>
+                )}
                 <div className="col-span-full">
                   <button type="submit" className="inline-flex h-[60px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[34px] text-[17px] font-normal text-white hover:bg-accent-hover">
                     שליחה <span aria-hidden="true">←</span>
@@ -195,7 +210,7 @@ export function Footer() {
               {CONTACTS.map((c) => (
                 <div key={c.k} className="border-b border-paper/10 py-2.5">
                   <div className="text-xs text-mist">{c.k}</div>
-                  <div className="mt-1 text-[17px]">{c.v}</div>
+                  <div className="mt-1 text-[17px]">{pageText("footer", c.f)}</div>
                 </div>
               ))}
             </div>
@@ -212,10 +227,14 @@ export function Footer() {
             <div>
               <div aria-hidden="true" className="invisible mb-[18px] hidden font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none md:block">&nbsp;</div>
               <nav aria-label="מידע משפטי" className="flex flex-col gap-1">
-                {["הצהרת נגישות", "מדיניות פרטיות", "תקנון"].map((l) => (
-                  <a key={l} href="#contact" className="py-2 text-[17px] text-paper hover:text-sky">
+                {[
+                  { l: "הצהרת נגישות", to: "/accessibility" },
+                  { l: "מדיניות פרטיות", to: "/privacy" },
+                  { l: "תקנון", to: "/terms" },
+                ].map(({ l, to }) => (
+                  <SiteLink key={l} to={to} className="py-2 text-[17px] text-paper hover:text-sky">
                     {l}
-                  </a>
+                  </SiteLink>
                 ))}
               </nav>
             </div>

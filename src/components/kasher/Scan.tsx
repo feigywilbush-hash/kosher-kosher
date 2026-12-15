@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Accent, Lines } from "./PageText";
+import { pageText } from "@/data/pages";
 import { useNavigate } from "react-router-dom";
 
 const BarcodeScanner = lazy(() => import("./products/BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
@@ -61,10 +63,10 @@ export function Scan() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] items-center gap-[clamp(48px,6vw,104px)]">
         <div data-reveal="0">
           <h2 className="mb-0 mt-[18px] font-display text-[clamp(46px,5.6vw,98px)] font-normal leading-[.98] [text-wrap:balance]">
-            בדיקת מוצר בסריקת <span className="text-blue">ברקוד</span>
+            <Accent text={pageText("home", "scanTitle")} />
           </h2>
           <p className="mb-0 mt-[22px] max-w-[520px] text-lg leading-[1.65] text-muted [text-wrap:pretty]">
-            מקלידים או סורקים את הברקוד שעל האריזה, ומקבלים מיד את סטטוס הכשרות, סוג המוצר (בשרי, חלבי או פרווה) והגורם המשגיח.
+            <Lines text={pageText("home", "scanText")} />
           </p>
           <form onSubmit={onSubmit} className="mt-9 max-w-[560px]">
             <label htmlFor="barcode-in" className="mb-2.5 block text-sm font-bold">

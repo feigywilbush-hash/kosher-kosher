@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import { Building2, ClipboardList, KeyRound, Hotel, Inbox, LayoutDashboard, Menu, MessageCircleQuestion, Newspaper, Package, ShieldCheck, ShoppingCart, Users, X } from "lucide-react";
+import { Building2, ClipboardList, FileText, KeyRound, Hotel, Inbox, LayoutDashboard, Menu, MessageCircleQuestion, Newspaper, Package, ShieldCheck, ShoppingCart, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/kasher/LogoMark";
 import { AdminProvider, useAdmin } from "./context";
@@ -9,6 +9,7 @@ import { CollectionPage, Dashboard, EditPage, LogPage, RequestPage, RequestsPage
 import type { CollectionId } from "./schema";
 import { COLLECTIONS } from "./schema";
 import { Login } from "./Login";
+import { PageEdit, PagesList } from "./PagesAdmin";
 
 const ICONS: Record<CollectionId, typeof Hotel> = {
   restaurants: Building2,
@@ -19,6 +20,7 @@ const ICONS: Record<CollectionId, typeof Hotel> = {
   qa: MessageCircleQuestion,
   rabbis: Users,
   mashgichim: ShieldCheck,
+  pages: FileText,
 };
 
 const ORDER: CollectionId[] = ["restaurants", "hotels", "products", "supermarkets", "updates", "qa", "rabbis", "mashgichim"];
@@ -38,6 +40,9 @@ function Nav({ onNav }: { onNav: () => void }) {
         {newCount > 0 && <span className="ms-auto grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-white">{newCount}</span>}
       </NavLink>
       <p className="mb-1 mt-5 px-3 text-xs font-bold text-muted">תוכן האתר</p>
+      <NavLink to="/admin/pages" className={link} onClick={onNav}>
+        <FileText size={18} /> עמודים
+      </NavLink>
       {ORDER.map((id) => {
         const c = COLLECTIONS.find((x) => x.id === id)!;
         const Icon = ICONS[id];
@@ -105,6 +110,8 @@ function Shell() {
             <Route path="requests/:rid" element={<RequestPage />} />
             <Route path="c/:cid" element={<CollectionPage />} />
             <Route path="c/:cid/:iid" element={<EditPage />} />
+            <Route path="pages" element={<PagesList />} />
+            <Route path="pages/:pid" element={<PageEdit />} />
             <Route path="log" element={<LogPage />} />
             <Route path="users" element={<UsersPage />} />
           </Routes>

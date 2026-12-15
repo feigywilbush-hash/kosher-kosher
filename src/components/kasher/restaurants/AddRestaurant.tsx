@@ -1,4 +1,6 @@
 import { sendRequest, SEND_ERROR } from "@/lib/send-request";
+import { Accent, Lines } from "../PageText";
+import { pageText } from "@/data/pages";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { type KType } from "../data";
@@ -56,15 +58,16 @@ export function AddRestaurant() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-6 cmp:gap-[clamp(32px,5vw,88px)]">
         <div data-reveal="0" className="flex flex-col rounded-[32px] bg-navy px-5 py-9 cmp:rounded-none cmp:bg-transparent cmp:p-0 dsk:sticky dsk:top-28">
           <h1 className="m-0 font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
-            הצטרפות למערך <span className="text-sky">הכשרות</span>
+            <Accent text={pageText("join", "title")} className="text-sky" />
           </h1>
           <div className="mt-6 max-w-[480px] space-y-4 text-[clamp(17px,1.3vw,20px)] leading-[1.65] text-mist [text-wrap:pretty]">
-            <p className="m-0">
-              בעלי מסעדה? ועד רבני אירופה מזמין אתכם להגיש בקשה להצטרפות למערך הכשרות או לבחינת המסעדה והכשרות הקיימת לצורך קבלת המלצה והופעה באתר.
-            </p>
-            <p className="m-0">
-              מלאו את פרטי המסעדה, וצוות הוועד יבחן את הבקשה, יבדוק את פרטי הכשרות ויצור עמכם קשר להמשך התהליך.
-            </p>
+            {pageText("join", "intro")
+              .split(/\n\s*\n/)
+              .map((para, i) => (
+                <p key={i} className="m-0">
+                  <Lines text={para} />
+                </p>
+              ))}
           </div>
           <ol className="m-0 mt-[clamp(32px,3.6vw,56px)] list-none border-t border-paper/[.18] p-0">
             {STEPS.map((s) => (
