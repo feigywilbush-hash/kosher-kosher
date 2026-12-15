@@ -4,6 +4,7 @@ import { RESTAURANTS } from "@/data/restaurants";
 import { asset } from "../data";
 import { SiteLink } from "../SiteLink";
 import { restaurantPath } from "../restaurants/paths";
+import { TypeTag } from "../restaurants/tags";
 
 const iconBtn =
   "grid h-11 w-11 flex-none place-items-center rounded-full bg-white text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-white";
@@ -39,6 +40,7 @@ export function HotelCard({ h }: { h: Hotel }) {
           {h.level === "מהדרין" && " · מהדרין"}
         </div>
         <h3 className="mb-0 mt-2 font-body text-[22px] font-bold leading-[1.25] [text-wrap:balance]">{h.name}</h3>
+        {h.supervisor && <p className="mb-0 mt-2 text-[14px] leading-[1.5] text-muted">בכשרות {h.supervisor}</p>}
         {h.description && <p className="mb-0 mt-2 text-[15px] leading-[1.6] text-muted [text-wrap:pretty]">{h.description}</p>}
         {h.address && (
           <p className="mb-0 mt-2 flex items-start gap-1.5 text-[14px] text-muted" dir="auto">
@@ -55,7 +57,8 @@ export function HotelCard({ h }: { h: Hotel }) {
             ))}
           </div>
         )}
-        <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          {h.type && <TypeTag type={h.type} />}
           {h.website && (
             <a href={h.website} target="_blank" rel="noopener noreferrer" aria-label={`האתר של ${h.name}`} className={iconBtn}>
               <Globe size={18} aria-hidden="true" />
