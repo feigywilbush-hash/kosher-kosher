@@ -1,3 +1,4 @@
+import { sendRequest, SEND_ERROR } from "@/lib/send-request";
 import { useState, type FormEvent, type ReactNode } from "react";
 import type { Restaurant } from "@/data/restaurants";
 import { cn } from "@/lib/utils";
@@ -32,12 +33,23 @@ function Field({ id, label, required, className, children }: { id: string; label
 /** Kashrut report for one restaurant: its details come filled in, the visitor adds what they saw and how to reach them. */
 export function KashrutReport({ r }: { r: Restaurant }) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!e.currentTarget.reportValidity()) return;
-    // TODO: connect to the backend / email service that receives kashrut reports.
-    setSent(true);
+    setErr("");
+    setSending(true);
+    try {
+      await sendRequest("report", e.currentTarget, "reporter");
+      setSent(true);
+    } catch {
+      setErr(SEND_ERROR);
+      return;
+    } finally {
+      setSending(false);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -166,7 +178,8 @@ export function KashrutReport({ r }: { r: Restaurant }) {
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
                 <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">פרטי המדווח נשמרים אצל הוועד בלבד ולא מועברים למסעדה.</p>
-                <button type="submit" className="inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
+                {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}
+                <button type="submit" disabled={sending} className="disabled:opacity-60 inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
                   שליחת הדיווח <span aria-hidden="true">←</span>
                 </button>
               </div>

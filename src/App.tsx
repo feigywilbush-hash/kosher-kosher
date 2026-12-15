@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Index from "./pages/Index";
 import RestaurantsPage from "./pages/Restaurants";
@@ -11,8 +12,12 @@ import CountryRoute from "./pages/Country";
 import RabbiPage from "./pages/Rabbi";
 import KashrutUpdatesPage from "./pages/KashrutUpdates";
 import JoinPage from "./pages/Join";
+import SuggestPage from "./pages/Suggest";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
+
+/** The admin loads only for /admin, so it adds nothing to the public pages. */
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 const App = () => {
   useSmoothScroll();
@@ -31,6 +36,8 @@ const App = () => {
         <Route path="/world/:code" element={<CountryRoute />} />
         <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
+        <Route path="/suggest" element={<SuggestPage />} />
+        <Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
         <Route path="*" element={<Index />} />
       </Routes>
     </BrowserRouter>

@@ -370,10 +370,16 @@ export function CountryPage({ d }: { d: Destination }) {
                 <HotelCard key={h.id} h={h} />
               ))}
             </div>
+          ) : null}
+          {areaHotels.length > 0 ? (
+            <p className="mb-0 mt-6 text-[15px] text-muted">
+              מכירים מלון כשר שלא ברשימה?{" "}
+              <SiteLink to="/suggest?type=hotel" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>
+            </p>
           ) : (
             <Empty title={`עוד אין מלונות כשרים ב${city === "הכל" ? d.name : city} ברשימה`}>
               אנחנו מוסיפים מלונות עם מטבח כשר בפיקוח. מכירים מלון כזה?{" "}
-              <SiteLink to="/join" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>, או{" "}
+              <SiteLink to="/suggest?type=hotel" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>, או{" "}
               <SiteLink to="/qa" className="text-blue underline underline-offset-4">שאלו את הרב</SiteLink> לפני ההזמנה.
             </Empty>
           )}

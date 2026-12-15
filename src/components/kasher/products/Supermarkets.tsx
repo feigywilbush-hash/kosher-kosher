@@ -1,3 +1,4 @@
+import { SiteLink } from "../SiteLink";
 import { useMemo, useState } from "react";
 import { ChainLogo } from "./ChainLogo";
 import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation } from "lucide-react";
@@ -217,6 +218,10 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
             );
           })}
         </div>
+        <p className="mb-0 mt-8 text-[15px] text-muted">
+          מכירים רשת שמוכרת מוצרים מהרשימה?{" "}
+          <SiteLink to="/suggest?type=supermarket" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>
+        </p>
       </div>
     </section>
   );

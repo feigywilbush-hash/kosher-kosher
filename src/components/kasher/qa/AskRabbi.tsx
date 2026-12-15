@@ -1,3 +1,4 @@
+import { sendRequest, SEND_ERROR } from "@/lib/send-request";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { QA_TOPICS, type QaTopic } from "@/data/qa";
@@ -31,13 +32,24 @@ function AskForm({ prefill }: { prefill: AskPrefill }) {
   const uid = useId();
   const id = (k: string) => `${uid}-${k}`;
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [err, setErr] = useState("");
   const [text, setText] = useState(prefill.question ?? "");
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!e.currentTarget.reportValidity()) return;
-    // TODO: connect to the backend / email service that receives questions for the rabbis.
-    setSent(true);
+    setErr("");
+    setSending(true);
+    try {
+      await sendRequest("question", e.currentTarget, "name");
+      setSent(true);
+    } catch {
+      setErr(SEND_ERROR);
+      return;
+    } finally {
+      setSending(false);
+    }
   };
 
   if (sent)
@@ -116,7 +128,8 @@ function AskForm({ prefill }: { prefill: AskPrefill }) {
 
       <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
         <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">הפרטים ישמשו רק כדי לחזור אליכם עם תשובה.</p>
-        <button type="submit" className="inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
+        {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}
+        <button type="submit" disabled={sending} className="disabled:opacity-60 inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
           שליחה לרב <span aria-hidden="true">←</span>
         </button>
       </div>
