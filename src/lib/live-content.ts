@@ -5,6 +5,7 @@
  */
 import { supabase } from "./supabase";
 import { asset } from "@/components/kasher/data";
+import { cleanUrls } from "@/lib/safe-url";
 import { RESTAURANTS } from "@/data/restaurants";
 import { HOTELS } from "@/data/hotels";
 import { PRODUCTS } from "@/data/products";
@@ -30,7 +31,7 @@ const replace = <T,>(list: T[], items: unknown[]) => list.splice(0, list.length,
 
 function apply(rows: Row[]) {
   const by: Record<string, Record<string, unknown>[]> = {};
-  for (const r of rows) (by[r.collection] ??= []).push(fixMedia(r.data) as Record<string, unknown>);
+  for (const r of rows) (by[r.collection] ??= []).push(fixMedia(cleanUrls(r.data)) as Record<string, unknown>);
   // Only swap lists the admin has content for, so an empty table never blanks a page.
   if (by.restaurants?.length) {
     replace(RESTAURANTS, by.restaurants);

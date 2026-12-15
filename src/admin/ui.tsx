@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { safeUrl } from "@/lib/safe-url";
 import { cn } from "@/lib/utils";
 import { asset } from "@/components/kasher/data";
 
@@ -43,7 +44,7 @@ export function Badge({ tone = "grey", children }: { tone?: "grey" | "blue" | "r
 }
 
 /** Shows an image value: a data: URL, a full URL or a path under public/. */
-export const mediaSrc = (v: string) => (/^(data:|https?:|blob:)/.test(v) ? v : asset(v));
+export const mediaSrc = (v: string) => safeUrl(/^(data:|https?:|blob:)/.test(v) ? v : asset(v));
 
 export function Thumb({ src, className }: { src?: unknown; className?: string }) {
   return typeof src === "string" && src ? (

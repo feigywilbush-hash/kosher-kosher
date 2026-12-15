@@ -62,7 +62,7 @@ begin
       'business', coalesce(p_business, '{}'::jsonb),
       'publisher', (me->>'name') || ', משגיח כשרות',
       'images', coalesce(p_images, '[]'::jsonb),
-      'postedBy', lower(auth.jwt()->>'email')
+      'postedBy', me->>'id'
     )),
     -extract(epoch from now()), auth.jwt()->>'email'
   );
@@ -98,10 +98,11 @@ end $$;
 -- Removes a general notice the mashgiach posted himself.
 create or replace function public.mashgiach_delete_update(p_id text) returns void
 language plpgsql security definer set search_path = public as $$
+declare me jsonb := public.my_mashgiach();
 begin
-  if not public.is_mashgiach() then raise exception 'אין הרשאת משגיח'; end if;
+  if me is null then raise exception 'אין הרשאת משגיח'; end if;
   delete from public.content
-    where collection = 'updates' and id = p_id and data->>'postedBy' = lower(auth.jwt()->>'email');
+    where collection = 'updates' and id = p_id and data->>'postedBy' = me->>'id';
 end $$;
 
 -- Removes one notice from a restaurant page (by its position, newest first).
