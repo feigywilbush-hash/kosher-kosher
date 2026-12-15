@@ -11,6 +11,8 @@ import { BRANCHES } from "@/data/supermarket-branches";
 import { TYPE_DOT, asset, type KType } from "../data";
 import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "../restaurants/RestaurantCard";
+import { HOTELS } from "@/data/hotels";
+import { HotelCard } from "../hotels/HotelCard";
 import { ProductCard } from "../products/ProductCard";
 import { citiesWithRestaurants, norm } from "./search";
 import { StatIcon } from "./StatIcon";
@@ -100,6 +102,10 @@ export function CountryPage({ d }: { d: Destination }) {
   const shownRests = areaRests
     .filter((r) => (rtype === "הכל" || r.type === rtype) && (bcat === "הכל" || bizCategory(r) === bcat))
     .sort((a, b) => Number(b.status === "פעיל") - Number(a.status === "פעיל") || Number(b.authority === "vaad") - Number(a.authority === "vaad"));
+
+  // Hotels
+  const hotels = useMemo(() => HOTELS.filter((h) => h.country === d.name), [d]);
+  const areaHotels = city === "הכל" ? hotels : hotels.filter((h) => cityOf(h.city) === city);
 
   // Products
   const [pq, setPq] = useState("");
@@ -349,6 +355,26 @@ export function CountryPage({ d }: { d: Destination }) {
             <Empty title={`עוד אין מסעדות ב${d.name} ברשימה`}>
               המדריך ל{d.name} בהכנה. נוסעים לשם? <SiteLink to="/qa" className="text-blue underline underline-offset-4">שלחו שאלה לרב</SiteLink> ונבדוק עבורכם מה כשר ביעד, או{" "}
               <SiteLink to="/join" className="text-blue underline underline-offset-4">ספרו לנו על מסעדה</SiteLink>.
+            </Empty>
+          )}
+        </div>
+      </section>
+
+      {/* Hotels */}
+      <section id="hotels" aria-labelledby="h-hotels" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
+        <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+          <SectionHead id="h-hotels" title={city === "הכל" ? "מלונות כשרים" : `מלונות ב${city}`} />
+          {areaHotels.length > 0 ? (
+            <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(20px,2.4vw,36px)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
+              {areaHotels.map((h) => (
+                <HotelCard key={h.id} h={h} />
+              ))}
+            </div>
+          ) : (
+            <Empty title={`עוד אין מלונות כשרים ב${city === "הכל" ? d.name : city} ברשימה`}>
+              אנחנו מוסיפים מלונות עם מטבח כשר בפיקוח. מכירים מלון כזה?{" "}
+              <SiteLink to="/join" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>, או{" "}
+              <SiteLink to="/qa" className="text-blue underline underline-offset-4">שאלו את הרב</SiteLink> לפני ההזמנה.
             </Empty>
           )}
         </div>
