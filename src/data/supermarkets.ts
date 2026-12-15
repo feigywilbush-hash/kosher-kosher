@@ -17,6 +17,7 @@ export type SupermarketChain = {
 export const SUPERMARKETS: SupermarketChain[] = [
   {
     id: "makro-th",
+    logo: "images/supermarkets/makro.png",
     name: "Makro",
     country: "תאילנד",
     description: "ברשימת המוצרים מצוין שחלק מהמוצרים נמכרים ברשת, כמו מלאווח קפוא, חלב קוקוס ורוטב ברביקיו.",
@@ -25,6 +26,7 @@ export const SUPERMARKETS: SupermarketChain[] = [
   },
   {
     id: "tops-th",
+    logo: "images/supermarkets/tops.png",
     name: "Tops",
     country: "תאילנד",
     description: "ברשימת המוצרים מצוין שחלק מהמוצרים נמכרים ברשת, כמו חמאה ורוטב ברביקיו.",

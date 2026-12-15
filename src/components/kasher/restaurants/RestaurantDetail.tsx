@@ -6,6 +6,8 @@ import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import type { Restaurant } from "@/data/restaurants";
 import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 import { SiteLink } from "../SiteLink";
+import { RestaurantMap } from "./RestaurantMap";
+import { restaurantPoint } from "./geo";
 import { RestaurantImage } from "./RestaurantImage";
 import { RestaurantCard } from "./RestaurantCard";
 import { AUTHORITY_LABEL, TypeTag } from "./tags";
@@ -297,9 +299,13 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
             </div>
 
             <div data-reveal="120" className="flex flex-col overflow-hidden rounded-[28px] bg-ink text-white">
-              <div className="relative aspect-[16/9] dsk:aspect-auto dsk:min-h-[220px] dsk:flex-1">
-                <RestaurantImage r={r} map />
-              </div>
+              {restaurantPoint(r) ? (
+                <RestaurantMap r={r} className="relative aspect-[4/3] cmp:aspect-[16/10] dsk:aspect-auto dsk:min-h-[340px] dsk:flex-1" />
+              ) : (
+                <div className="relative aspect-[16/9] dsk:aspect-auto dsk:min-h-[220px] dsk:flex-1">
+                  <RestaurantImage r={r} map />
+                </div>
+              )}
               <div className="p-[clamp(22px,2.6vw,40px)]">
                 <h2 className="m-0 font-display text-[clamp(30px,2.6vw,40px)] font-normal leading-none">איך מגיעים</h2>
                 <ul className="m-0 mt-5 list-none space-y-3.5 p-0">

@@ -38,7 +38,7 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col py-1.5 pe-1.5">
+      <div className="flex min-w-0 flex-1 flex-col py-4 pe-1.5 cmp:py-5">
         <div className="truncate text-[13px] text-muted">
           {p.category} · {p.country}
         </div>
