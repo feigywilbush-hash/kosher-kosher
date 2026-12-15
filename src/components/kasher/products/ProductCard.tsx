@@ -1,8 +1,13 @@
 import { memo } from "react";
-import { BadgeCheck, ShieldCheck } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { levelLabel, productAuthority, productLevel, type Product } from "@/data/products";
+import { SUPERMARKETS } from "@/data/supermarkets";
 import { asset } from "../data";
+
+/** Chains that sell the product: its own list, or the chains its notes name. */
+export const productStores = (p: Product) =>
+  p.stores?.length ? p.stores : SUPERMARKETS.filter((c) => p.country === c.country && p.notes.some((n) => n.includes(c.productKeyword))).map((c) => c.name);
 
 /** Notes the card already says in its own lines (level, Passover). */
 const HIDDEN_NOTES = new Set(["לימות השנה בלבד", "לא לפסח", "כשרות רגילה"]);
@@ -15,7 +20,9 @@ const TYPE_STYLE: Record<Product["kosherType"], { chip: string; dot: string }> =
 
 /** Photo on the right, details on the left. */
 export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
-  const notes = p.notes.filter((n) => !HIDDEN_NOTES.has(n));
+  const stores = productStores(p);
+  // Notes that only name a chain are shown in the "where to buy" line instead.
+  const notes = p.notes.filter((n) => !HIDDEN_NOTES.has(n) && !/^(סופר )?(Makro|Tops)( ו-(Makro|Tops))?$/.test(n));
   const mehadrin = productLevel(p) === "מהדרין";
   const auth = productAuthority(p);
   return (
@@ -64,6 +71,13 @@ export const ProductCard = memo(function ProductCard({ p }: { p: Product }) {
             <dt className="text-muted">{auth.label}:</dt>
             <dd className="m-0 truncate text-ink" dir="auto">
               {auth.value}
+            </dd>
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Store size={14} aria-hidden="true" className="flex-none text-muted" />
+            <dt className="text-muted">איפה קונים:</dt>
+            <dd className={cn("m-0 truncate", stores.length ? "text-ink" : "text-muted")} dir="auto">
+              {stores.length ? stores.join(", ") : "עוד לא עודכן"}
             </dd>
           </div>
           <div className="flex items-center gap-1.5">

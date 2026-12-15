@@ -30,6 +30,8 @@ export type Product = {
   approvedBy?: string;
   /** Kosher for Passover. Empty means not for Passover. */
   passover?: boolean;
+  /** Supermarket chains that sell it (names as in supermarkets.ts). Empty: taken from the notes, if they name a chain. */
+  stores?: string[];
   barcodes: string[];
   notes: string[];
   image: string;

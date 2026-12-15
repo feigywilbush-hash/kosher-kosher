@@ -13,7 +13,7 @@ import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "../restaurants/RestaurantCard";
 import { HOTELS } from "@/data/hotels";
 import { HotelCard } from "../hotels/HotelCard";
-import { ProductCard } from "../products/ProductCard";
+import { ProductCard, productStores } from "../products/ProductCard";
 import { citiesWithRestaurants, norm } from "./search";
 import { StatIcon } from "./StatIcon";
 
@@ -33,7 +33,7 @@ const branchesNear = (at: [number, number], chains: SupermarketChain[], limit = 
     .filter((b) => b.chain && b.km <= NEAR_KM)
     .sort((a, b) => a.km - b.km)
     .slice(0, limit);
-const sellsAt = (p: Product, c: SupermarketChain) => p.notes.some((n) => n.includes(c.productKeyword));
+const sellsAt = (p: Product, c: SupermarketChain) => productStores(p).includes(c.name);
 const fmtKm = (n: number) => (n < 1 ? `${Math.round(n * 1000)} מ׳` : `${n.toFixed(1)} ק״מ`);
 
 function SectionHead({ id, title, children }: { id: string; title: string; children?: React.ReactNode }) {
