@@ -10,6 +10,8 @@ export type SupermarketChain = {
   /** Keyword that appears in product notes (e.g. "סופר Makro"), used to count / filter products. */
   productKeyword: string;
   website?: string;
+  /** Chain logo under public/images/supermarkets/ (e.g. "images/supermarkets/makro.png"). Without it the name is shown in a logo-sized box. */
+  logo?: string;
 };
 
 export const SUPERMARKETS: SupermarketChain[] = [

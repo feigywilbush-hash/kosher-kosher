@@ -6,6 +6,7 @@ import type { Destination } from "@/data/destinations";
 import { RESTAURANTS } from "@/data/restaurants";
 import { GENERAL_NOTE, PRODUCTS, PRODUCT_CATEGORIES, type Product } from "@/data/products";
 import { SUPERMARKETS, type SupermarketChain } from "@/data/supermarkets";
+import { ChainLogo } from "../products/ChainLogo";
 import { BRANCHES } from "@/data/supermarket-branches";
 import { TYPE_DOT, asset, type KType } from "../data";
 import { SiteLink } from "../SiteLink";
@@ -398,6 +399,7 @@ export function CountryPage({ d }: { d: Destination }) {
                       <article key={c.id} className="rounded-[24px] bg-paper p-[clamp(20px,2.2vw,30px)]">
                         <div className="flex items-start justify-between gap-4">
                           <div>
+                            <ChainLogo chain={c} className="mb-4" />
                             <h3 className="m-0 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none" dir="ltr">
                               {c.name}
                             </h3>

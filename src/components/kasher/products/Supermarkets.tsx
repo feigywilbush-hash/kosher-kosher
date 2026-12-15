@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ChainLogo } from "./ChainLogo";
 import { ExternalLink, LocateFixed, Loader2, MapPin, Navigation } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SUPERMARKETS, type SupermarketChain } from "@/data/supermarkets";
@@ -178,6 +179,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
               <article key={c.id} className="flex flex-col rounded-[24px] bg-white p-[clamp(20px,2.2vw,32px)] cmp:shadow-[0_24px_50px_-34px_rgba(12,23,51,.35)] max-cmp:bg-paper">
                 <div className="flex items-start justify-between gap-4">
                   <div>
+                    <ChainLogo chain={c} className="mb-4" />
                     <div className="text-[13px] text-muted">{c.country}</div>
                     <h3 className="m-0 mt-1.5 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none" dir="ltr">
                       {c.name}
