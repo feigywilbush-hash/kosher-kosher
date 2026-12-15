@@ -55,9 +55,9 @@ export function AddRestaurant() {
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-6 cmp:gap-[clamp(32px,5vw,88px)]">
         <div data-reveal="0" className="flex flex-col rounded-[32px] bg-navy px-5 py-9 cmp:rounded-none cmp:bg-transparent cmp:p-0 dsk:sticky dsk:top-28">
-          <h2 className="m-0 font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
+          <h1 className="m-0 font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
             הצטרפות למערך <span className="text-sky">הכשרות</span>
-          </h2>
+          </h1>
           <div className="mt-6 max-w-[480px] space-y-4 text-[clamp(17px,1.3vw,20px)] leading-[1.65] text-mist [text-wrap:pretty]">
             <p className="m-0">
               בעלי מסעדה? ועד רבני אירופה מזמין אתכם להגיש בקשה להצטרפות למערך הכשרות או לבחינת המסעדה והכשרות הקיימת לצורך קבלת המלצה והופעה באתר.
@@ -85,7 +85,7 @@ export function AddRestaurant() {
               <span aria-hidden="true" className="grid h-[132px] w-[132px] -rotate-[8deg] place-items-center rounded-full border-[2.5px] border-dashed border-blue">
                 <span className="grid h-[104px] w-[104px] place-items-center rounded-full bg-blue font-display text-[34px] text-white">התקבל</span>
               </span>
-              <h3 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">תודה, הבקשה נשלחה</h3>
+              <h2 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">תודה, הבקשה נשלחה</h2>
               <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">נבדוק את פרטי הכשרות מול המשגיח ונעדכן אתכם בטלפון שהשארתם.</p>
               <button
                 type="button"
@@ -101,7 +101,7 @@ export function AddRestaurant() {
           ) : (
             <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-x-4 gap-y-5 cmp:grid-cols-2">
               <div className="cmp:col-span-2">
-                <h3 className="m-0 font-display text-[52px] font-normal leading-[.92] cmp:text-[clamp(32px,2.8vw,44px)] cmp:leading-none">הצטרפות למערך הכשרות</h3>
+                <h2 className="m-0 font-display text-[52px] font-normal leading-[.92] cmp:text-[clamp(32px,2.8vw,44px)] cmp:leading-none">הצטרפות למערך הכשרות</h2>
                 <p className="mb-0 mt-2 text-[15px] text-muted">שדות המסומנים ב-<span className="text-accent">*</span> הם שדות חובה</p>
               </div>
 

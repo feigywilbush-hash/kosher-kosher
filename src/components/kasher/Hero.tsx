@@ -286,7 +286,8 @@ export function Hero() {
                       <div
                         key={c.code}
                         role="img"
-                        aria-label={on ? DISHES[c.code].dish : ""}
+                        aria-hidden={!on}
+                        aria-label={DISHES[c.code].dish}
                         className="absolute inset-[-6%] h-[112%] w-[112%] bg-cover bg-center"
                         style={{
                           backgroundImage: `url(${DISHES[c.code].src})`,

@@ -261,6 +261,7 @@ export function WorldDirectory() {
 
         </div>
 
+        <h2 className="sr-only">רשימת המדינות</h2>
         <p aria-live="polite" className="sr-only">
           {query ? `${shown.length} יעדים ו־${restaurants.length} מסעדות נמצאו` : ""}
         </p>

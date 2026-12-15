@@ -202,6 +202,7 @@ export function ProductsDirectory() {
         </div>
 
         <div id="prod-results" className="mt-6 flex scroll-mt-28 items-center justify-between gap-4">
+          <h2 className="sr-only">רשימת המוצרים</h2>
           <p aria-live="polite" className="m-0 text-[15px] text-muted">
             <span className="font-body tabular-nums text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
           </p>

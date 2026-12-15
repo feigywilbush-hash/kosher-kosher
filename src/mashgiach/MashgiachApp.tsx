@@ -59,7 +59,13 @@ export default function MashgiachApp() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!supabase) return <p dir="rtl" className="p-8">ממשק המשגיחים עוד לא מחובר למסד הנתונים.</p>;
+  if (!supabase)
+    return (
+      <main dir="rtl" lang="he" className="p-8">
+        <h1 className="m-0 text-xl">ממשק המשגיחים</h1>
+        <p>הממשק עוד לא מחובר למסד הנתונים.</p>
+      </main>
+    );
   if (!state.ready) return null;
   if (!state.session || !state.me)
     return (

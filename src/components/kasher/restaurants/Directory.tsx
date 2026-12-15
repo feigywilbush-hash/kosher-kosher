@@ -234,6 +234,7 @@ export function Directory() {
 
         {/* Near me: messages */}
         <div className="mt-3 empty:hidden">
+          <h2 className="sr-only">רשימת העסקים</h2>
           <p aria-live="polite" className="m-0 text-[15px] empty:hidden leading-[1.5] text-muted">
             {geo.status === "denied" && "לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור מדינה."}
             {geo.status === "timeout" && "איתור המיקום לקח יותר מדי זמן. ודאו ששירותי המיקום בטלפון פועלים ונסו שוב. אם פתחתם את האתר מתוך וואטסאפ או פייסבוק, נסו לפתוח אותו בדפדפן."}

@@ -186,6 +186,7 @@ export function World() {
                 <path d="M -200 200 H 2000" stroke="rgba(142,166,255,.22)" strokeWidth="1.5" strokeDasharray="4 8" />
               </svg>
               <span
+                role="img"
                 aria-label="ישראל"
                 className="absolute z-[4] -ml-[3.5px] -mt-[3.5px] h-[7px] w-[7px] rounded-full bg-paper shadow-[0_0_0_3px_rgba(238,242,251,.2)]"
                 style={{ left: `${ISRAEL_POS[0]}%`, top: `${ISRAEL_POS[1]}%` }}

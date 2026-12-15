@@ -536,7 +536,7 @@ function Stat({ to, n, label, tone, icon }: { to: string; n: number; label: stri
         <span className="font-display text-[44px] leading-none">{n}</span>
         {icon}
       </span>
-      <span className={cn("text-sm", tone ? "text-white/90" : "text-muted")}>{label}</span>
+      <span className={cn("text-sm", tone ? "text-white" : "text-muted")}>{label}</span>
     </Link>
   );
 }

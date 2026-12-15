@@ -104,6 +104,7 @@
 /* Restaurant map (Leaflet) */
 .kk-map { font-family: inherit; z-index: 0; }
 .kk-map .leaflet-control-attribution { font-size: 10px; direction: ltr; }
+.kk-map .leaflet-control-attribution, .kk-map .leaflet-control-attribution a { color: #33405f; }
 .kk-dot { display: block; width: 16px; height: 16px; border-radius: 9999px; background: #1f3fbf; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(12,23,51,.35); opacity: .75; cursor: pointer; transition: transform .2s, opacity .2s; }
 .kk-dot.kk-approx { background: #8a96b8; }
 .kk-dot:hover { transform: scale(1.35); opacity: 1; }
