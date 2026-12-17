@@ -6,9 +6,11 @@ import { QA } from "@/components/kasher/QA";
 import { About } from "@/components/kasher/About";
 import { SiteShell } from "@/components/kasher/SiteShell";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 const Index = () => {
   useKasherMotion();
+  usePageTitle();
   return (
     <SiteShell>
       <Hero />

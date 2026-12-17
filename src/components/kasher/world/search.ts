@@ -83,10 +83,10 @@ const PLACES: PlaceIndex[] = DESTINATIONS.flatMap((d) => [
 /** A restaurant's city as written in the data may be a variant ("Koh Samui"); map it to the destination's city. */
 const cityOf = (r: Restaurant) => {
   const d = DESTINATIONS.find((x) => x.name === r.country);
-  const n = norm(r.city);
-  return d?.cities.find((c) => [c.name, ...c.aliases].some((a) => norm(a) === n))?.name ?? r.city;
+  const n = norm(r.city ?? "");
+  return d?.cities.find((c) => [c.name, ...c.aliases].some((a) => norm(a) === n))?.name ?? r.city ?? "";
 };
-const REST_INDEX = RESTAURANTS.map((r) => ({ r, city: cityOf(r), name: norm(r.name), all: norm([r.name, r.city, r.country, r.description].join(" ")) }));
+const REST_INDEX = RESTAURANTS.map((r) => ({ r, city: cityOf(r), name: norm(r.name ?? ""), all: norm([r.name, r.city, r.country, r.description].join(" ")) }));
 
 export const restaurantsIn = (country: string) => RESTAURANTS.filter((r) => r.country === country);
 export const citiesWithRestaurants = (country: string) => {

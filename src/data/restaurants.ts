@@ -979,5 +979,30 @@ export const RESTAURANTS: Restaurant[] = [
     "certValidUntil": "",
     "img": "images/restaurants/ee7d0e.webp",
     "mashgiachPhone": ""
+  },
+  {
+    "id": "6a95fc40235dc97a03ee7d40",
+    "name": "אבא שמעון",
+    "country": "תאילנד",
+    "countryCode": "TH",
+    "city": "קוסמוי",
+    "description": "מסעדה כשרה בקו סאמוי, תאילנד. אבא שמעון — מסעדה בשרית כשרה בהשגחת איגוד הרבנים בתאילנד. מטבח בשרי כשר בלב אזור התיירות של קו סאמוי.",
+    "address": "",
+    "phone": "",
+    "whatsapp": "",
+    "hours": "",
+    "wolt": "",
+    "maps": "https://www.google.com/maps/dir/?api=1&destination=%D7%90%D7%91%D7%90%20%D7%A9%D7%9E%D7%A2%D7%95%D7%9F%2C%20Koh%20Samui%2C%20%D7%AA%D7%90%D7%99%D7%9C%D7%A0%D7%93",
+    "type": "בשרי",
+    "level": "כשר",
+    "status": "פעיל",
+    "authority": "vaad",
+    "supervisor": "ועד רבני אירופה",
+    "rabbi": "הרב אברהם ויצמן",
+    "mashgiach": "",
+    "supervisionType": "קבוע",
+    "certValidUntil": "2027-04-20",
+    "img": "",
+    "mashgiachPhone": ""
   }
 ];

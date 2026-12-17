@@ -68,8 +68,7 @@ function QaRow({ item, open, onToggle, terms }: { item: QaItem; open: boolean; o
         <div className="rounded-[22px] bg-paper px-[clamp(22px,3vw,52px)] py-[clamp(22px,2.6vw,40px)]">
           <div className="mb-1.5 text-[14px] tabular-nums text-muted">{dateFmt.format(new Date(item.date))}</div>
           <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[clamp(19px,1.5vw,22px)] font-bold text-blue">{item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
-            {item.pending && <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[14px] text-accent">ממתין לאישור</span>}
+            <span className="text-[clamp(19px,1.5vw,22px)] font-bold text-blue">{!item.reviewer ? "תשובת הרב" : item.reviewer.startsWith("הרב") ? `תשובת ${item.reviewer}` : `תשובת הרב: ${item.reviewer}`}</span>
           </div>
           <div className={cn(item.image && "flex flex-col gap-5 cmp:flex-row cmp:items-start cmp:gap-7")}>
             {item.image && <AnswerImage src={item.image} q={item.q} />}

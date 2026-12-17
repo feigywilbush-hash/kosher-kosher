@@ -2,9 +2,11 @@ import { SiteShell } from "@/components/kasher/SiteShell";
 import { Directory } from "@/components/kasher/restaurants/Directory";
 import { JoinCta } from "@/components/kasher/JoinCta";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 const RestaurantsPage = () => {
   useKasherMotion();
+  usePageTitle("מסעדות כשרות");
   return (
     <SiteShell>
       {/* On phones the whole page sits on white instead of tinted boxes. */}

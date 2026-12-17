@@ -2,10 +2,12 @@ import { useParams } from "react-router-dom";
 import { SiteShell } from "@/components/kasher/SiteShell";
 import { RestaurantDetail, RestaurantNotFound } from "@/components/kasher/restaurants/RestaurantDetail";
 import { findRestaurant } from "@/components/kasher/restaurants/paths";
+import { usePageTitle } from "@/hooks/use-page-title";
 
 const RestaurantPage = () => {
   const { slug } = useParams();
   const r = findRestaurant(slug);
+  usePageTitle(r ? `${r.name} · ${r.city} · מסעדות כשרות` : "המסעדה לא נמצאה", { noindex: !r });
   return (
     <SiteShell>
       {/* Room at the bottom on phones for the sticky action bar. */}

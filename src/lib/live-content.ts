@@ -30,9 +30,37 @@ function fixMedia(v: unknown, key = ""): unknown {
 
 const replace = <T,>(list: T[], items: unknown[]) => list.splice(0, list.length, ...(items as T[]));
 
+/**
+ * The admin leaves empty fields out of a saved item. The pages expect these text fields to exist,
+ * so a missing one becomes "" instead of breaking the whole site.
+ */
+const TEXT_FIELDS: Record<string, string[]> = {
+  restaurants: ["name", "city", "country", "description", "rabbi"],
+  qa: ["q", "a", "topic", "reviewer", "date"],
+  products: ["name", "brand", "category"],
+  hotels: ["name", "city", "country"],
+  rabbis: ["name"],
+  supermarkets: ["name"],
+  updates: ["date", "kind", "text"],
+};
+function normalise(collection: string, d: Record<string, unknown>) {
+  for (const k of TEXT_FIELDS[collection] ?? []) if (typeof d[k] !== "string") d[k] = d[k] == null ? "" : String(d[k]);
+  if (collection === "updates") {
+    if (!d.business || typeof d.business !== "object") d.business = {};
+    if (!Array.isArray(d.images)) d.images = [];
+  }
+  return d;
+}
+
 function apply(rows: Row[]) {
   const by: Record<string, Record<string, unknown>[]> = {};
-  for (const r of rows) (by[r.collection] ??= []).push(fixMedia(cleanUrls(r.data)) as Record<string, unknown>);
+  for (const r of rows) {
+    if (!r?.data || typeof r.data !== "object") continue;
+    const d = normalise(r.collection, fixMedia(cleanUrls(r.data)) as Record<string, unknown>);
+    // A question still waiting for the rabbi's answer is not shown on the site.
+    if (r.collection === "qa" && (d.pending === true || !d.a)) continue;
+    (by[r.collection] ??= []).push(d);
+  }
   // Only swap lists the admin has content for, so an empty table never blanks a page.
   // Lists already moved into the database are authoritative, even when empty.
   const owned = new Set(((by.meta?.find((m) => m.id === "imported")?.collections as string[]) ?? []));
@@ -71,7 +99,7 @@ async function fetchRows(): Promise<Row[] | null> {
  * Call before the site's pages are imported. Resolves at once from the cache (refreshing it in the
  * background for the next visit), or waits up to `wait` ms for the first load.
  */
-export async function loadContent(wait = 2500) {
+export async function loadContent(wait = 1500) {
   if (!supabase || /\/(admin|mashgiach)/.test(location.pathname)) return;
   let cached: string | null = null;
   try {
