@@ -19,7 +19,7 @@ import { StatIcon } from "./StatIcon";
 import { countryPath } from "./paths";
 import { countryFaq } from "./faq";
 import { ALL_RABBIS } from "@/data/rabbis";
-import { t, tf, T } from "@/i18n";
+import { t, tf, T, lang, DEFAULT_LANG } from "@/i18n";
 
 const TYPES: ("הכל" | KType)[] = ["הכל", "בשרי", "חלבי", "פרווה"];
 const REST_STEP = 12;
@@ -210,7 +210,7 @@ export function CountryPage({ d, initialCity }: { d: Destination; initialCity?: 
                   <span className="block overflow-hidden pb-[.06em]">
                     <span data-line className="block">
                       {/* Read by Google and screen readers: the page's subject in words, the design shows only the name. */}
-                      <span className="sr-only">{city === "הכל" ? t("כשרות ב") : tf("מסעדות כשרות ב{a}, ", { a: t(city), in: T.at(city) })}</span>
+                      <span className="sr-only">{city === "הכל" ? (lang === DEFAULT_LANG ? "כשרות ב" : tf("כשרות ב{a}", { a: t(d.name), in: T.at(d.name) }).replace(new RegExp(`${t(d.name)}$`), "")) : tf("מסעדות כשרות ב{a}, ", { a: t(city), in: T.at(city) })}</span>
                       {t(d.name)}
                     </span>
                   </span>
