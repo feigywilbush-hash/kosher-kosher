@@ -446,7 +446,7 @@ export function RestaurantDetail({ r }: { r: Restaurant }) {
 
       {/* Phones: the main action stays in reach while reading. */}
       {actions.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-[60] flex gap-2 border-t border-ink/10 bg-white/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md cmp:hidden">
+        <div className="kk-bottom-bar fixed inset-x-0 bottom-0 z-[60] flex gap-2 border-t border-ink/10 bg-white/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md cmp:hidden">
           {actions.slice(0, 2).map((a) => (
             <ActionLink key={a.label} a={a} className="h-12 flex-1 px-4 text-[15px]" />
           ))}
