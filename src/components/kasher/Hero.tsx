@@ -229,13 +229,14 @@ export function Hero() {
               onBlur={() => (focusRef.current = false)}
               className="relative mb-[115px] aspect-square w-full [container-type:inline-size] cmp:mb-0"
             >
+              {/* Hidden from view; it appears only when reached with the keyboard (Tab), as the accessibility rules (WCAG 2.2.2) require a way to stop the rotation. */}
               {!reduced && (
                 <button
                   type="button"
                   onClick={() => setPaused(!paused)}
                   aria-pressed={paused}
                   aria-label={paused ? t("הפעלת סיבוב היעדים") : t("עצירת סיבוב היעדים")}
-                  className="absolute -bottom-[2%] end-[2%] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-navy/25 bg-white text-ink shadow-sm hover:border-ink"
+                  className="pointer-events-none absolute -bottom-[2%] end-[2%] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-navy/25 bg-white text-ink opacity-0 shadow-sm hover:border-ink focus-visible:pointer-events-auto focus-visible:opacity-100"
                 >
                   {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
                 </button>
