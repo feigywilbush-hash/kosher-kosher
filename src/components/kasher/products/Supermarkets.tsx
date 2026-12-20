@@ -7,6 +7,7 @@ import { SUPERMARKETS, type SupermarketChain } from "@/data/supermarkets";
 import { PRODUCTS } from "@/data/products";
 import { BRANCHES } from "@/data/supermarket-branches";
 import { FilterSelect } from "../restaurants/FilterSelect";
+import { t, tf } from "@/i18n";
 
 const ALL = "הכל";
 const COUNTRIES = [...new Set(SUPERMARKETS.map((s) => s.country))];
@@ -71,13 +72,13 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
           <div data-reveal="0">
             <h2 className="m-0 font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
-              איפה <span className="text-blue">קונים?</span>
+              {t("איפה")} <span className="text-blue">{t("קונים?")}</span>
             </h2>
-            <p className="mb-0 mt-5 max-w-[520px] text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">רשתות הסופרמרקטים שבהן אפשר למצוא מוצרים מהרשימה הכשרה. סננו לפי מדינה, או מצאו את הסניף הקרוב אליכם.</p>
+            <p className="mb-0 mt-5 max-w-[520px] text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">{t("רשתות הסופרמרקטים שבהן אפשר למצוא מוצרים מהרשימה הכשרה. סננו לפי מדינה, או מצאו את הסניף הקרוב אליכם.")}</p>
           </div>
           <div data-reveal="100" className="flex w-full flex-wrap gap-3 cmp:w-auto">
             <FilterSelect
-              label="מדינה:"
+              label={t("מדינה:")}
               value={country}
               onChange={setCountry}
               outlined
@@ -91,7 +92,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
               className="inline-flex h-14 flex-1 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-full border-none bg-ink px-6 text-base text-white transition-colors duration-[250ms] hover:bg-blue disabled:cursor-wait disabled:opacity-80 cmp:flex-none"
             >
               {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={20} strokeWidth={2} aria-hidden="true" />}
-              {geo.status === "locating" ? "מאתרים מיקום…" : geo.status === "loading" ? "מחפשים סניפים…" : "סניפים קרובים אליי"}
+              {geo.status === "locating" ? t("מאתרים מיקום…") : geo.status === "loading" ? t("מחפשים סניפים…") : t("סניפים קרובים אליי")}
             </button>
           </div>
         </div>
@@ -103,7 +104,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
               <>
                 <div className="mb-4 flex items-center gap-2 text-[15px] text-muted">
                   <MapPin size={18} aria-hidden="true" className="text-accent" />
-                  הסניפים הקרובים אליך (עד {RADIUS_KM} ק״מ)
+                  {t("הסניפים הקרובים אליך (עד")} {t(RADIUS_KM)} {t("ק״מ)")}
                 </div>
                 <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 cmp:grid-cols-2 dsk:grid-cols-3">
                   {geo.branches.map((b) => (
@@ -116,28 +117,28 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                       >
                         <span className="min-w-0">
                           <span className="block truncate font-bold" dir="auto">
-                            {b.name}
+                            {t(b.name)}
                           </span>
                           <span className="block truncate text-sm text-muted group-hover:text-mist" dir="auto">
                             {b.address ?? b.chain.country}
                           </span>
                         </span>
                         <span className="flex flex-none items-center gap-2 font-body tabular-nums text-sm">
-                          {b.km < 1 ? `${Math.round(b.km * 1000)} מ׳` : `${b.km.toFixed(1)} ק״מ`}
+                          {b.km < 1 ? tf("{a} מ׳", { a: t(Math.round(b.km * 1000)) }) : tf("{a} ק״מ", { a: t(b.km.toFixed(1)) })}
                           <Navigation size={16} aria-hidden="true" />
                         </span>
                       </a>
                     </li>
                   ))}
                 </ul>
-                <p className="mb-0 mt-3 text-xs text-muted">מיקומי הסניפים: © OpenStreetMap contributors. כדאי לוודא שעות פתיחה לפני שיוצאים.</p>
+                <p className="mb-0 mt-3 text-xs text-muted">{t("מיקומי הסניפים: © OpenStreetMap contributors. כדאי לוודא שעות פתיחה לפני שיוצאים.")}</p>
               </>
             )}
             {geo.status === "done" && geo.branches.length === 0 && (
               <>
                 <p className="m-0 text-base leading-[1.6] text-muted">
-                  אין סניפים של הרשתות ברשימה ברדיוס {RADIUS_KM} ק״מ ממך.
-                  {geo.closest?.[0] && <> הסניף הקרוב ביותר נמצא ב{geo.closest[0].chain.country}, במרחק {Math.round(geo.closest[0].km).toLocaleString("he-IL")} ק״מ.</>}
+                  {t("אין סניפים של הרשתות ברשימה ברדיוס")} {t(RADIUS_KM)} {t("ק״מ ממך.")}
+                  {geo.closest?.[0] && <> {t("הסניף הקרוב ביותר נמצא ב")}{t(geo.closest[0].chain.country)}{t(", במרחק")} {Math.round(geo.closest[0].km).toLocaleString("he-IL")} {t("ק״מ.")}</>}
                 </p>
                 {geo.closest && geo.closest.length > 0 && (
                   <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-2 p-0 cmp:grid-cols-3">
@@ -150,9 +151,9 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                           className="flex h-full items-center justify-between gap-3 rounded-[18px] bg-paper px-4 py-3.5 text-ink hover:bg-ink hover:text-white"
                         >
                           <span className="min-w-0 truncate font-bold" dir="auto">
-                            {b.name}
+                            {t(b.name)}
                           </span>
-                          <span className="flex-none text-sm tabular-nums">{Math.round(b.km).toLocaleString("he-IL")} ק״מ</span>
+                          <span className="flex-none text-sm tabular-nums">{Math.round(b.km).toLocaleString("he-IL")} {t("ק״מ")}</span>
                         </a>
                       </li>
                     ))}
@@ -162,13 +163,13 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
             )}
             {geo.status === "denied" && (
               <p className="m-0 text-base leading-[1.6] text-muted">
-                הדפדפן לא נתן הרשאה למיקום. בטלפון: בהגדרות המכשיר צריך לאפשר שירותי מיקום לדפדפן (Chrome או Safari), ואז לנסות שוב. אם האתר נפתח מתוך וואטסאפ או אינסטגרם, כדאי לפתוח אותו בדפדפן עצמו.
+                {t("הדפדפן לא נתן הרשאה למיקום. בטלפון: בהגדרות המכשיר צריך לאפשר שירותי מיקום לדפדפן (Chrome או Safari), ואז לנסות שוב. אם האתר נפתח מתוך וואטסאפ או אינסטגרם, כדאי לפתוח אותו בדפדפן עצמו.")}
               </p>
             )}
             {geo.status === "timeout" && (
-              <p className="m-0 text-base leading-[1.6] text-muted">לא הצלחנו לקבל מיקום מהטלפון. כדאי לבדוק ששירותי המיקום פועלים ושאישרת לאתר גישה למיקום, ואז לנסות שוב.</p>
+              <p className="m-0 text-base leading-[1.6] text-muted">{t("לא הצלחנו לקבל מיקום מהטלפון. כדאי לבדוק ששירותי המיקום פועלים ושאישרת לאתר גישה למיקום, ואז לנסות שוב.")}</p>
             )}
-            {geo.status === "error" && <p className="m-0 text-base leading-[1.6] text-muted">לא הצלחנו לאתר סניפים כרגע. נסו שוב בעוד רגע.</p>}
+            {geo.status === "error" && <p className="m-0 text-base leading-[1.6] text-muted">{t("לא הצלחנו לאתר סניפים כרגע. נסו שוב בעוד רגע.")}</p>}
           </div>
         )}
 
@@ -181,28 +182,28 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <ChainLogo chain={c} className="mb-4" />
-                    <div className="text-[13px] text-muted">{c.country}</div>
+                    <div className="text-[13px] text-muted">{t(c.country)}</div>
                     <h3 className="m-0 mt-1.5 font-display text-[clamp(36px,3vw,48px)] font-normal leading-none text-right" dir="ltr">
-                      {c.name}
+                      {t(c.name)}
                     </h3>
                   </div>
                   {c.website && (
-                    <a href={c.website} target="_blank" rel="noopener noreferrer" aria-label={`האתר של ${c.name}`} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-paper text-ink hover:bg-ink hover:text-white">
+                    <a href={c.website} target="_blank" rel="noopener noreferrer" aria-label={tf("האתר של {a}", { a: t(c.name) })} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-paper text-ink hover:bg-ink hover:text-white">
                       <ExternalLink size={18} aria-hidden="true" />
                     </a>
                   )}
                 </div>
-                <p className="mb-0 mt-4 flex-1 text-base leading-[1.6] text-muted">{c.description}</p>
+                <p className="mb-0 mt-4 flex-1 text-base leading-[1.6] text-muted">{t(c.description)}</p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-5">
                   <button
                     type="button"
                     onClick={() => onShowProducts(c.productKeyword)}
                     disabled={!n}
                     className={cn(
-                      "inline-flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-[15px] text-ink transition-colors hover:text-blue disabled:cursor-default disabled:text-muted [&>span]:transition-transform hover:[&>span]:-translate-x-1",
+                      "inline-flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 text-[15px] text-ink transition-colors hover:text-blue disabled:cursor-default disabled:text-muted [&>span]:transition-transform hover:[&>span]:-translate-x-1 ltr:hover:[&>span]:translate-x-1",
                     )}
                   >
-                    {n ? `${n} מוצרים מהרשימה מצוינים ברשת` : "מוצרים מהרשימה"} <span aria-hidden="true">←</span>
+                    {n ? tf("{a} מוצרים מהרשימה מצוינים ברשת", { a: t(n) }) : t("מוצרים מהרשימה")} <span aria-hidden="true">{t("←")}</span>
                   </button>
                   <a
                     href={`https://www.google.com/maps/search/${encodeURIComponent(`${c.name} supermarket ${c.country === "תאילנד" ? "Thailand" : ""}`)}`}
@@ -211,7 +212,7 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
                     className="inline-flex items-center gap-1.5 text-[15px] text-blue underline underline-offset-4 hover:text-accent"
                   >
                     <MapPin size={16} aria-hidden="true" />
-                    כל הסניפים במפה
+                    {t("כל הסניפים במפה")}
                   </a>
                 </div>
               </article>
@@ -219,8 +220,8 @@ export function Supermarkets({ onShowProducts }: { onShowProducts: (keyword: str
           })}
         </div>
         <p className="mb-0 mt-8 text-[15px] text-muted">
-          מכירים רשת שמוכרת מוצרים מהרשימה?{" "}
-          <SiteLink to="/suggest?type=supermarket" className="text-blue underline underline-offset-4">ספרו לנו</SiteLink>
+          {t("מכירים רשת שמוכרת מוצרים מהרשימה?")}{" "}
+          <SiteLink to="/suggest?type=supermarket" className="text-blue underline underline-offset-4">{t("ספרו לנו")}</SiteLink>
         </p>
       </div>
     </section>

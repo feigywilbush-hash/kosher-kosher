@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { SiteLink } from "./SiteLink";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { COUNTRIES, EASE_IO, ISRAEL_POS, MAP_POS, PLACE_IMG, asset } from "./data";
+import { t, tf } from "@/i18n";
 
 const MAP_MASK = `url(${asset("images/world-dots.svg")})`;
 
@@ -137,7 +138,7 @@ export function World() {
       to="/world"
       className="inline-flex h-[52px] items-center gap-2.5 rounded-full border-[1.5px] border-paper/40 px-[26px] font-normal text-paper transition-[background,color] duration-[250ms] hover:bg-paper hover:text-ink"
     >
-      כל המדינות <span aria-hidden="true">←</span>
+      {t("כל המדינות")} <span aria-hidden="true">{t("←")}</span>
     </SiteLink>
   );
 
@@ -157,7 +158,7 @@ export function World() {
           </p>
         </div>
         <div data-reveal="150" className="hidden flex-col items-end gap-[18px] cmp:flex">
-          {allCountries}
+          {t(allCountries)}
         </div>
       </div>
 
@@ -173,7 +174,7 @@ export function World() {
             onPointerDown={onPointerDown}
             className="relative min-h-[clamp(300px,30vw,420px)] flex-1 cursor-grab touch-pan-y select-none overflow-hidden rounded-3xl border border-sky/[.14] bg-blue/10 [container-type:size]"
           >
-            <div ref={boxRef} className="absolute left-0 top-0 will-change-transform" style={{ width: "max(130cqw, 340cqh)", aspectRatio: "1800 / 690" }}>
+            <div ref={boxRef} className="absolute end-0 top-0 will-change-transform" style={{ width: "max(130cqw, 340cqh)", aspectRatio: "1800 / 690" }}>
               <div aria-hidden="true" className="absolute inset-0">
                 <div
                   className="absolute inset-0 bg-sky opacity-60"
@@ -189,11 +190,11 @@ export function World() {
               </svg>
               <span
                 role="img"
-                aria-label="ישראל"
-                className="absolute z-[4] -ml-[3.5px] -mt-[3.5px] h-[7px] w-[7px] rounded-full bg-paper shadow-[0_0_0_3px_rgba(238,242,251,.2)]"
+                aria-label={t("ישראל")}
+                className="absolute z-[4] -me-[3.5px] -mt-[3.5px] h-[7px] w-[7px] rounded-full bg-paper shadow-[0_0_0_3px_rgba(238,242,251,.2)]"
                 style={{ left: `${ISRAEL_POS[0]}%`, top: `${ISRAEL_POS[1]}%` }}
               />
-              <span ref={pulseRef} aria-hidden="true" className="pointer-events-none absolute -ml-2 -mt-2 h-4 w-4 rounded-full" style={follow} />
+              <span ref={pulseRef} aria-hidden="true" className="pointer-events-none absolute -me-2 -mt-2 h-4 w-4 rounded-full" style={follow} />
               {COUNTRIES.map((c, i) => {
                 const on = i === sel;
                 const [x, y] = MAP_POS[c.code];
@@ -202,9 +203,9 @@ export function World() {
                     key={c.code}
                     type="button"
                     onClick={() => select(i)}
-                    aria-label={c.name}
+                    aria-label={t(c.name)}
                     aria-pressed={on}
-                    className={cn("absolute -ml-3 -mt-3 grid h-6 w-6 cursor-pointer place-items-center border-none bg-transparent p-0 hover:scale-125", on ? "z-[5]" : "z-[3]")}
+                    className={cn("absolute -me-3 -mt-3 grid h-6 w-6 cursor-pointer place-items-center border-none bg-transparent p-0 hover:scale-125", on ? "z-[5]" : "z-[3]")}
                     style={{ left: `${x}%`, top: `${y}%` }}
                   >
                     <span
@@ -230,7 +231,7 @@ export function World() {
                     ))}
                   </span>
                   <span className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-2">
-                    <span className="font-display text-xl leading-none text-ink">{cur.name}</span>
+                    <span className="font-display text-xl leading-none text-ink">{t(cur.name)}</span>
                     <span className="h-2 w-2 flex-none rounded-full bg-accent" />
                   </span>
                 </span>
@@ -241,21 +242,21 @@ export function World() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-sky/20 bg-blue/[.18] px-5 py-4">
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="font-display text-[clamp(24px,2.2vw,32px)] leading-none">{cur.name}</span>
-              <span className="text-sm text-mist">{cur.cities}</span>
+              <span className="font-display text-[clamp(24px,2.2vw,32px)] leading-none">{t(cur.name)}</span>
+              <span className="text-sm text-mist">{t(cur.cities)}</span>
             </span>
             <span className="flex flex-wrap gap-2.5">
               <SiteLink
                 to={`/world/${cur.code.toLowerCase()}#products`}
                 className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full border-[1.5px] border-paper/45 px-5 text-[15px] font-normal text-paper transition-[background,color] duration-[250ms] hover:bg-paper hover:text-ink"
               >
-                <span>מוצרים</span> <span aria-hidden="true">←</span>
+                <span>{t("מוצרים")}</span> <span aria-hidden="true">{t("←")}</span>
               </SiteLink>
               <SiteLink
                 to={`/world/${cur.code.toLowerCase()}#restaurants`}
                 className="inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-accent px-5 text-[15px] font-bold text-white hover:bg-accent-hover hover:text-white"
               >
-                <span className="font-normal">מסעדות</span> <span aria-hidden="true">←</span>
+                <span className="font-normal">{t("מסעדות")}</span> <span aria-hidden="true">{t("←")}</span>
               </SiteLink>
             </span>
           </div>
@@ -278,30 +279,30 @@ export function World() {
                   onClick={() => select(i)}
                   aria-label={`${c.name}: ${c.cities}`}
                   aria-pressed={on}
-                  className="grid min-w-0 cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-[clamp(12px,1.4vw,20px)] border-0 bg-transparent p-0 text-right font-body text-paper"
+                  className="grid min-w-0 cursor-pointer grid-cols-[40px_minmax(0,1fr)] items-center gap-[clamp(12px,1.4vw,20px)] border-0 bg-transparent p-0 text-start font-body text-paper"
                 >
                   <span className={cn("font-mono text-[13px] font-bold tracking-[.14em]", on ? "text-[#FF7A5C]" : "text-sky")}>{c.code}</span>
                   <span className="flex min-w-0 flex-col gap-2">
-                    <span className="font-display text-[clamp(28px,2.6vw,40px)] leading-none text-white">{c.name}</span>
-                    <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm text-mist">{c.cities}</span>
+                    <span className="font-display text-[clamp(28px,2.6vw,40px)] leading-none text-white">{t(c.name)}</span>
+                    <span className="overflow-hidden text-ellipsis whitespace-nowrap text-sm text-mist">{t(c.cities)}</span>
                   </span>
                 </button>
                 <SiteLink
                   to={`/world/${c.code.toLowerCase()}`}
-                  aria-label={`לעמוד ${c.name}`}
+                  aria-label={tf("לעמוד {a}", { a: t(c.name) })}
                   className={cn(
                     "grid h-10 w-10 place-items-center justify-self-end rounded-full border text-base text-paper transition-[background] duration-300 hover:border-accent hover:bg-accent hover:text-white",
                     on ? "border-accent bg-accent" : "border-paper/[.28] bg-transparent",
                   )}
                 >
-                  <span aria-hidden="true">←</span>
+                  <span aria-hidden="true">{t("←")}</span>
                 </SiteLink>
               </div>
             );
           })}
         </div>
       </div>
-      <div className="mt-8 cmp:hidden">{allCountries}</div>
+      <div className="mt-8 cmp:hidden">{t(allCountries)}</div>
     </section>
   );
 }

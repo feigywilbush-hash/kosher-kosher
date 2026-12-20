@@ -5,6 +5,7 @@ import { pageText } from "@/data/pages";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { type KType } from "../data";
+import { t } from "@/i18n";
 
 const TYPES: KType[] = ["בשרי", "חלבי", "פרווה"];
 const STEPS = [
@@ -20,7 +21,7 @@ function Field({ id, label, required, className, children }: { id: string; label
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <label htmlFor={id} className="text-sm font-bold">
-        {label}
+        {t(label)}
         {required && <span className="text-accent"> *</span>}
       </label>
       {children}
@@ -66,7 +67,7 @@ export function AddRestaurant() {
               .split(/\n\s*\n/)
               .map((para, i) => (
                 <p key={i} className="m-0">
-                  <Lines text={para} />
+                  <Lines text={t(para)} />
                 </p>
               ))}
           </div>
@@ -75,8 +76,8 @@ export function AddRestaurant() {
               <li key={s.n} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 border-b border-paper/[.14] px-1 py-[22px]">
                 <span className="pt-1 font-mono text-[13px] text-sky">{s.n}</span>
                 <span className="flex flex-col gap-1.5">
-                  <span className="font-body text-[clamp(20px,1.6vw,24px)] font-bold leading-tight text-white">{s.t}</span>
-                  <span className="text-base leading-[1.5] text-mist">{s.d}</span>
+                  <span className="font-body text-[clamp(20px,1.6vw,24px)] font-bold leading-tight text-white">{t(s.t)}</span>
+                  <span className="text-base leading-[1.5] text-mist">{t(s.d)}</span>
                 </span>
               </li>
             ))}
@@ -87,10 +88,10 @@ export function AddRestaurant() {
           {sent ? (
             <div role="status" className="flex min-h-[520px] flex-col items-center justify-center text-center">
               <span aria-hidden="true" className="grid h-[132px] w-[132px] -rotate-[8deg] place-items-center rounded-full border-[2.5px] border-dashed border-blue">
-                <span className="grid h-[104px] w-[104px] place-items-center rounded-full bg-blue font-display text-[34px] text-white">התקבל</span>
+                <span className="grid h-[104px] w-[104px] place-items-center rounded-full bg-blue font-display text-[34px] text-white">{t("התקבל")}</span>
               </span>
-              <h2 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">תודה, הבקשה נשלחה</h2>
-              <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">נבדוק את פרטי הכשרות מול המשגיח ונעדכן אתכם בטלפון שהשארתם.</p>
+              <h2 className="mb-0 mt-8 font-display text-[clamp(36px,3.4vw,52px)] font-normal leading-none">{t("תודה, הבקשה נשלחה")}</h2>
+              <p className="mx-auto mb-0 mt-4 max-w-[380px] text-[17px] leading-[1.6] text-muted">{t("נבדוק את פרטי הכשרות מול המשגיח ונעדכן אתכם בטלפון שהשארתם.")}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -99,27 +100,27 @@ export function AddRestaurant() {
                 }}
                 className="mt-8 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white"
               >
-                בקשה נוספת
+                {t("בקשה נוספת")}
               </button>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-x-4 gap-y-5 cmp:grid-cols-2">
               <div className="cmp:col-span-2">
-                <h2 className="m-0 font-display text-[52px] font-normal leading-[.92] cmp:text-[clamp(32px,2.8vw,44px)] cmp:leading-none">הצטרפות למערך הכשרות</h2>
-                <p className="mb-0 mt-2 text-[15px] text-muted">שדות המסומנים ב-<span className="text-accent">*</span> הם שדות חובה</p>
+                <h2 className="m-0 font-display text-[52px] font-normal leading-[.92] cmp:text-[clamp(32px,2.8vw,44px)] cmp:leading-none">{t("הצטרפות למערך הכשרות")}</h2>
+                <p className="mb-0 mt-2 text-[15px] text-muted">{t("שדות המסומנים ב-")}<span className="text-accent">*</span> {t("הם שדות חובה")}</p>
               </div>
 
-              <Field id="ar-name" label="שם המסעדה" required className="cmp:col-span-2">
+              <Field id="ar-name" label={t("שם המסעדה")} required className="cmp:col-span-2">
                 <input id="ar-name" name="name" required className={input} />
               </Field>
-              <Field id="ar-country" label="מדינה" required>
+              <Field id="ar-country" label={t("מדינה")} required>
                 <input id="ar-country" name="country" required className={input} />
               </Field>
-              <Field id="ar-city" label="עיר" required>
+              <Field id="ar-city" label={t("עיר")} required>
                 <input id="ar-city" name="city" required className={input} />
               </Field>
 
-              <Field id="ar-type" label="סוג המסעדה" className="cmp:col-span-2">
+              <Field id="ar-type" label={t("סוג המסעדה")} className="cmp:col-span-2">
                 <span className="relative">
                   <select
                     id="ar-type"
@@ -129,15 +130,13 @@ export function AddRestaurant() {
                     className={cn(input, "cursor-pointer appearance-none pe-10", !type && "text-[#757575]")}
                   >
                     <option value="" disabled>
-                      בחירת סוג
+                      {t("בחירת סוג")}
                     </option>
-                    {TYPES.map((t) => (
-                      <option key={t} className="text-ink">
-                        {t}
-                      </option>
+                    {TYPES.map((x) => (
+<option key={x} value={x} className="text-ink">{t(x)}</option>
                     ))}
                   </select>
-                  <span aria-hidden="true" className="pointer-events-none absolute left-[18px] top-1/2 -translate-y-1/2 text-sm">
+                  <span aria-hidden="true" className="pointer-events-none absolute end-[18px] top-1/2 -translate-y-1/2 text-sm">
                     ▾
                   </span>
                 </span>
@@ -145,22 +144,22 @@ export function AddRestaurant() {
 
               <div className="my-1 border-t-[1.5px] border-dashed border-ink/25 cmp:col-span-2" />
 
-              <Field id="ar-contact" label="שם הפונה" required>
+              <Field id="ar-contact" label={t("שם הפונה")} required>
                 <input id="ar-contact" name="contact" required autoComplete="name" className={input} />
               </Field>
-              <Field id="ar-phone" label="טלפון / וואטסאפ" required>
+              <Field id="ar-phone" label={t("טלפון / וואטסאפ")} required>
                 <input id="ar-phone" name="phone" type="tel" required autoComplete="tel" dir="ltr" className={cn(input, "text-right")} />
               </Field>
-              <Field id="ar-notes" label="הערות" className="cmp:col-span-2">
+              <Field id="ar-notes" label={t("הערות")} className="cmp:col-span-2">
                 <input id="ar-notes" name="notes" className={input} />
               </Field>
 
               <Consent />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2 cmp:col-span-2">
-                <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">הפרטים ישמשו רק לבדיקת הבקשה ולחזרה אליכם.</p>
-                {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{err}</p>}
+                <p className="m-0 max-w-[300px] text-[13px] leading-[1.5] text-muted">{t("הפרטים ישמשו רק לבדיקת הבקשה ולחזרה אליכם.")}</p>
+                {err && <p role="alert" className="m-0 basis-full text-sm font-bold text-accent">{t(err)}</p>}
                 <button type="submit" disabled={sending} className="disabled:opacity-60 inline-flex h-14 cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[30px] text-base font-normal text-white hover:bg-accent-hover">
-                  שליחת הבקשה <span aria-hidden="true">←</span>
+                  {t("שליחת הבקשה")} <span aria-hidden="true">{t("←")}</span>
                 </button>
               </div>
             </form>

@@ -1,3 +1,4 @@
+import { t, initialsIn } from "@/i18n";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Rabbi } from "@/data/rabbis";
@@ -25,7 +26,7 @@ export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: 
         {showPhoto ? (
           <img
             src={rabbi.photo}
-            alt=""
+            alt={t(rabbi.name)}
             loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
@@ -40,7 +41,7 @@ export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: 
             }
           />
         ) : (
-          rabbi.initials
+          initialsIn(rabbi.name, rabbi.initials)
         )}
       </span>
     </span>

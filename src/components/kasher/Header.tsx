@@ -5,6 +5,8 @@ import { useLocation } from "react-router-dom";
 import { NAV } from "./data";
 import { SiteLink } from "./SiteLink";
 import { LogoMark } from "./LogoMark";
+import { LangSwitch, LangLinks } from "./LangSwitch";
+import { t } from "@/i18n";
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -26,9 +28,9 @@ export function Header() {
     <>
       <a
         href="#main"
-        className="fixed right-4 top-[-80px] z-[100] rounded-xl bg-ink px-5 py-3 font-bold text-white focus:top-4 focus:text-white"
+        className="fixed start-4 top-[-80px] z-[100] rounded-xl bg-ink px-5 py-3 font-bold text-white focus:top-4 focus:text-white"
       >
-        דילוג לתוכן
+        {t("דילוג לתוכן")}
       </a>
 
       <header
@@ -49,14 +51,14 @@ export function Header() {
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px] text-deep" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px]">
-                כשר <span className="text-blue">כשר</span>
+                {t("כשר")} <span className="text-blue">{t("כשר")}</span>
               </span>
-              <span className="mt-px text-xs tracking-[.02em] text-muted">ועד רבני אירופה</span>
+              <span className="mt-px text-xs tracking-[.02em] text-muted">{t("ועד רבני אירופה")}</span>
             </span>
-            <span className="sr-only">לדף הבית</span>
+            <span className="sr-only">{t("לדף הבית")}</span>
           </SiteLink>
 
-          <nav aria-label="ניווט ראשי" className="hidden items-center gap-[clamp(16px,2vw,34px)] dsk:flex">
+          <nav aria-label={t("ניווט ראשי")} className="hidden items-center gap-[clamp(16px,2vw,34px)] dsk:flex">
             {NAV.map((n) => {
               const active = n.href === pathname || pathname.startsWith(n.href + "/");
               return (
@@ -69,23 +71,26 @@ export function Header() {
                     active ? "border-blue text-blue" : "border-transparent text-ink",
                   )}
                 >
-                  {n.label}
+                  {t(n.label)}
                 </SiteLink>
               );
             })}
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <div className="hidden dsk:block">
+              <LangSwitch />
+            </div>
             <a
               href="#donate"
               className="inline-flex h-12 items-center gap-2.5 rounded-full bg-accent px-6 text-[15px] font-normal text-white transition-[background,transform] duration-[250ms] hover:-translate-y-px hover:bg-accent-hover hover:text-white"
             >
-              תרומות <span aria-hidden="true">←</span>
+              {t("תרומות")} <span aria-hidden="true">{t("←")}</span>
             </a>
             <button
               type="button"
               onClick={() => setMenu(true)}
-              aria-label="פתיחת תפריט"
+              aria-label={t("פתיחת תפריט")}
               aria-expanded={menu}
               className="flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full border-[1.5px] border-ink bg-transparent p-0 dsk:hidden"
             >
@@ -97,27 +102,27 @@ export function Header() {
       </header>
 
       {menu && (
-        <div ref={menuRef} role="dialog" aria-modal="true" aria-label="תפריט" tabIndex={-1} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col overflow-y-auto overscroll-contain bg-ink p-6 text-paper outline-none">
+        <div ref={menuRef} role="dialog" aria-modal="true" aria-label={t("תפריט")} tabIndex={-1} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col overflow-y-auto overscroll-contain bg-ink p-6 text-paper outline-none">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-white cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" />
             <span className="flex flex-col leading-none">
               <span className="whitespace-nowrap font-display text-[28px] text-white">
-                כשר <span className="text-sky">כשר</span>
+                {t("כשר")} <span className="text-sky">{t("כשר")}</span>
               </span>
-              <span className="mt-px text-xs tracking-[.02em] text-mist">ועד רבני אירופה</span>
+              <span className="mt-px text-xs tracking-[.02em] text-mist">{t("ועד רבני אירופה")}</span>
             </span>
             </span>
             <button
               type="button"
               onClick={close}
-              aria-label="סגירת תפריט"
+              aria-label={t("סגירת תפריט")}
               className="h-12 w-12 cursor-pointer rounded-full border-[1.5px] border-paper bg-transparent text-[22px] text-paper"
             >
               ✕
             </button>
           </div>
-          <nav aria-label="ניווט נייד" className="mt-12 flex flex-col gap-1.5">
+          <nav aria-label={t("ניווט נייד")} className="mt-12 flex flex-col gap-1.5">
             {NAV.map((n) => (
               <SiteLink
                 key={n.label}
@@ -125,16 +130,25 @@ export function Header() {
                 onClick={close}
                 className="border-b border-paper/[.12] py-3.5 font-display text-[36px] leading-[1.15] text-paper hover:text-paper"
               >
-                {n.label}
+                {t(n.label)}
               </SiteLink>
             ))}
           </nav>
+          <LangLinks
+            className="mt-8"
+            itemClassName={(on) =>
+              cn(
+                "inline-flex h-11 items-center rounded-full border-[1.5px] px-4 text-[15px]",
+                on ? "border-paper bg-paper text-ink hover:text-ink" : "border-paper/30 text-paper hover:border-paper hover:text-paper",
+              )
+            }
+          />
           <a
             href="#donate"
             onClick={close}
             className="mt-auto flex h-[60px] items-center justify-center rounded-full bg-accent text-lg font-bold text-white hover:text-white"
           >
-            לתרומה ←
+            {t("לתרומה ←")}
           </a>
         </div>
       )}

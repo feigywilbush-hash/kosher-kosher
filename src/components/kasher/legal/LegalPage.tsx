@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { pageText } from "@/data/pages";
 import { Accent } from "../PageText";
 import { SiteLink } from "../SiteLink";
+import { t, lang, DEFAULT_LANG } from "@/i18n";
 
 /** **bold** inside a line. */
 function inline(s: string): ReactNode {
@@ -65,9 +66,9 @@ export function LegalPage({ page }: { page: "terms" | "privacy" | "accessibility
   return (
     <div className="flow-root bg-white pb-16 pt-[clamp(96px,10vw,150px)] cmp:bg-transparent">
       <article className="mx-auto w-[min(100%-40px,820px)]">
-        <nav aria-label="פירורי לחם" className="mb-6 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} className="mb-6 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{pageText(page, "title").replace(/\*/g, "")}</span>
@@ -75,8 +76,14 @@ export function LegalPage({ page }: { page: "terms" | "privacy" | "accessibility
         <h1 className="m-0 font-display text-[clamp(52px,7vw,104px)] font-normal leading-[.92]">
           <Accent text={pageText(page, "title")} />
         </h1>
-        {pageText(page, "updated") && <p className="mb-0 mt-4 text-sm text-muted">עודכן לאחרונה: {pageText(page, "updated")}</p>}
-        <div className="mt-10 rounded-[28px] bg-white p-[clamp(22px,3.4vw,48px)] cmp:shadow-[0_30px_60px_-40px_rgba(12,23,51,.25)]">
+        {pageText(page, "updated") && <p className="mb-0 mt-4 text-sm text-muted">{t("עודכן לאחרונה:")} {pageText(page, "updated")}</p>}
+        {/* The legal text is binding in Hebrew only; other languages show it as is, with a note. */}
+        {lang !== DEFAULT_LANG && <p className="mb-0 mt-6 rounded-[16px] bg-tint px-4 py-3 text-[15px] leading-[1.6] text-ink">{t("הנוסח המחייב של עמוד זה הוא בעברית, ולכן הוא מוצג כאן בעברית.")}</p>}
+        <div
+          dir="rtl"
+          lang="he"
+          className="mt-10 rounded-[28px] bg-white p-[clamp(22px,3.4vw,48px)] text-right cmp:shadow-[0_30px_60px_-40px_rgba(12,23,51,.25)]"
+        >
           <Body text={pageText(page, "body")} />
         </div>
       </article>

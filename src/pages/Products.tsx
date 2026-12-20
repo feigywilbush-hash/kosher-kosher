@@ -8,7 +8,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 
 const ProductsPage = () => {
   useKasherMotion();
-  usePageTitle("מוצרים כשרים");
+  usePageTitle("מוצרים כשרים בחו״ל");
   return (
     <SiteShell>
       <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">

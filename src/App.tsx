@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lang, DEFAULT_LANG, routerBase } from "./i18n";
 import { ScrollManager } from "./components/kasher/ScrollManager";
 import { useSmoothScroll } from "./hooks/use-smooth-scroll";
 import { usePageTitle } from "./hooks/use-page-title";
@@ -31,10 +32,16 @@ const Private = ({ title, children }: { title: string; children: ReactNode }) =>
   return <>{children}</>;
 };
 
+/** Leaves the language prefix for the Hebrew-only areas. */
+const ToHebrew = () => {
+  window.location.replace(import.meta.env.BASE_URL.replace(/\/$/, "") + window.location.pathname.slice(routerBase.length));
+  return null;
+};
+
 const App = () => {
   useSmoothScroll();
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+    <BrowserRouter basename={routerBase}>
       <ScrollManager />
       <Suspense fallback={null}>
       <Routes>
@@ -47,14 +54,25 @@ const App = () => {
         <Route path="/rabbis/:id" element={<RabbiPage />} />
         <Route path="/world" element={<WorldPage />} />
         <Route path="/world/:code" element={<CountryRoute />} />
+        <Route path="/world/:code/:city" element={<CountryRoute />} />
         <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/suggest" element={<SuggestPage />} />
         <Route path="/terms" element={<LegalPage page="terms" />} />
         <Route path="/privacy" element={<LegalPage page="privacy" />} />
         <Route path="/accessibility" element={<LegalPage page="accessibility" />} />
-        <Route path="/mashgiach/*" element={<Private title="אזור המשגיחים"><MashgiachApp /></Private>} />
-        <Route path="/admin/*" element={<Private title="ניהול האתר"><AdminApp /></Private>} />
+        {lang === DEFAULT_LANG ? (
+          <>
+            <Route path="/mashgiach/*" element={<Private title="אזור המשגיחים"><MashgiachApp /></Private>} />
+            <Route path="/admin/*" element={<Private title="ניהול האתר"><AdminApp /></Private>} />
+          </>
+        ) : (
+          <>
+            {/* The admin and the mashgiach area are in Hebrew only. */}
+            <Route path="/mashgiach/*" element={<ToHebrew />} />
+            <Route path="/admin/*" element={<ToHebrew />} />
+          </>
+        )}
         <Route path="/" element={<Index />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
