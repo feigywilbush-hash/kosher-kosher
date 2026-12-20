@@ -102,7 +102,7 @@ export function Header() {
       </header>
 
       {menu && (
-        <div ref={menuRef} role="dialog" aria-modal="true" aria-label={t("תפריט")} tabIndex={-1} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col overflow-y-auto overscroll-contain bg-ink p-6 text-paper outline-none">
+        <div ref={menuRef} role="dialog" aria-modal="true" aria-label={t("תפריט")} tabIndex={-1} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col overflow-y-auto overscroll-contain bg-ink p-5 text-paper outline-none">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 text-white cmp:gap-3">
             <LogoMark className="relative top-[1.5px] h-[39px] w-[39px]" />
@@ -122,23 +122,23 @@ export function Header() {
               ✕
             </button>
           </div>
-          <nav aria-label={t("ניווט נייד")} className="mt-12 flex flex-col gap-1.5">
+          <nav aria-label={t("ניווט נייד")} className="mt-6 flex flex-col">
             {NAV.map((n) => (
               <SiteLink
                 key={n.label}
                 to={n.href}
                 onClick={close}
-                className="border-b border-paper/[.12] py-3.5 font-display text-[36px] leading-[1.15] text-paper hover:text-paper"
+                className="border-b border-paper/[.12] py-2.5 font-body text-[20px] font-bold leading-[1.25] text-paper hover:text-paper"
               >
                 {t(n.label)}
               </SiteLink>
             ))}
           </nav>
           <LangLinks
-            className="mt-8"
+            className="mb-5 mt-5 gap-1.5"
             itemClassName={(on) =>
               cn(
-                "inline-flex h-11 items-center rounded-full border-[1.5px] px-4 text-[15px]",
+                "inline-flex h-10 items-center rounded-full border-[1.5px] px-3 text-sm",
                 on ? "border-paper bg-paper text-ink hover:text-ink" : "border-paper/30 text-paper hover:border-paper hover:text-paper",
               )
             }
@@ -146,7 +146,7 @@ export function Header() {
           <a
             href="#donate"
             onClick={close}
-            className="mt-auto flex h-[60px] items-center justify-center rounded-full bg-accent text-lg font-bold text-white hover:text-white"
+            className="sticky bottom-0 mt-auto flex h-[56px] shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-white hover:text-white"
           >
             {t("לתרומה ←")}
           </a>
