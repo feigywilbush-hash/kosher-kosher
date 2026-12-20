@@ -2,14 +2,15 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Accent, Lines } from "./PageText";
 import { pageText } from "@/data/pages";
 import { useNavigate } from "react-router-dom";
+import { t } from "@/i18n";
 
 const BarcodeScanner = lazy(() => import("./products/BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
 
 const CORNERS = [
-  "right-0 top-0 border-r-4 border-t-4 rounded-tr-[14px]",
-  "left-0 top-0 border-l-4 border-t-4 rounded-tl-[14px]",
-  "bottom-0 right-0 border-b-4 border-r-4 rounded-br-[14px]",
-  "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-[14px]",
+  "start-0 top-0 border-s-4 border-t-4 rounded-ss-[14px]",
+  "end-0 top-0 border-e-4 border-t-4 rounded-se-[14px]",
+  "bottom-0 start-0 border-b-4 border-s-4 rounded-es-[14px]",
+  "bottom-0 end-0 border-b-4 border-e-4 rounded-ee-[14px]",
 ];
 
 /** Deterministic pseudo-barcode bars seeded from the code. */
@@ -70,7 +71,7 @@ export function Scan() {
           </p>
           <form onSubmit={onSubmit} className="mt-9 max-w-[560px]">
             <label htmlFor="barcode-in" className="mb-2.5 block text-sm font-bold">
-              מספר ברקוד או שם המוצר
+              {t("מספר ברקוד או שם המוצר")}
             </label>
             <div className="flex gap-2.5">
               <input
@@ -81,14 +82,14 @@ export function Scan() {
                 enterKeyHint="search"
                 placeholder="7290000123456"
                 autoComplete="off"
-                className="h-16 min-w-0 flex-1 rounded-[18px] border-[1.5px] border-ink/[.18] bg-white px-[22px] text-right text-[20px] text-ink outline-none placeholder:font-mono placeholder:tracking-[.14em] placeholder:text-ink/30 focus:border-blue"
+                className="h-16 min-w-0 flex-1 rounded-[18px] border-[1.5px] border-ink/[.18] bg-white px-[22px] text-start text-[20px] text-ink outline-none placeholder:font-mono placeholder:tracking-[.14em] placeholder:text-ink/30 focus:border-blue"
               />
               <button
                 type="submit"
                 disabled={!barcode.trim()}
                 className="flex h-16 flex-none cursor-pointer items-center gap-2.5 rounded-[18px] border-none bg-accent px-[30px] text-[17px] font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
               >
-                בדיקה <span aria-hidden="true">←</span>
+                {t("בדיקה")} <span aria-hidden="true">{t("←")}</span>
               </button>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-5">
@@ -98,7 +99,7 @@ export function Scan() {
                 className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full border-[1.5px] border-ink bg-transparent px-5 text-[15px] font-bold text-ink hover:bg-ink hover:text-white"
               >
                 <span aria-hidden="true" className="h-3 w-4 rounded-[3px] border-2 border-current" />
-                סריקה במצלמה
+                {t("סריקה במצלמה")}
               </button>
             </div>
           </form>
@@ -125,12 +126,12 @@ export function Scan() {
                     <span key={i} className={b.dark ? "bg-ink" : "bg-transparent"} style={{ flex: b.f }} />
                   ))}
                 </div>
-                <span ref={laserRef} className="pointer-events-none absolute -left-3.5 -right-3.5 top-0 h-0">
+                <span ref={laserRef} className="pointer-events-none absolute -end-3.5 -start-3.5 top-0 h-0">
                   <span className="absolute inset-x-0 bottom-0 h-11 bg-[linear-gradient(0deg,rgba(255,90,60,.28),rgba(255,90,60,0))]" />
                   <span className="absolute inset-x-0 top-[-1px] h-0.5 rounded-sm bg-[#FF5A3C] shadow-[0_0_12px_3px_rgba(255,90,60,.75),0_0_40px_8px_rgba(208,65,40,.35)]" />
                 </span>
               </div>
-              <div className="mt-2 whitespace-nowrap text-center font-mono text-[13px] tracking-[.2em] [direction:ltr] cmp:text-[15px] cmp:tracking-[.3em]">{shown}</div>
+              <div className="mt-2 whitespace-nowrap text-center font-mono text-[13px] tracking-[.2em] [direction:ltr] cmp:text-[15px] cmp:tracking-[.3em]">{t(shown)}</div>
             </div>
           </div>
 

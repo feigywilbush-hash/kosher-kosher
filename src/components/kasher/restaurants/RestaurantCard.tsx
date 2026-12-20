@@ -3,6 +3,7 @@ import type { Restaurant } from "@/data/restaurants";
 import { RestaurantImage } from "./RestaurantImage";
 import { TypeTag } from "./tags";
 import { restaurantPath } from "./paths";
+import { t } from "@/i18n";
 
 /** The whole card links to the restaurant's page (the title's link is stretched over it). */
 export function RestaurantCard({ r, headingLevel = 3, distance }: { r: Restaurant; headingLevel?: 2 | 3; /** "1.2 ק״מ ממך", from "near me". */ distance?: string }) {
@@ -14,36 +15,36 @@ export function RestaurantCard({ r, headingLevel = 3, distance }: { r: Restauran
           <RestaurantImage r={r} />
         </div>
         {r.authority === "vaad" && (
-          <span className="absolute right-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-normal text-ink">
+          <span className="absolute start-3 top-3 inline-flex h-7 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-normal text-ink">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            בפיקוח פעיל
+            {t("בפיקוח פעיל")}
           </span>
         )}
         {r.status === "בבדיקה" && (
-          <span className="absolute left-3 top-3 inline-flex h-7 items-center rounded-full bg-accent px-3 text-xs font-bold text-white">בבדיקה</span>
+          <span className="absolute end-3 top-3 inline-flex h-7 items-center rounded-full bg-accent px-3 text-xs font-bold text-white">{t("בבדיקה")}</span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col px-3 pb-2 pt-5">
         <div className="text-[13px] text-muted">
-          {r.country} · {r.city}
-          {distance && <span className="font-bold text-blue"> · {distance}</span>}
+          {t(r.country)} · {t(r.city)}
+          {distance && <span className="font-bold text-blue"> · {t(distance)}</span>}
         </div>
         <H className="mb-0 mt-2 font-body text-[22px] font-bold leading-[1.25] [text-wrap:balance]">
           <Link
             to={restaurantPath(r)}
             className="text-ink outline-none after:absolute after:inset-0 after:rounded-[24px] after:content-[''] hover:text-ink focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-offset-[3px] focus-visible:after:outline-accent"
           >
-            {r.name}
+            {t(r.name)}
           </Link>
         </H>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
           <TypeTag type={r.type} />
           <span
             aria-hidden="true"
-            className="inline-flex flex-none items-center gap-2 text-[15px] font-normal text-ink transition-colors duration-[250ms] group-hover:text-blue [&>span]:transition-transform [&>span]:duration-300 group-hover:[&>span]:-translate-x-1"
+            className="inline-flex flex-none items-center gap-2 text-[15px] font-normal text-ink transition-colors duration-[250ms] group-hover:text-blue [&>span]:transition-transform [&>span]:duration-300 group-hover:[&>span]:-translate-x-1 ltr:group-hover:[&>span]:translate-x-1"
           >
-            לעמוד המסעדה <span>←</span>
+            {t("לעמוד המסעדה")} <span>{t("←")}</span>
           </span>
         </div>
       </div>

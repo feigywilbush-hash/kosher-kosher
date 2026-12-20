@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { FileText, Play } from "lucide-react";
 import { MediaViewer, youTubeId } from "../MediaViewer";
 import type { Certification } from "@/data/rabbis";
+import { t } from "@/i18n";
 
 type Media = Exclude<Certification, string>;
 
@@ -22,7 +23,7 @@ export function CertMedia({ items }: { items: Media[] }) {
               <button
                 type="button"
                 onClick={() => setOpen(m)}
-                className="group flex w-full cursor-pointer flex-col gap-2.5 border-0 bg-transparent p-0 text-right"
+                className="group flex w-full cursor-pointer flex-col gap-2.5 border-0 bg-transparent p-0 text-start"
               >
                 <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-white">
                   {thumb ? (
@@ -38,7 +39,7 @@ export function CertMedia({ items }: { items: Media[] }) {
                     m.video && <video src={m.video} preload="metadata" muted playsInline className="h-full w-full object-cover" />
                   )}
                   {m.pdf && !m.video && thumb && (
-                    <span aria-hidden="true" className="absolute bottom-2 left-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-blue shadow">PDF</span>
+                    <span aria-hidden="true" className="absolute bottom-2 end-2 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-blue shadow">PDF</span>
                   )}
                   {m.video && (
                     <span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-ink/20">
@@ -48,8 +49,8 @@ export function CertMedia({ items }: { items: Media[] }) {
                     </span>
                   )}
                 </span>
-                <span className="text-[16px] font-bold leading-snug text-ink group-hover:text-blue">{m.title}</span>
-                {m.note && <span className="-mt-1.5 text-sm text-muted">{m.note}</span>}
+                <span className="text-[16px] font-bold leading-snug text-ink group-hover:text-blue">{t(m.title)}</span>
+                {m.note && <span className="-mt-1.5 text-sm text-muted">{t(m.note)}</span>}
               </button>
             </li>
           );

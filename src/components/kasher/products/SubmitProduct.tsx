@@ -1,4 +1,5 @@
 import { SubmitProductForm } from "./SubmitProductForm";
+import { t } from "@/i18n";
 
 const STEPS = [
   { n: "01", t: "שולחים את המוצר", d: "שם, ברקוד ותמונה של האריזה ורשימת הרכיבים." },
@@ -16,18 +17,18 @@ export function SubmitProduct() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-6 cmp:gap-[clamp(32px,5vw,88px)]">
         <div data-reveal="0" className="flex flex-col rounded-[32px] bg-navy px-5 py-9 cmp:rounded-none cmp:bg-transparent cmp:p-0 dsk:sticky dsk:top-28">
           <h2 className="m-0 font-display text-[clamp(52px,7.4vw,128px)] font-normal leading-[.92]">
-            לא מצאתם? <span className="text-sky">שלחו לבדיקה</span>
+            {t("לא מצאתם?")} <span className="text-sky">{t("שלחו לבדיקה")}</span>
           </h2>
           <div className="mt-6 max-w-[480px] text-[clamp(17px,1.3vw,20px)] leading-[1.65] text-mist [text-wrap:pretty]">
-            <p className="m-0">מוצר שלא מופיע במאגר עדיין לא נבדק. שלחו לנו את פרטיו ותמונה של האריזה, ורבני כשר כשר יבדקו אותו בשבילכם.</p>
+            <p className="m-0">{t("מוצר שלא מופיע במאגר עדיין לא נבדק. שלחו לנו את פרטיו ותמונה של האריזה, ורבני כשר כשר יבדקו אותו בשבילכם.")}</p>
           </div>
           <ol className="m-0 mt-[clamp(32px,3.6vw,56px)] list-none border-t border-paper/[.18] p-0">
             {STEPS.map((s) => (
               <li key={s.n} className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 border-b border-paper/[.14] px-1 py-[22px]">
                 <span className="pt-1 font-body tabular-nums text-[13px] text-sky">{s.n}</span>
                 <span className="flex flex-col gap-1.5">
-                  <span className="font-body text-[clamp(20px,1.6vw,24px)] font-bold leading-tight text-white">{s.t}</span>
-                  <span className="text-base leading-[1.5] text-mist">{s.d}</span>
+                  <span className="font-body text-[clamp(20px,1.6vw,24px)] font-bold leading-tight text-white">{t(s.t)}</span>
+                  <span className="text-base leading-[1.5] text-mist">{t(s.d)}</span>
                 </span>
               </li>
             ))}

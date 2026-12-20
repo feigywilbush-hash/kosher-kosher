@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { CameraOff, X } from "lucide-react";
+import { lang, langInfo, t } from "@/i18n";
 
 type Status = "starting" | "scanning" | "denied" | "unavailable";
 
 const CORNERS = [
-  "right-0 top-0 border-r-4 border-t-4 rounded-tr-[14px]",
-  "left-0 top-0 border-l-4 border-t-4 rounded-tl-[14px]",
-  "bottom-0 right-0 border-b-4 border-r-4 rounded-br-[14px]",
-  "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-[14px]",
+  "start-0 top-0 border-s-4 border-t-4 rounded-ss-[14px]",
+  "end-0 top-0 border-e-4 border-t-4 rounded-se-[14px]",
+  "bottom-0 start-0 border-b-4 border-s-4 rounded-es-[14px]",
+  "bottom-0 end-0 border-b-4 border-e-4 rounded-ee-[14px]",
 ];
 
 /** Retail barcodes on grocery packs. */
@@ -120,26 +121,26 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
   };
 
   return createPortal(
-    <div dir="rtl" lang="he" data-lenis-prevent className="fixed inset-0 z-[100] grid place-items-center p-4 font-body">
+    <div dir={langInfo.dir} lang={lang} data-lenis-prevent className="fixed inset-0 z-[100] grid place-items-center p-4 font-body">
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-ink/60 backdrop-blur-[6px]" />
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="סריקת ברקוד"
+        aria-label={t("סריקת ברקוד")}
         className="relative flex max-h-[calc(100dvh-32px)] w-full max-w-[520px] flex-col overflow-y-auto rounded-[32px] bg-paper text-ink shadow-[0_40px_80px_-30px_rgba(5,11,30,.9)]"
       >
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-6 cmp:px-7 cmp:pt-7">
           <div>
             <h2 className="m-0 font-display text-[clamp(38px,6vw,52px)] font-normal leading-[.95]">
-              סריקת <span className="text-blue">ברקוד</span>
+              {t("סריקת")} <span className="text-blue">{t("ברקוד")}</span>
             </h2>
-            <p className="m-0 mt-2 text-base leading-[1.5] text-muted">כוונו את המצלמה לפסים שעל האריזה</p>
+            <p className="m-0 mt-2 text-base leading-[1.5] text-muted">{t("כוונו את המצלמה לפסים שעל האריזה")}</p>
           </div>
           <button
             ref={closeBtn}
             type="button"
             onClick={onClose}
-            aria-label="סגירת הסורק"
+            aria-label={t("סגירת הסורק")}
             className="grid h-12 w-12 flex-none cursor-pointer place-items-center rounded-full border-[1.5px] border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white"
           >
             <X size={22} strokeWidth={2} />
@@ -167,13 +168,13 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
               )}
             </div>
           </div>
-          {status === "starting" && <div className="absolute inset-x-0 bottom-5 text-center text-sm text-white/85">פותחים את המצלמה…</div>}
+          {status === "starting" && <div className="absolute inset-x-0 bottom-5 text-center text-sm text-white/85">{t("פותחים את המצלמה…")}</div>}
           {(status === "denied" || status === "unavailable") && (
             <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center text-white">
               <CameraOff size={40} strokeWidth={1.6} aria-hidden="true" />
-              <div className="font-display text-[30px] leading-tight">{status === "denied" ? "אין גישה למצלמה" : "המצלמה לא זמינה"}</div>
+              <div className="font-display text-[30px] leading-tight">{status === "denied" ? t("אין גישה למצלמה") : t("המצלמה לא זמינה")}</div>
               <p className="m-0 max-w-[320px] text-[15px] leading-[1.6] text-white/85">
-                {status === "denied" ? "אשרו גישה למצלמה בהגדרות הדפדפן ונסו שוב, או הקלידו את המספר שמתחת לפסים." : "אפשר להקליד את המספר שמתחת לפסים."}
+                {status === "denied" ? t("אשרו גישה למצלמה בהגדרות הדפדפן ונסו שוב, או הקלידו את המספר שמתחת לפסים.") : t("אפשר להקליד את המספר שמתחת לפסים.")}
               </p>
             </div>
           )}
@@ -181,7 +182,7 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
 
         <form onSubmit={submitManual} className="px-4 pb-6 pt-5 cmp:px-6 cmp:pb-7">
           <label htmlFor="scan-manual" className="mb-2.5 block text-sm font-bold">
-            או הקלידו את מספר הברקוד
+            {t("או הקלידו את מספר הברקוד")}
           </label>
           <div className="flex gap-2.5">
             <input
@@ -198,7 +199,7 @@ export function BarcodeScanner({ onResult, onClose }: { onResult: (code: string)
               disabled={!manual.trim()}
               className="flex h-14 flex-none cursor-pointer items-center gap-2 rounded-[18px] border-none bg-accent px-6 text-base font-bold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-accent"
             >
-              בדיקה <span aria-hidden="true">←</span>
+              {t("בדיקה")} <span aria-hidden="true">{t("←")}</span>
             </button>
           </div>
         </form>

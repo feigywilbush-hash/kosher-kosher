@@ -6,6 +6,7 @@
  * In a title, a word between asterisks is shown in the accent colour: "מסעדות *כשרות*".
  */
 import { TERMS, PRIVACY, ACCESSIBILITY } from "./legal";
+import { t as tr } from "@/i18n";
 
 export type PageFieldType = "title" | "text" | "textarea" | "image" | "longtext";
 export type PageField = { key: string; label: string; type: PageFieldType; default: string; help?: string };
@@ -208,7 +209,7 @@ const DEFAULTS: Record<string, Record<string, string>> = Object.fromEntries(
 /** The text for one field of a page: the admin's version if saved and not empty, otherwise the default. */
 export function pageText(page: string, key: string): string {
   const v = PAGE_OVERRIDES[page]?.[key];
-  return typeof v === "string" && v.trim() ? v : (DEFAULTS[page]?.[key] ?? "");
+  return tr(typeof v === "string" && v.trim() ? v : (DEFAULTS[page]?.[key] ?? ""));
 }
 
 export const pageDefaults = (page: string) => DEFAULTS[page] ?? {};

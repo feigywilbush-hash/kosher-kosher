@@ -10,6 +10,7 @@ import { FilterSelect } from "../restaurants/FilterSelect";
 import { ProductCard } from "./ProductCard";
 import { Pagination } from "./Pagination";
 import { SubmitProductForm } from "./SubmitProductForm";
+import { t } from "@/i18n";
 
 const BarcodeScanner = lazy(() => import("./BarcodeScanner").then((m) => ({ default: m.BarcodeScanner })));
 
@@ -96,13 +97,13 @@ export function ProductsDirectory() {
   return (
     <section id="products" data-screen-label="Products directory" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
       <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,7vw,112px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
-        <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-ink">
-            מוצרים כשרים
+            {t("מוצרים כשרים")}
           </span>
         </nav>
 
@@ -125,25 +126,25 @@ export function ProductsDirectory() {
         <div data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-[clamp(40px,4.4vw,72px)] flex flex-wrap items-center gap-3 rounded-[24px] bg-paper p-[clamp(12px,1.4vw,20px)] cmp:mx-0">
           <div className="relative min-w-[min(100%,240px)] flex-1">
             <label htmlFor="prod-q" className="sr-only">
-              חיפוש מוצר לפי שם או ברקוד
+              {t("חיפוש מוצר לפי שם או ברקוד")}
             </label>
-            <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-muted" />
+            <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-muted" />
             <input
               id="prod-q"
               type="search"
               value={rq}
               onChange={(e) => withReset(setRq)(e.target.value)}
-              placeholder="שם מוצר, מותג או ברקוד"
+              placeholder={t("שם מוצר, מותג או ברקוד")}
               autoComplete="off"
               enterKeyHint="search"
               className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-white pe-[130px] ps-[52px] cmp:pe-[172px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
             />
-            <div className="absolute left-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+            <div className="absolute end-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
               {rq && (
                 <button
                   type="button"
                   onClick={() => withReset(setRq)("")}
-                  aria-label="ניקוי החיפוש"
+                  aria-label={t("ניקוי החיפוש")}
                   className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white"
                 >
                   <X size={16} strokeWidth={2} />
@@ -155,47 +156,47 @@ export function ProductsDirectory() {
                 className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-none bg-accent px-4 text-[15px] font-bold text-white transition-colors duration-[250ms] hover:bg-accent-hover"
               >
                 <ScanBarcode size={20} strokeWidth={2} aria-hidden="true" />
-                <span className="cmp:hidden">סריקה</span>
-                <span className="hidden cmp:inline">סריקת ברקוד</span>
+                <span className="cmp:hidden">{t("סריקה")}</span>
+                <span className="hidden cmp:inline">{t("סריקת ברקוד")}</span>
               </button>
             </div>
           </div>
-          <div role="group" aria-label="סינון לפי סוג כשרות" className="hidden gap-1 rounded-full bg-white p-1 cmp:flex">
-            {KTYPES.map((t) => {
-              const on = ktype === t;
+          <div role="group" aria-label={t("סינון לפי סוג כשרות")} className="hidden gap-1 rounded-full bg-white p-1 cmp:flex">
+            {KTYPES.map((x) => {
+              const on = ktype === x;
               return (
                 <button
-                  key={t}
+                  key={x}
                   type="button"
-                  onClick={() => withReset(setKtype)(t)}
+                  onClick={() => withReset(setKtype)(x)}
                   aria-pressed={on}
                   className={cn(
                     "flex h-12 flex-none cursor-pointer items-center justify-center gap-2 rounded-full border-none px-[18px] text-[15px] font-normal transition-all duration-[250ms]",
                     on ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
                   )}
                 >
-                  <span className={cn("h-2 w-2 rounded-full", t === ALL ? (on ? "bg-white" : "bg-ink") : TYPE_DOT[t])} />
-                  {t}
+                  <span className={cn("h-2 w-2 rounded-full", x === ALL ? (on ? "bg-white" : "bg-ink") : TYPE_DOT[x])} />
+                  {t(x)}
                 </button>
               );
             })}
           </div>
           <FilterSelect<(typeof KTYPES)[number]>
-            label="סוג:"
+            label={t("סוג:")}
             value={ktype}
             onChange={withReset(setKtype)}
             options={KTYPES.map((t) => ({ value: t, label: t, count: countBy("ktype", (p) => t === ALL || p.kosherType === t) }))}
             className="w-full cmp:hidden"
           />
           <FilterSelect
-            label="מדינה:"
+            label={t("מדינה:")}
             value={country}
             onChange={withReset(setCountry)}
             options={[ALL, ...COUNTRIES].map((c) => ({ value: c, label: c === ALL ? "כל המדינות" : c, count: countBy("country", (p) => c === ALL || p.country === c) }))}
             className="min-w-[190px] flex-1 cmp:flex-none"
           />
           <FilterSelect
-            label="קטגוריה:"
+            label={t("קטגוריה:")}
             value={cat}
             onChange={withReset(setCat)}
             options={[ALL, ...CATEGORIES].map((c) => ({ value: c, label: c === ALL ? "כל הקטגוריות" : c, count: countBy("cat", (p) => c === ALL || p.category === c) }))}
@@ -204,13 +205,13 @@ export function ProductsDirectory() {
         </div>
 
         <div id="prod-results" className="mt-6 flex scroll-mt-28 items-center justify-between gap-4">
-          <h2 className="sr-only">רשימת המוצרים</h2>
+          <h2 className="sr-only">{t("רשימת המוצרים")}</h2>
           <p aria-live="polite" className="m-0 text-[15px] text-muted">
-            <span className="font-body tabular-nums text-ink">{filtered.length}</span> מוצרים {filtersOn ? "נמצאו" : "במאגר"}
+            <span className="font-body tabular-nums text-ink">{filtered.length}</span> {t("מוצרים")} {filtersOn ? t("נמצאו") : t("במאגר")}
           </p>
           {filtersOn && filtered.length > 0 && (
             <button type="button" onClick={reset} className="cursor-pointer border-none bg-transparent p-0 text-[15px] text-blue underline underline-offset-4 hover:text-accent">
-              ניקוי הסינון
+              {t("ניקוי הסינון")}
             </button>
           )}
         </div>
@@ -227,17 +228,17 @@ export function ProductsDirectory() {
               <div className="font-display text-[clamp(36px,3.6vw,56px)] leading-[.95]">
                 {q ? (
                   <>
-                    לא מצאנו את <span className="text-blue">״{q}״</span> במאגר
+                    {t("לא מצאנו את")} <span className="text-blue">{t("״")}{t(q)}{t("״")}</span> {t("במאגר")}
                   </>
                 ) : (
-                  "אין מוצרים בסינון הזה"
+                  t("אין מוצרים בסינון הזה")
                 )}
               </div>
               <p className="mb-0 mt-4 max-w-[420px] text-[17px] leading-[1.6] text-muted">
-                המוצר עדיין לא נבדק. שלחו את פרטי המוצר ורבני כשר כשר יבדקו ויוסיפו למאגר במידה והמוצר כשר.
+                {t("המוצר עדיין לא נבדק. שלחו את פרטי המוצר ורבני כשר כשר יבדקו ויוסיפו למאגר במידה והמוצר כשר.")}
               </p>
               <button type="button" onClick={reset} className="mt-6 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
-                ניקוי הסינון
+                {t("ניקוי הסינון")}
               </button>
             </div>
             <div className="rounded-[24px] bg-white p-[clamp(18px,2.4vw,32px)]">

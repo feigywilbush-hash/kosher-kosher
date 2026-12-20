@@ -10,6 +10,7 @@ import { SiteLink } from "../SiteLink";
 import { MediaViewer } from "../MediaViewer";
 import { asset } from "../data";
 import { ZoomIn } from "lucide-react";
+import { t, tf } from "@/i18n";
 
 const KIND_LABEL = Object.fromEntries(UPDATE_KINDS.map((k) => [k.id, k.label])) as Record<UpdateKind, string>;
 
@@ -41,11 +42,11 @@ function UpdateImages({ images, name }: { images: string[]; name: string }) {
             <button
               type="button"
               onClick={() => setOpen(imgUrl(src))}
-              aria-label={`הגדלת תמונה ${i + 1} של ${name}`}
+              aria-label={tf("הגדלת תמונה {a} של {b}", { a: t(i + 1), b: t(name) })}
               className="group relative block h-[96px] w-[96px] cursor-zoom-in overflow-hidden rounded-[14px] border-0 bg-white p-0 cmp:h-[112px] cmp:w-[112px]"
             >
               <img src={imgUrl(src)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
-              <span aria-hidden="true" className="absolute bottom-1.5 left-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-ink shadow">
+              <span aria-hidden="true" className="absolute bottom-1.5 end-1.5 grid h-7 w-7 place-items-center rounded-full bg-white/90 text-ink shadow">
                 <ZoomIn size={14} strokeWidth={2} />
               </span>
             </button>
@@ -63,10 +64,10 @@ function UpdateCard({ u }: { u: KashrutUpdate }) {
   const style = KIND_STYLE[u.kind];
   return (
     <li data-reveal className="relative overflow-hidden rounded-[24px] bg-paper">
-      <span aria-hidden="true" className={cn("absolute inset-y-0 right-0 w-1.5", style.bar)} />
+      <span aria-hidden="true" className={cn("absolute inset-y-0 start-0 w-1.5", style.bar)} />
       <article className="grid grid-cols-1 gap-x-10 gap-y-4 px-[clamp(20px,2.6vw,40px)] py-[clamp(20px,2.2vw,32px)] cmp:grid-cols-[150px_minmax(0,1fr)_minmax(0,260px)]">
         <div className="flex flex-row items-center gap-3 cmp:flex-col cmp:items-start">
-          <span className={cn("inline-flex h-8 items-center rounded-full px-3.5 text-sm font-bold", style.badge)}>{KIND_LABEL[u.kind]}</span>
+          <span className={cn("inline-flex h-8 items-center rounded-full px-3.5 text-sm font-bold", style.badge)}>{t(KIND_LABEL[u.kind])}</span>
           <time dateTime={u.date} className="text-sm font-bold tabular-nums text-muted">
             {fmtDate(u.date)}
           </time>
@@ -75,19 +76,19 @@ function UpdateCard({ u }: { u: KashrutUpdate }) {
           <h3 className="m-0 font-display text-[clamp(28px,2.4vw,38px)] font-normal leading-[1.02]">
             {r ? (
               <Link to={restaurantPath(r)} className="text-ink hover:text-blue">
-                {u.business.name}
+                {t(u.business.name)}
               </Link>
             ) : (
               u.business.name
             )}
           </h3>
-          {place && <p className="mb-0 mt-1.5 text-[15px] text-muted">{place}</p>}
-          <p className="mb-0 mt-3 text-[17px] leading-[1.65] text-ink [text-wrap:pretty]">{u.text}</p>
+          {place && <p className="mb-0 mt-1.5 text-[15px] text-muted">{t(place)}</p>}
+          <p className="mb-0 mt-3 text-[17px] leading-[1.65] text-ink [text-wrap:pretty]">{t(u.text)}</p>
           {u.images && u.images.length > 0 && <UpdateImages images={u.images} name={u.business.name} />}
         </div>
-        <div className="border-t border-ink/[.12] pt-4 cmp:border-r cmp:border-t-0 cmp:pr-6 cmp:pt-0">
-          <p className="m-0 text-sm text-muted">פורסם על ידי</p>
-          <p className="mb-0 mt-1 text-[16px] font-bold leading-snug text-ink">{u.publisher}</p>
+        <div className="border-t border-ink/[.12] pt-4 cmp:border-s cmp:border-t-0 cmp:ps-6 cmp:pt-0">
+          <p className="m-0 text-sm text-muted">{t("פורסם על ידי")}</p>
+          <p className="mb-0 mt-1 text-[16px] font-bold leading-snug text-ink">{t(u.publisher)}</p>
         </div>
       </article>
     </li>
@@ -103,13 +104,13 @@ export function KashrutUpdates() {
   return (
     <section data-screen-label="Kashrut updates" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
       <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,7vw,112px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
-        <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-ink">
-            עדכוני כשרות
+            {t("עדכוני כשרות")}
           </span>
         </nav>
 
@@ -126,7 +127,7 @@ export function KashrutUpdates() {
           </p>
         </div>
 
-        <div data-reveal="0" role="group" aria-label="סינון לפי סוג עדכון" className="mt-[clamp(40px,5vw,80px)] flex flex-wrap gap-2">
+        <div data-reveal="0" role="group" aria-label={t("סינון לפי סוג עדכון")} className="mt-[clamp(40px,5vw,80px)] flex flex-wrap gap-2">
           {chips.map((c) => {
             const on = c.id === kind;
             const count = c.id === "all" ? all.length : all.filter((u) => u.kind === c.id).length;
@@ -141,14 +142,14 @@ export function KashrutUpdates() {
                   on ? "border-ink bg-ink text-white" : "border-ink/20 bg-transparent text-ink hover:border-ink",
                 )}
               >
-                {c.label}
+                {t(c.label)}
                 <span className={cn("tabular-nums text-sm", on ? "text-mist" : "text-muted")}>{count}</span>
               </button>
             );
           })}
         </div>
         <p aria-live="polite" className="sr-only">
-          מוצגים {list.length} עדכונים
+          {t("מוצגים")} {list.length} {t("עדכונים")}
         </p>
 
         {list.length > 0 ? (
@@ -163,7 +164,7 @@ export function KashrutUpdates() {
             className="mt-[clamp(20px,2.4vw,32px)] flex items-center gap-3 rounded-[24px] bg-paper px-[clamp(20px,2.6vw,40px)] py-7 text-[17px] text-muted"
           >
             <span aria-hidden="true" className="h-2 w-2 flex-none rounded-full bg-blue" />
-            {kind === "all" ? "אין עדכוני כשרות כרגע." : `אין כרגע עדכונים מסוג "${KIND_LABEL[kind]}".`}
+            {kind === "all" ? t("אין עדכוני כשרות כרגע.") : tf("אין כרגע עדכונים מסוג \"{a}\".", { a: t(KIND_LABEL[kind]) })}
           </div>
         )}
 
@@ -172,9 +173,9 @@ export function KashrutUpdates() {
           className="-mx-[calc(20px-2.5vw)] mt-[clamp(56px,6vw,96px)] flex flex-wrap items-center justify-between gap-x-10 gap-y-5 rounded-[28px] bg-ink p-[clamp(20px,2.6vw,40px)] text-white cmp:mx-0"
         >
           <div className="max-w-[620px]">
-            <h2 className="m-0 font-display text-[clamp(32px,2.8vw,44px)] font-normal leading-none">ראיתם משהו חשוד?</h2>
+            <h2 className="m-0 font-display text-[clamp(32px,2.8vw,44px)] font-normal leading-none">{t("ראיתם משהו חשוד?")}</h2>
             <p className="mb-0 mt-3 text-[17px] leading-[1.65] text-mist [text-wrap:pretty]">
-              תעודה שנראית לא תקינה, עסק שמציג כשרות שלא בתוקף או כל דבר שמעורר ספק. דווחו לנו ונבדוק.
+              {t("תעודה שנראית לא תקינה, עסק שמציג כשרות שלא בתוקף או כל דבר שמעורר ספק. דווחו לנו ונבדוק.")}
             </p>
           </div>
           <a
@@ -183,7 +184,7 @@ export function KashrutUpdates() {
             rel="noopener noreferrer"
             className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-accent px-[26px] text-base text-white hover:bg-accent-hover hover:text-white"
           >
-            דיווח בוואטסאפ <span aria-hidden="true">←</span>
+            {t("דיווח בוואטסאפ")} <span aria-hidden="true">{t("←")}</span>
           </a>
         </div>
       </div>

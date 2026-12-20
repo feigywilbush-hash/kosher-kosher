@@ -6,6 +6,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { HERO_COUNTRIES as COUNTRIES, DISHES, EASE_IO, TYPE_C, TYPE_DOT, asset } from "./data";
 import { SiteLink } from "./SiteLink";
 import { Pause, Play } from "lucide-react";
+import { t, tf } from "@/i18n";
 
 const MODES = [
   { id: "product", label: "בדיקת מוצר", href: "/products" },
@@ -36,7 +37,7 @@ function StripIcon({ k }: { k: number }) {
           {[2, 1, 3, 1, 2, 3, 1, 2].map((w, i) => (
             <span key={i} className={c} style={{ width: w }} />
           ))}
-          <span className="kk-scan absolute -left-1 -right-1 top-0 h-[1.5px] rounded-sm bg-[#FF6B4E] shadow-[0_0_6px_1px_rgba(255,107,78,.8)]" />
+          <span className="kk-scan absolute -end-1 -start-1 top-0 h-[1.5px] rounded-sm bg-[#FF6B4E] shadow-[0_0_6px_1px_rgba(255,107,78,.8)]" />
         </span>
       )}
       {k === 1 && (
@@ -44,13 +45,13 @@ function StripIcon({ k }: { k: number }) {
           {[7, 12, 17].map((l, i) => (
             <span key={l} className={cn("kk-steam absolute top-0 h-1.5 w-0.5 rounded-sm", c)} style={{ left: l, animationDelay: `${i * 300}ms` }} />
           ))}
-          <span className="absolute bottom-[3px] left-[3px] right-px h-[9px] rounded-t-xl border-[1.6px] border-b-0 border-sky" />
-          <span className={cn("absolute bottom-px left-0 right-[-2px] h-[1.6px] rounded-sm", c)} />
+          <span className="absolute bottom-[3px] end-[3px] start-px h-[9px] rounded-t-xl border-[1.6px] border-b-0 border-sky" />
+          <span className={cn("absolute bottom-px end-0 start-[-2px] h-[1.6px] rounded-sm", c)} />
         </span>
       )}
       {k === 2 && (
         <span className="relative h-[22px] w-[22px] overflow-hidden rounded-full border-[1.6px] border-sky">
-          <span className={cn("absolute -left-0.5 -right-0.5 top-1/2 -mt-[.6px] h-[1.2px]", c)} />
+          <span className={cn("absolute -end-0.5 -start-0.5 top-1/2 -mt-[.6px] h-[1.2px]", c)} />
           <span className="kk-spin absolute -bottom-0.5 -top-0.5 left-1/2 -ml-[5px] w-2.5 rounded-full border-[1.2px] border-sky" />
         </span>
       )}
@@ -187,7 +188,7 @@ export function Hero() {
                   <Accent text={pageText("home", "heroTop")} />
                 </span>
               </span>
-              <span className="block overflow-hidden pb-[.1em] pt-[.06em] text-[clamp(46px,13vw,60px)] cmp:text-[clamp(63px,6.95vw,125px)] leading-[.94] tracking-[-.01em] [text-wrap:balance]">
+              <span className="block overflow-hidden pb-[.1em] pt-[.06em] text-[clamp(46px,13vw,60px)] ltr:text-[clamp(36px,10vw,50px)] cmp:text-[clamp(63px,6.95vw,125px)] ltr:cmp:text-[clamp(54px,5.4vw,100px)] leading-[.94] tracking-[-.01em] [text-wrap:balance]">
                 <span data-line="1" className="inline-block">{pageText("home", "heroTitle")}</span>
               </span>
             </h1>
@@ -196,7 +197,7 @@ export function Hero() {
             </p>
 
             <div data-hero-in="400" className="hidden max-[1210px]:order-4 cmp:block mt-[clamp(24px,2.6vw,38px)] max-[1210px]:mt-0 w-full max-w-[600px]">
-              <div role="group" aria-label="סוג חיפוש" className="mb-3.5 flex flex-col gap-2.5 cmp:flex-row">
+              <div role="group" aria-label={t("סוג חיפוש")} className="mb-3.5 flex flex-col gap-2.5 cmp:flex-row">
                 {MODES.map((m, i) => {
                   const on = i === 0;
                   return (
@@ -210,7 +211,7 @@ export function Hero() {
                           : "border-ink/20 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-white",
                       )}
                     >
-                      {m.label}
+                      {t(m.label)}
                     </SiteLink>
                   );
                 })}
@@ -233,8 +234,8 @@ export function Hero() {
                   type="button"
                   onClick={() => setPaused(!paused)}
                   aria-pressed={paused}
-                  aria-label={paused ? "הפעלת סיבוב היעדים" : "עצירת סיבוב היעדים"}
-                  className="absolute -bottom-[2%] left-[2%] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-navy/25 bg-white text-ink shadow-sm hover:border-ink"
+                  aria-label={paused ? t("הפעלת סיבוב היעדים") : t("עצירת סיבוב היעדים")}
+                  className="absolute -bottom-[2%] end-[2%] z-10 grid h-11 w-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-navy/25 bg-white text-ink shadow-sm hover:border-ink"
                 >
                   {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
                 </button>
@@ -280,9 +281,9 @@ export function Hero() {
                         <button
                           type="button"
                           onClick={() => goWorld(i)}
-                          aria-label={"הצגת " + c.name}
+                          aria-label={tf("הצגת {a}", { a: t(c.name) })}
                           aria-pressed={on}
-                          className={cn("absolute left-0 top-0 cursor-pointer whitespace-nowrap rounded-full border-none font-body font-normal", on ? "bg-accent text-white" : "bg-paper/[.08] text-soft")}
+                          className={cn("absolute end-0 top-0 cursor-pointer whitespace-nowrap rounded-full border-none font-body font-normal", on ? "bg-accent text-white" : "bg-paper/[.08] text-soft")}
                           style={{
                             transform: `translate(-50%,-50%) rotate(${-(ang + wRot)}deg)`,
                             transition: `transform ${dialEase}, background .4s, color .4s`,
@@ -291,7 +292,7 @@ export function Hero() {
                             fontSize: "clamp(12px,2.2cqw,15px)",
                           }}
                         >
-                          {c.name}
+                          {t(c.name)}
                         </button>
                       </span>
                     );
@@ -306,7 +307,7 @@ export function Hero() {
                         key={c.code}
                         role="img"
                         aria-hidden={!on}
-                        aria-label={DISHES[c.code].dish}
+                        aria-label={t(DISHES[c.code].dish)}
                         className="absolute inset-[-6%] h-[112%] w-[112%] bg-cover bg-center"
                         style={{
                           backgroundImage: `url("${asset(pageText("home", `dish${c.code}`) || DISHES[c.code].src).replace(/"/g, "%22")}")`,
@@ -327,32 +328,32 @@ export function Hero() {
               />
 
               {/* Dish ticket */}
-              <div className="absolute left-[22px] top-[88%] z-[4] cmp:bottom-[-2%] cmp:left-[-4%] cmp:top-auto">
+              <div className="absolute end-[22px] top-[88%] z-[4] cmp:bottom-[-2%] cmp:end-[-4%] cmp:top-auto">
                 <div data-pop="1100" className="relative">
                   <div
                     className="rounded-[20px] bg-white px-[18px] pb-3.5 pt-[30px] text-ink shadow-[0_30px_60px_-24px_rgba(12,23,51,.55),0_0_0_1px_rgba(12,23,51,.06)]"
                     style={{ width: "clamp(232px,40cqw,300px)" }}
                   >
-                    <div className="pl-14 font-display text-[clamp(26px,2.2vw,32px)] leading-none">{dish.dish}</div>
+                    <div className="pe-14 font-display text-[clamp(26px,2.2vw,32px)] leading-none">{t(dish.dish)}</div>
                     <div className="mt-1.5 text-[13px] text-muted">
-                      {cur.name} · {cur.cities}
+                      {t(cur.name)} · {t(cur.cities)}
                     </div>
                     <div className="mt-3.5 flex items-center justify-between gap-2.5 border-t-[1.5px] border-dashed border-ink/20 pt-3">
                       <span className={cn("inline-flex h-7 items-center gap-[7px] whitespace-nowrap rounded-full px-3 text-[13px] font-bold", TYPE_C[dish.type].bg, TYPE_C[dish.type].fg)}>
                         <span className={cn("h-[7px] w-[7px] rounded-full", TYPE_DOT[dish.type])} />
-                        {dish.type}
+                        {t(dish.type)}
                       </span>
                       <a href="#world" className="whitespace-nowrap text-[13px] font-bold text-ink hover:text-accent">
-                        מסעדות ביעד ←
+                        {t("מסעדות ביעד ←")}
                       </a>
                     </div>
                   </div>
                   <span
                     aria-hidden="true"
-                    className="absolute left-[-18px] top-[-34px] flex h-[88px] w-[88px] -rotate-12 flex-col items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_30px_-10px_rgba(208,65,40,.7)]"
+                    className="absolute end-[-18px] top-[-34px] flex h-[88px] w-[88px] -rotate-12 flex-col items-center justify-center rounded-full bg-accent text-white shadow-[0_16px_30px_-10px_rgba(208,65,40,.7)]"
                   >
                     <span className="absolute inset-1.5 rounded-full border border-dashed border-white/75" />
-                    <span className="font-display text-[32px] leading-none">כשר</span>
+                    <span className="font-display text-[32px] leading-none">{t("כשר")}</span>
                   </span>
                 </div>
               </div>
@@ -362,7 +363,7 @@ export function Hero() {
 
         {/* Quick-link strip */}
         <nav
-          aria-label="קיצורי דרך"
+          aria-label={t("קיצורי דרך")}
           data-hero-in="700"
           className="relative z-[2] mt-[clamp(36px,4vw,56px)] grid grid-cols-1 overflow-hidden rounded-[22px] bg-ink shadow-[0_30px_60px_-36px_rgba(12,23,51,.6)] cmp:grid-cols-4"
         >
@@ -377,10 +378,10 @@ export function Hero() {
             >
               <span className="flex items-center justify-between">
                 <StripIcon k={i} />
-                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full border border-paper/30 text-sm">←</span>
+                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full border border-paper/30 text-sm">{t("←")}</span>
               </span>
-              <span className="font-display text-[clamp(22px,1.9vw,28px)] leading-[1.05]">{l.t}</span>
-              <span className="text-[13px] text-mist">{l.d}</span>
+              <span className="font-display text-[clamp(22px,1.9vw,28px)] leading-[1.05]">{t(l.t)}</span>
+              <span className="text-[13px] text-mist">{t(l.d)}</span>
             </SiteLink>
           ))}
         </nav>

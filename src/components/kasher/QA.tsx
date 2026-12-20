@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { QS } from "./data";
 import { SiteLink } from "./SiteLink";
+import { t } from "@/i18n";
 
 const timeFmt = new Intl.DateTimeFormat("he-IL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jerusalem" });
 
@@ -17,7 +18,7 @@ function TypingDots() {
     return () => as.forEach((a) => a.cancel());
   }, []);
   return (
-    <div ref={ref} aria-label="מקלידים" className="flex gap-1.5 self-start rounded-[20px_20px_6px_20px] bg-paper px-[18px] py-4">
+    <div ref={ref} aria-label={t("מקלידים")} className="flex gap-1.5 self-start rounded-[20px_20px_6px_20px] bg-paper px-[18px] py-4">
       {[0, 1, 2].map((i) => (
         <span key={i} className="h-2 w-2 rounded-full bg-navy" />
       ))}
@@ -33,8 +34,8 @@ function Answer({ text }: { text: string }) {
   }, [reduced]);
   return (
     <div ref={ref} className="max-w-[86%] self-start rounded-[20px_20px_6px_20px] bg-paper px-[18px] py-3.5 text-[17px] leading-[1.6] text-ink">
-      <div className="mb-1 text-[13px] font-bold text-blue">מחלקת שאלות ותשובות</div>
-      {text}
+      <div className="mb-1 text-[13px] font-bold text-blue">{t("מחלקת שאלות ותשובות")}</div>
+      {t(text)}
     </div>
   );
 }
@@ -84,13 +85,13 @@ export function QA() {
       <div data-reveal={stacked ? undefined : "200"} className={cn("flex flex-col overflow-hidden rounded-[28px] bg-ink shadow-[0_40px_80px_-40px_rgba(5,11,30,.8)]", stacked ? "mb-5 mt-1" : "min-h-[500px]")}>
         <div className="flex items-center gap-3.5 border-b border-paper/10 px-[22px] py-[18px]">
           <span aria-hidden="true" className="grid h-[46px] w-[46px] place-items-center rounded-full bg-blue font-display text-xl">
-            ש״ת
+            {t("ש״ת")}
           </span>
           <span className="flex flex-col gap-1">
-            <span className="text-base font-bold">מחלקת שאלות ותשובות</span>
+            <span className="text-base font-bold">{t("מחלקת שאלות ותשובות")}</span>
             <span className="flex items-center gap-1.5 text-[13px] text-mist">
               <span className="h-[7px] w-[7px] rounded-full bg-sky" />
-              זמינים לשאלות
+              {t("זמינים לשאלות")}
             </span>
           </span>
         </div>
@@ -100,21 +101,21 @@ export function QA() {
           className="flex flex-1 flex-col gap-3.5 px-[22px] py-6"
           style={{ backgroundImage: "radial-gradient(rgba(142,166,255,.08) 1px, transparent 1px)", backgroundSize: "18px 18px" }}
         >
-          <span className="self-center rounded-full bg-paper/[.08] px-3 py-1 text-xs text-mist">היום</span>
+          <span className="self-center rounded-full bg-paper/[.08] px-3 py-1 text-xs text-mist">{t("היום")}</span>
           <div className="max-w-[82%] self-end rounded-[20px_20px_20px_6px] bg-blue px-[18px] py-3.5 text-[17px] leading-[1.55] text-white">
-            {q}
-            <div className="mt-1.5 text-left text-[11px] opacity-75">{timeFmt.format(new Date(now))} ✓✓</div>
+            {t(q)}
+            <div className="mt-1.5 text-end text-[11px] opacity-75">{timeFmt.format(new Date(now))} ✓✓</div>
           </div>
-          {typing ? <TypingDots /> : <Answer key={q + openQ} text={a} />}
+          {typing ? <TypingDots /> : <Answer key={q + openQ} text={t(a)} />}
         </div>
         <div className="border-t border-paper/10 p-3.5">
           <SiteLink
             to="/qa#ask"
             className="flex h-[54px] items-center justify-between gap-3 rounded-full bg-paper pe-2 ps-[22px] text-base text-ink transition-colors duration-[250ms] hover:bg-white hover:text-ink"
           >
-            שאלו את הרב
+            {t("שאלו את הרב")}
             <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-ink/10 text-xl">
-              ←
+              {t("←")}
             </span>
           </SiteLink>
         </div>
@@ -138,7 +139,7 @@ export function QA() {
           to="/qa"
           className="inline-flex h-[52px] items-center gap-2.5 rounded-full border-[1.5px] border-paper/40 px-[26px] font-normal text-paper hover:bg-paper hover:text-navy"
         >
-          לכל השאלות <span aria-hidden="true">←</span>
+          {t("לכל השאלות")} <span aria-hidden="true">{t("←")}</span>
         </SiteLink>
       </div>
 
@@ -153,12 +154,12 @@ export function QA() {
                   onClick={(e) => ask(i, e.currentTarget.parentElement)}
                   aria-pressed={on}
                   className={cn(
-                    "grid w-full flex-1 cursor-pointer grid-cols-[44px_minmax(0,1fr)_14px] items-center gap-3.5 border-b border-paper/[.14] bg-transparent px-1 py-[22px] text-right text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-white",
+                    "grid w-full flex-1 cursor-pointer grid-cols-[44px_minmax(0,1fr)_14px] items-center gap-3.5 border-b border-paper/[.14] bg-transparent px-1 py-[22px] text-start text-[clamp(17px,1.35vw,21px)] leading-[1.45] transition-colors duration-[250ms] hover:text-white",
                     on ? "text-white" : "text-mist",
                   )}
                 >
                   <span className="font-mono text-[13px] text-sky">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="[text-wrap:pretty]">{x.q}</span>
+                  <span className="[text-wrap:pretty]">{t(x.q)}</span>
                   <span className={cn("h-2.5 w-2.5 rounded-full transition-[background] duration-[250ms]", on ? "bg-accent" : "bg-paper/[.18]")} />
                 </button>
                 {stacked && openQ === i && chat}

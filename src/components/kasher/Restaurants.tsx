@@ -7,6 +7,7 @@ import { TYPE_C, TYPE_DOT, asset, type KType } from "./data";
 import { SiteLink } from "./SiteLink";
 import { FilterSelect } from "./restaurants/FilterSelect";
 import { restaurantPath } from "./restaurants/paths";
+import { t } from "@/i18n";
 
 const COUNTRY_ORDER = ["קפריסין", "יוון", "תאילנד", "הונגריה"];
 const CITIES = ["הכל", ...[...new Set(RESTAURANTS.map((r) => r.country))].sort((a, b) => COUNTRY_ORDER.indexOf(a) - COUNTRY_ORDER.indexOf(b))];
@@ -53,13 +54,13 @@ export function Restaurants() {
         </div>
         <div data-reveal="150" className="w-[min(100%,380px)]">
           <label htmlFor="rest-q" className="mb-1.5 block text-sm font-bold">
-            חיפוש מסעדה
+            {t("חיפוש מסעדה")}
           </label>
           <input
             id="rest-q"
             value={rq}
             onChange={(e) => setRq(e.target.value)}
-            placeholder="שם מסעדה, עיר או מדינה"
+            placeholder={t("שם מסעדה, עיר או מדינה")}
             autoComplete="off"
             className="h-14 w-full border-0 border-b-[1.5px] border-ink bg-transparent p-0 text-xl text-ink outline-none focus:border-blue"
           />
@@ -68,7 +69,7 @@ export function Restaurants() {
 
       <div data-reveal="200" className="relative z-10 mt-10 flex flex-wrap items-center justify-between gap-5">
         <FilterSelect
-          label="מדינה:"
+          label={t("מדינה:")}
           value={city}
           onChange={setCity}
           options={CITIES.map((c) => ({
@@ -79,7 +80,7 @@ export function Restaurants() {
           outlined
           className="w-full cmp:hidden"
         />
-        <div role="group" aria-label="סינון לפי עיר" className="hidden flex-wrap gap-2 cmp:flex">
+        <div role="group" aria-label={t("סינון לפי עיר")} className="hidden flex-wrap gap-2 cmp:flex">
           {CITIES.map((c) => {
             const on = city === c;
             return (
@@ -93,27 +94,27 @@ export function Restaurants() {
                   on ? "border-ink bg-ink text-white" : "border-ink/[.18] bg-transparent text-ink",
                 )}
               >
-                {c}
+                {t(c)}
               </button>
             );
           })}
         </div>
-        <div role="group" aria-label="סינון לפי סוג" className="flex gap-1 rounded-full bg-paper p-1">
-          {TYPES.map((t) => {
-            const on = type === t;
+        <div role="group" aria-label={t("סינון לפי סוג")} className="flex gap-1 rounded-full bg-paper p-1">
+          {TYPES.map((x) => {
+            const on = type === x;
             return (
               <button
-                key={t}
+                key={x}
                 type="button"
-                onClick={() => setType(t)}
+                onClick={() => setType(x)}
                 aria-pressed={on}
                 className={cn(
                   "flex h-10 cursor-pointer items-center gap-2 rounded-full border-none px-4 text-sm font-bold transition-all duration-[250ms]",
                   on ? "bg-white text-ink" : "bg-transparent text-muted",
                 )}
               >
-                <span className={cn("h-2 w-2 rounded-full", t === "הכל" ? "bg-ink" : TYPE_DOT[t])} />
-                {t}
+                <span className={cn("h-2 w-2 rounded-full", x === "הכל" ? "bg-ink" : TYPE_DOT[x])} />
+                {t(x)}
               </button>
             );
           })}
@@ -147,10 +148,10 @@ export function Restaurants() {
             />
           ))}
           <span className="absolute inset-x-0 bottom-0 h-[60%] bg-[linear-gradient(0deg,rgba(12,23,51,.75),rgba(12,23,51,0))]" />
-          <span className={cn("absolute right-3.5 top-3.5 rounded-full px-3 py-[5px] text-xs font-bold", hov ? cn(TYPE_C[hov.type].bg, TYPE_C[hov.type].fg) : "bg-white text-ink")}>
+          <span className={cn("absolute start-3.5 top-3.5 rounded-full px-3 py-[5px] text-xs font-bold", hov ? cn(TYPE_C[hov.type].bg, TYPE_C[hov.type].fg) : "bg-white text-ink")}>
             {hov ? `${hov.type} · ${hov.level}` : ""}
           </span>
-          <span className="absolute bottom-3.5 left-4 right-4 font-display text-[26px] leading-none text-white">{hov?.name ?? ""}</span>
+          <span className="absolute bottom-3.5 end-4 start-4 font-display text-[26px] leading-none text-white">{hov?.name ?? ""}</span>
         </div>
 
         {filtered.map((r, i) => (
@@ -163,26 +164,26 @@ export function Restaurants() {
           >
             <span className="font-mono text-[13px] text-muted">{String(i + 1).padStart(2, "0")}</span>
             <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="font-display text-[clamp(28px,3.2vw,50px)] leading-none">{r.name}</span>
+              <span className="font-display text-[clamp(28px,3.2vw,50px)] leading-none">{t(r.name)}</span>
               <span className="text-sm text-muted cmp:hidden">
-                {r.country} · {r.city}
+                {t(r.country)} · {t(r.city)}
               </span>
             </span>
-            <span className="hidden text-base text-muted cmp:inline">{r.country}</span>
+            <span className="hidden text-base text-muted cmp:inline">{t(r.country)}</span>
             <span className={cn("inline-flex h-8 items-center gap-2 justify-self-start rounded-full px-3.5 text-sm font-bold", TYPE_C[r.type].bg, TYPE_C[r.type].fg)}>
               <span className={cn("h-[7px] w-[7px] rounded-full", TYPE_DOT[r.type])} />
-              {r.type}
+              {t(r.type)}
             </span>
-            <span className="hidden text-[15px] font-bold cmp:inline">{r.level}</span>
+            <span className="hidden text-[15px] font-bold cmp:inline">{t(r.level)}</span>
             <span aria-hidden="true" className="hidden h-11 w-11 place-items-center justify-self-end rounded-full border border-ink/20 text-lg cmp:grid">
-              ←
+              {t("←")}
             </span>
           </SiteLink>
         ))}
 
         {filtered.length === 0 && (
           <div className="py-14 text-center">
-            <div className="font-display text-4xl">לא נמצאו מסעדות בסינון הזה</div>
+            <div className="font-display text-4xl">{t("לא נמצאו מסעדות בסינון הזה")}</div>
             <button
               type="button"
               onClick={() => {
@@ -192,16 +193,16 @@ export function Restaurants() {
               }}
               className="mt-4 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold"
             >
-              ניקוי הסינון
+              {t("ניקוי הסינון")}
             </button>
           </div>
         )}
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
-        <span className="text-sm text-muted">{RESTAURANTS.length} מסעדות כשרות באתר</span>
+        <span className="text-sm text-muted">{RESTAURANTS.length} {t("מסעדות כשרות באתר")}</span>
         <SiteLink to="/restaurants" className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-[26px] font-normal text-white hover:bg-blue hover:text-white">
-          לכל המסעדות <span aria-hidden="true">←</span>
+          {t("לכל המסעדות")} <span aria-hidden="true">{t("←")}</span>
         </SiteLink>
       </div>
     </section>

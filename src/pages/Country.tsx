@@ -5,6 +5,7 @@ import { findCity, findDestination } from "@/components/kasher/world/paths";
 import type { Destination } from "@/data/destinations";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { t, tf, T } from "@/i18n";
 
 /** Keyed per country, so the intro motion replays when moving between countries. */
 function Country({ d, city }: { d: Destination; city?: string }) {
@@ -21,19 +22,19 @@ function CountryNotFound() {
         <h1 className="m-0 font-display text-[clamp(48px,6vw,96px)] font-normal leading-[.95]">
           <span className="block overflow-hidden pb-[.06em]">
             <span data-line className="block">
-              היעד <span className="text-blue">לא נמצא</span>
+              {t("היעד")} <span className="text-blue">{t("לא נמצא")}</span>
             </span>
           </span>
         </h1>
         <p data-hero-in="100" className="mx-auto mb-0 mt-5 max-w-[460px] text-lg leading-[1.6] text-muted">
-          ייתכן שהקישור שגוי. כל היעדים שבהשגחת הוועד מופיעים ברשימה.
+          {t("ייתכן שהקישור שגוי. כל היעדים שבהשגחת הוועד מופיעים ברשימה.")}
         </p>
         <Link
           data-hero-in="200"
           to="/world"
           className="mt-8 inline-flex h-[52px] items-center gap-2.5 rounded-full bg-ink px-[26px] text-base text-white hover:bg-blue hover:text-white"
         >
-          לכל היעדים <span aria-hidden="true">←</span>
+          {t("לכל היעדים")} <span aria-hidden="true">{t("←")}</span>
         </Link>
       </div>
     </section>
@@ -46,7 +47,7 @@ const CountryRoute = () => {
   const city = d && cityParam ? findCity(d, cityParam) : undefined;
   const missing = !d || (!!cityParam && !city);
   usePageTitle(
-    missing ? "היעד לא נמצא" : city ? `מסעדות כשרות ב${city.name}, ${d.name}` : `כשרות ב${d.name}: מסעדות, מוצרים וסופרים`,
+    missing ? "היעד לא נמצא" : city ? tf("מסעדות כשרות ב{a}, {b}", { a: t(city.name), in: T.at(city.name), b: t(d.name) }) : tf("כשרות ב{a}: מסעדות, מוצרים וסופרים", { a: t(d.name), in: T.at(d.name) }),
     { noindex: missing },
   );
   return (

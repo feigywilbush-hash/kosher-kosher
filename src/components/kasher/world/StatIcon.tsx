@@ -19,34 +19,34 @@ export function StatIcon({ kind }: { kind: "restaurants" | "products" | "superma
           ))}
           <span className="kk-lid absolute inset-x-0 bottom-[3px] top-0 origin-[3px_100%]">
             <span className="absolute left-1/2 top-[3px] -ml-[2.5px] h-[5px] w-[5px] rounded-full bg-current" />
-            <span className="absolute bottom-0 left-[3px] right-[3px] h-[11px] rounded-t-full border-[1.6px] border-b-0 border-current" />
+            <span className="absolute bottom-0 end-[3px] start-[3px] h-[11px] rounded-t-full border-[1.6px] border-b-0 border-current" />
           </span>
-          <span className="absolute bottom-[1.5px] left-0 right-0 h-[1.6px] rounded-sm bg-current" />
+          <span className="absolute bottom-[1.5px] end-0 start-0 h-[1.6px] rounded-sm bg-current" />
         </span>
       )}
       {kind === "products" && (
         // Basket: products drop in one after another.
         <span className="relative h-6 w-7 cmp:scale-[1.2]">
-          <span className="kk-drop absolute left-[7px] top-0 h-[6px] w-[5px] rounded-[1.5px] bg-current" />
-          <span className="kk-drop absolute left-[14px] top-0 h-[5px] w-[5px] rounded-full bg-[#FF6B4E]" style={{ animationDelay: "700ms" }} />
-          <span className="absolute bottom-[10px] left-[6px] right-[6px] h-[8px] rounded-t-full border-[1.4px] border-b-0 border-current" />
-          <span className="absolute bottom-[10px] left-0 right-0 h-[1.6px] rounded-sm bg-current" />
-          <span className="absolute bottom-0 left-[2.5px] right-[2.5px] h-[10px] rounded-b-[5px] border-[1.6px] border-t-0 border-current" />
-          <span className="absolute bottom-[2px] left-[9px] top-[16px] w-[1.4px] bg-current opacity-60" />
-          <span className="absolute bottom-[2px] right-[9px] top-[16px] w-[1.4px] bg-current opacity-60" />
+          <span className="kk-drop absolute end-[7px] top-0 h-[6px] w-[5px] rounded-[1.5px] bg-current" />
+          <span className="kk-drop absolute end-[14px] top-0 h-[5px] w-[5px] rounded-full bg-[#FF6B4E]" style={{ animationDelay: "700ms" }} />
+          <span className="absolute bottom-[10px] end-[6px] start-[6px] h-[8px] rounded-t-full border-[1.4px] border-b-0 border-current" />
+          <span className="absolute bottom-[10px] end-0 start-0 h-[1.6px] rounded-sm bg-current" />
+          <span className="absolute bottom-0 end-[2.5px] start-[2.5px] h-[10px] rounded-b-[5px] border-[1.6px] border-t-0 border-current" />
+          <span className="absolute bottom-[2px] end-[9px] top-[16px] w-[1.4px] bg-current opacity-60" />
+          <span className="absolute bottom-[2px] start-[9px] top-[16px] w-[1.4px] bg-current opacity-60" />
         </span>
       )}
       {kind === "supermarkets" && (
         // Storefront: the awning flutters and the "open" light blinks.
         <span className="relative h-6 w-7 cmp:scale-[1.2]">
-          <span className="kk-awning absolute left-0 right-0 top-[2px] flex h-[7px] origin-top overflow-hidden rounded-t-[3px] border-[1.4px] border-current">
+          <span className="kk-awning absolute end-0 start-0 top-[2px] flex h-[7px] origin-top overflow-hidden rounded-t-[3px] border-[1.4px] border-current">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className={cn("flex-1", i % 2 === 0 && "bg-current")} />
             ))}
           </span>
-          <span className="absolute bottom-[1px] left-[2px] right-[2px] top-[9px] border-[1.6px] border-t-0 border-current" />
-          <span className="absolute bottom-[1px] left-[5px] h-[8px] w-[6px] rounded-t-[2px] border-[1.4px] border-b-0 border-current" />
-          <span className="kk-open absolute right-[6px] top-[12px] h-[4px] w-[6px] rounded-[1px] bg-[#FF6B4E]" />
+          <span className="absolute bottom-[1px] end-[2px] start-[2px] top-[9px] border-[1.6px] border-t-0 border-current" />
+          <span className="absolute bottom-[1px] end-[5px] h-[8px] w-[6px] rounded-t-[2px] border-[1.4px] border-b-0 border-current" />
+          <span className="kk-open absolute start-[6px] top-[12px] h-[4px] w-[6px] rounded-[1px] bg-[#FF6B4E]" />
         </span>
       )}
     </span>

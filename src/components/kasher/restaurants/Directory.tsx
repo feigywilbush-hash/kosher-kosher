@@ -9,6 +9,7 @@ import { SiteLink } from "../SiteLink";
 import { RestaurantCard } from "./RestaurantCard";
 import { FilterSelect } from "./FilterSelect";
 import { fmtKm, km, restaurantPoint } from "./geo";
+import { t, tf } from "@/i18n";
 
 const NEAR_KM = 50;
 type Geo = { status: "idle" | "locating" | "done" | "denied" | "timeout" | "error"; at?: [number, number] };
@@ -110,13 +111,13 @@ export function Directory() {
   return (
     <section id="directory" data-screen-label="Restaurants directory" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
       <div className="bg-white px-[clamp(20px,4.6vw,80px)] cmp:rounded-[32px] pb-[clamp(48px,7vw,112px)] pt-[clamp(28px,3.6vw,56px)]">
-        <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-ink">
-            מסעדות כשרות
+            {t("מסעדות כשרות")}
           </span>
         </nav>
 
@@ -139,15 +140,15 @@ export function Directory() {
         <div data-hero-in="200" className="-mx-[calc(20px-2.5vw)] mt-[clamp(40px,4.4vw,72px)] flex cmp:mx-0 flex-wrap items-center gap-3 rounded-[24px] bg-paper p-[clamp(12px,1.4vw,20px)]">
           <div className="relative min-w-[min(100%,220px)] flex-1 dsk:max-w-[240px]">
             <label htmlFor="dir-q" className="sr-only">
-              חיפוש מסעדה
+              {t("חיפוש מסעדה")}
             </label>
-            <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-muted" />
+            <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-muted" />
             <input
               id="dir-q"
               type="search"
               value={rq}
               onChange={(e) => withReset(setRq)(e.target.value)}
-              placeholder="חיפוש מסעדה"
+              placeholder={t("חיפוש מסעדה")}
               autoComplete="off"
               className="h-14 w-full rounded-full border-[1.5px] border-transparent bg-white pe-12 ps-[52px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
             />
@@ -155,8 +156,8 @@ export function Directory() {
               <button
                 type="button"
                 onClick={() => withReset(setRq)("")}
-                aria-label="ניקוי החיפוש"
-                className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white"
+                aria-label={t("ניקוי החיפוש")}
+                className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white"
               >
                 <X size={16} strokeWidth={2} />
               </button>
@@ -168,7 +169,7 @@ export function Directory() {
               onClick={() => setGeo({ status: "idle" })}
               className="inline-flex h-14 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded-full border-none bg-blue px-4 cmp:w-auto text-[15px] text-white hover:bg-ink"
             >
-              <LocateFixed size={18} aria-hidden="true" /> ממוין לפי מרחק ממך <X size={16} aria-label="ביטול" />
+              <LocateFixed size={18} aria-hidden="true" /> {t("ממוין לפי מרחק ממך")} <X size={16} aria-label={t("ביטול")} />
             </button>
           ) : (
             <button
@@ -178,31 +179,31 @@ export function Directory() {
               className="inline-flex h-14 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-transparent bg-white px-4 cmp:w-auto text-[15px] text-ink hover:bg-ink hover:text-white disabled:cursor-wait"
             >
               {geo.status === "locating" ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <LocateFixed size={18} aria-hidden="true" />}
-              {geo.status === "locating" ? "מאתרים את המיקום שלך…" : "מסעדות קרובות אליי"}
+              {geo.status === "locating" ? t("מאתרים את המיקום שלך…") : t("מסעדות קרובות אליי")}
             </button>
           )}
-          <div role="group" aria-label="סינון לפי סוג" className="hidden gap-1 rounded-full bg-white p-1 cmp:flex">
-            {TYPES.map((t) => {
-              const on = type === t;
+          <div role="group" aria-label={t("סינון לפי סוג")} className="hidden gap-1 rounded-full bg-white p-1 cmp:flex">
+            {TYPES.map((x) => {
+              const on = type === x;
               return (
                 <button
-                  key={t}
+                  key={x}
                   type="button"
-                  onClick={() => withReset(setType)(t)}
+                  onClick={() => withReset(setType)(x)}
                   aria-pressed={on}
                   className={cn(
                     "flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-none px-3 text-[15px] font-normal transition-all duration-[250ms] cmp:flex-none cmp:px-[18px]",
                     on ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
                   )}
                 >
-                  <span className={cn("h-2 w-2 rounded-full", t === "הכל" ? (on ? "bg-white" : "bg-ink") : TYPE_DOT[t])} />
-                  {t}
+                  <span className={cn("h-2 w-2 rounded-full", x === "הכל" ? (on ? "bg-white" : "bg-ink") : TYPE_DOT[x])} />
+                  {t(x)}
                 </button>
               );
             })}
           </div>
           <FilterSelect<"הכל" | KType>
-            label="סוג:"
+            label={t("סוג:")}
             value={type}
             onChange={withReset(setType)}
             options={TYPES.map((t) => ({
@@ -213,14 +214,14 @@ export function Directory() {
             className="w-full cmp:hidden"
           />
           <FilterSelect
-            label="מדינה:"
+            label={t("מדינה:")}
             value={country}
             onChange={withReset(setCountry)}
             options={["הכל", ...COUNTRIES].map((c) => ({ value: c, label: c === "הכל" ? "כל המדינות" : c, count: countFor(c) }))}
             className="min-w-[200px] flex-1 cmp:flex-none dsk:min-w-[170px]"
           />
           <FilterSelect<"הכל" | Authority>
-            label="כשרות:"
+            label={t("כשרות:")}
             value={auth}
             onChange={withReset(setAuth)}
             options={AUTHS.map((a) => ({
@@ -234,39 +235,39 @@ export function Directory() {
 
         {/* Near me: messages */}
         <div className="mt-3 empty:hidden">
-          <h2 className="sr-only">רשימת העסקים</h2>
+          <h2 className="sr-only">{t("רשימת העסקים")}</h2>
           <p aria-live="polite" className="m-0 text-[15px] empty:hidden leading-[1.5] text-muted">
-            {geo.status === "denied" && "לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור מדינה."}
-            {geo.status === "timeout" && "איתור המיקום לקח יותר מדי זמן. ודאו ששירותי המיקום בטלפון פועלים ונסו שוב. אם פתחתם את האתר מתוך וואטסאפ או פייסבוק, נסו לפתוח אותו בדפדפן."}
-            {geo.status === "error" && "לא הצלחנו לאתר מיקום כרגע. נסו שוב, או בחרו מדינה."}
+            {geo.status === "denied" && t("לא קיבלנו הרשאה למיקום. אפשר לאשר מיקום בהגדרות הדפדפן, או לבחור מדינה.")}
+            {geo.status === "timeout" && t("איתור המיקום לקח יותר מדי זמן. ודאו ששירותי המיקום בטלפון פועלים ונסו שוב. אם פתחתם את האתר מתוך וואטסאפ או פייסבוק, נסו לפתוח אותו בדפדפן.")}
+            {geo.status === "error" && t("לא הצלחנו לאתר מיקום כרגע. נסו שוב, או בחרו מדינה.")}
             {nearMode && filtered.length > 0 &&
               (nearest > NEAR_KM
-                ? `אין מסעדות ברדיוס ${NEAR_KM} ק״מ ממך. הקרובה ביותר נמצאת במרחק ${fmtKm(nearest)}, והרשימה ממוינת מהקרובה לרחוקה.`
-                : "המסעדות ממוינות מהקרובה אליך לרחוקה.")}
+                ? tf("אין מסעדות ברדיוס {a} ק״מ ממך. הקרובה ביותר נמצאת במרחק {b}, והרשימה ממוינת מהקרובה לרחוקה.", { a: t(NEAR_KM), b: t(fmtKm(nearest)) })
+                : t("המסעדות ממוינות מהקרובה אליך לרחוקה."))}
           </p>
         </div>
 
         <p aria-live="polite" className="sr-only">
-          {filtered.length} מסעדות נמצאו
+          {filtered.length} {t("מסעדות נמצאו")}
         </p>
 
         {filtered.length > 0 ? (
           <div className="-mx-[calc(20px-2.5vw)] mt-[clamp(24px,2.6vw,40px)] grid cmp:mx-0 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] dsk:grid-cols-4 gap-[clamp(14px,1.6vw,24px)]">
             {filtered.slice(0, limit).map((r) => (
-              <RestaurantCard key={r.id} r={r} distance={nearMode ? `${fmtKm(distOf.get(r.id)!)} ממך${restaurantPoint(r)?.approx ? " (משוער)" : ""}` : undefined} />
+              <RestaurantCard key={r.id} r={r} distance={nearMode ? tf("{a} ממך{b}", { a: t(fmtKm(distOf.get(r.id)!)), b: t(restaurantPoint(r)?.approx ? " (משוער)" : "") }) : undefined} />
             ))}
           </div>
         ) : (
           <div className="py-16 text-center">
-            <div className="font-display text-4xl">לא נמצאו מסעדות בסינון הזה</div>
+            <div className="font-display text-4xl">{t("לא נמצאו מסעדות בסינון הזה")}</div>
             <p className="mx-auto mb-0 mt-3 max-w-[420px] text-base leading-[1.6] text-muted">
-              מכירים מסעדה כשרה שחסרה כאן?{" "}
+              {t("מכירים מסעדה כשרה שחסרה כאן?")}{" "}
               <SiteLink to="/join" className="text-blue underline underline-offset-4">
-                ספרו לנו עליה
+                {t("ספרו לנו עליה")}
               </SiteLink>
             </p>
             <button type="button" onClick={reset} className="mt-6 h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
-              ניקוי הסינון
+              {t("ניקוי הסינון")}
             </button>
           </div>
         )}
@@ -278,7 +279,7 @@ export function Directory() {
               onClick={() => setLimit((l) => l + page)}
               className="inline-flex h-[52px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-ink px-[26px] text-base font-normal text-white hover:bg-blue"
             >
-              הצגת עוד מסעדות
+              {t("הצגת עוד מסעדות")}
               <span className="font-mono text-[13px] text-white/60">{filtered.length - limit}</span>
             </button>
           </div>

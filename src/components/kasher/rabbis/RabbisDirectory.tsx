@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { SiteLink } from "../SiteLink";
 import { RabbiPhoto } from "./RabbiPhoto";
 import { GROUPS, PRESIDENT, RABBIS, RABBI_CONTACT, rabbiPath, type Rabbi, type RabbiGroup } from "@/data/rabbis";
+import { t, initialsIn } from "@/i18n";
 
 const GROUP_LABEL: Record<RabbiGroup, string> = { rabbis: "רבני הארגון", supervision: "השגחה ופיקוח" };
 
@@ -21,7 +22,7 @@ function President() {
         {PRESIDENT.photo && !failed ? (
           <img
             src={PRESIDENT.photo}
-            alt={`${PRESIDENT.name}`}
+            alt={t(PRESIDENT.name)}
             loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
@@ -29,24 +30,24 @@ function President() {
           />
         ) : (
           <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-display text-[96px] text-blue">
-            {PRESIDENT.initials}
+            {initialsIn(PRESIDENT.name, PRESIDENT.initials)}
           </span>
         )}
       </div>
       <div className="flex flex-col gap-4">
         <h3 id="president-name" className="m-0 font-display text-[clamp(36px,3.4vw,56px)] font-normal leading-[.95]">
-          {PRESIDENT.name}
+          {t(PRESIDENT.name)}
         </h3>
         <p className="-mt-2 mb-0 font-display text-[clamp(36px,3.4vw,56px)] leading-[1.02] text-blue">
-          <span className="block">הרב הראשי של קפריסין ויוון</span>
-          <span className="block">נשיא ועד רבני אירופה</span>
+          <span className="block">{t("הרב הראשי של קפריסין ויוון")}</span>
+          <span className="block">{t("נשיא ועד רבני אירופה")}</span>
         </p>
-        <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{PRESIDENT.bio}</p>
+        <p className="m-0 max-w-[620px] text-[17px] leading-[1.75] text-muted [text-wrap:pretty]">{t(PRESIDENT.bio)}</p>
         <Link
           to={rabbiPath(PRESIDENT)}
           className="inline-flex h-12 w-fit items-center gap-2.5 rounded-full bg-ink px-6 text-base text-white hover:bg-blue hover:text-white"
         >
-          לעמוד האישי <span aria-hidden="true">←</span>
+          {t("לעמוד האישי")} <span aria-hidden="true">{t("←")}</span>
         </Link>
       </div>
     </article>
@@ -61,29 +62,29 @@ function RabbiCard({ r, i }: { r: Rabbi; i: number }) {
     >
       <div className="flex items-start justify-between gap-4">
         <RabbiPhoto rabbi={r} />
-        <span className="rounded-full bg-white px-3.5 py-1.5 text-sm text-blue">{GROUP_LABEL[r.group]}</span>
+        <span className="rounded-full bg-white px-3.5 py-1.5 text-sm text-blue">{t(GROUP_LABEL[r.group])}</span>
       </div>
       <div>
         <h3 className="m-0 font-display text-[clamp(28px,2.3vw,36px)] font-normal leading-[1.02]">
           <Link to={rabbiPath(r)} className="text-ink after:absolute after:inset-0 after:rounded-[28px] group-hover:text-blue">
-            {r.name}
+            {t(r.name)}
           </Link>
         </h3>
-        <p className="mb-0 mt-2 text-[19px] leading-snug text-blue">{r.title}</p>
+        <p className="mb-0 mt-2 text-[19px] leading-snug text-blue">{t(r.title)}</p>
       </div>
-      {r.bio && <p className="m-0 text-[17px] leading-[1.65] text-muted [text-wrap:pretty]">{r.bio}</p>}
+      {r.bio && <p className="m-0 text-[17px] leading-[1.65] text-muted [text-wrap:pretty]">{t(r.bio)}</p>}
       {r.regions && (
-        <ul aria-label="אזור פעילות" className="m-0 mt-auto flex list-none flex-wrap gap-2 p-0 pt-1">
+        <ul aria-label={t("אזור פעילות")} className="m-0 mt-auto flex list-none flex-wrap gap-2 p-0 pt-1">
           {r.regions.map((g) => (
             <li key={g} className="inline-flex items-center gap-1.5 rounded-full border border-ink/[.14] px-3 py-1 text-sm text-muted">
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue" />
-              {g}
+              {t(g)}
             </li>
           ))}
         </ul>
       )}
       <span aria-hidden="true" className={cn("text-[15px] text-blue", !r.regions && "mt-auto")}>
-        לעמוד האישי ←
+        {t("לעמוד האישי ←")}
       </span>
     </li>
   );
@@ -96,13 +97,13 @@ export function RabbisDirectory() {
   return (
     <section id="rabbis" data-screen-label="Rabbis" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
       <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,7vw,112px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
-        <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-ink">
-            רבני כשר כשר
+            {t("רבני כשר כשר")}
           </span>
         </nav>
 
@@ -122,7 +123,7 @@ export function RabbisDirectory() {
           </div>
           <div data-hero-in="100" className="w-[min(100%,440px)]">
             <p className="m-0 text-[clamp(17px,1.3vw,20px)] leading-[1.6] text-muted [text-wrap:pretty]">
-              אתר כשר כשר פועל בהכוונת רבני ועד רבני אירופה, מתוך מטרה לתת לציבור מענה כשרותי מקצועי, ברור ואחראי בארץ ובעולם.
+              {t("אתר כשר כשר פועל בהכוונת רבני ועד רבני אירופה, מתוך מטרה לתת לציבור מענה כשרותי מקצועי, ברור ואחראי בארץ ובעולם.")}
             </p>
           </div>
         </div>
@@ -130,7 +131,7 @@ export function RabbisDirectory() {
         {/* President */}
         <div id="president" className="mt-[clamp(72px,8vw,128px)] scroll-mt-28">
           <h2 data-reveal="0" className="m-0 mb-[clamp(24px,3vw,44px)] font-display text-[clamp(44px,5vw,84px)] font-normal leading-[.92]">
-            בראש <span className="text-blue">הוועד</span>
+            {t("בראש")} <span className="text-blue">{t("הוועד")}</span>
           </h2>
           <President />
         </div>
@@ -139,9 +140,9 @@ export function RabbisDirectory() {
         <div id="team" className="mt-[clamp(72px,8vw,128px)] scroll-mt-28">
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
             <h2 data-reveal="0" className="m-0 font-display text-[clamp(44px,5vw,84px)] font-normal leading-[.92]">
-              הרבנים <span className="text-blue">והמשגיחים</span>
+              {t("הרבנים")} <span className="text-blue">{t("והמשגיחים")}</span>
             </h2>
-            <div data-reveal="100" role="group" aria-label="סינון לפי תפקיד" className="flex flex-wrap gap-2">
+            <div data-reveal="100" role="group" aria-label={t("סינון לפי תפקיד")} className="flex flex-wrap gap-2">
               {GROUPS.map((g) => {
                 const on = g.id === group;
                 const count = g.id === "all" ? RABBIS.length : RABBIS.filter((r) => r.group === g.id).length;
@@ -156,7 +157,7 @@ export function RabbisDirectory() {
                       on ? "border-ink bg-ink text-white" : "border-ink/20 bg-transparent text-ink hover:border-ink",
                     )}
                   >
-                    {g.label}
+                    {t(g.label)}
                     <span className={cn("tabular-nums text-sm", on ? "text-mist" : "text-muted")}>{count}</span>
                   </button>
                 );
@@ -164,7 +165,7 @@ export function RabbisDirectory() {
             </div>
           </div>
           <p aria-live="polite" className="sr-only">
-            מוצגים {list.length} רבנים
+            {t("מוצגים")} {list.length} {t("רבנים")}
           </p>
           <ul className="m-0 mt-[clamp(24px,3vw,44px)] grid list-none grid-cols-1 gap-4 p-0 cmp:grid-cols-2 dsk:grid-cols-3">
             {list.map((r, i) => (
@@ -181,16 +182,16 @@ export function RabbisDirectory() {
         >
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div className="max-w-[600px]">
-              <h2 className="m-0 font-display text-[clamp(32px,2.8vw,44px)] font-normal leading-none">פנייה לרבני הוועד</h2>
+              <h2 className="m-0 font-display text-[clamp(32px,2.8vw,44px)] font-normal leading-none">{t("פנייה לרבני הוועד")}</h2>
               <p className="mb-0 mt-3 text-[17px] leading-[1.65] text-muted [text-wrap:pretty]">
-                שאלה בכשרות, בקשה להשגחה או תיאום עם רב באזור שלכם. כותבים לנו ונחזור אליכם.
+                {t("שאלה בכשרות, בקשה להשגחה או תיאום עם רב באזור שלכם. כותבים לנו ונחזור אליכם.")}
               </p>
             </div>
           </div>
           <dl className="mb-0 mt-6 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-ink/[.12] pt-6 cmp:grid-cols-2 dsk:grid-cols-4">
             {RABBI_CONTACT.map((c) => (
               <div key={c.k} className="flex flex-col gap-1">
-                <dt className="text-sm text-muted">{c.k}</dt>
+                <dt className="text-sm text-muted">{t(c.k)}</dt>
                 <dd className="m-0 text-lg font-bold">
                   {"href" in c ? (
                     <a
@@ -199,10 +200,10 @@ export function RabbisDirectory() {
                       {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       className="break-all text-ink hover:text-blue"
                     >
-                      {c.v}
+                      {t(c.v)}
                     </a>
                   ) : (
-                    <span dir={c.ltr ? "ltr" : undefined}>{c.v}</span>
+                    <span dir={c.ltr ? "ltr" : undefined}>{t(c.v)}</span>
                   )}
                 </dd>
               </div>
