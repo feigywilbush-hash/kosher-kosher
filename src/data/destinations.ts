@@ -21,7 +21,12 @@ export type Destination = {
   img: string;
   /** Pin on world-dots.svg, in % of the 1800×690 map. */
   pos: [number, number];
+  /** The WhatsApp group for kashrut updates in this country, shown on its page. */
+  group?: { name: string; url: string };
 };
+
+const GROUP_EAST = { name: "כשר כשר בתאילנד והמזרח", url: "https://chat.whatsapp.com/LveZpjdeXnyE83m0vQolRA" };
+const GROUP_CY_GR = { name: "כשר כשר בקפריסין ויוון", url: "https://chat.whatsapp.com/JfDc7lu92seFw9wGmZRZ8Z" };
 
 export const REGIONS: Region[] = ["אירופה", "אסיה", "המזרח התיכון"];
 
@@ -42,6 +47,7 @@ export const DESTINATIONS: Destination[] = [
     blurb: "מלונות ומסעדות בפיקוח, בעיקר בפאפוס ולימסול.",
     img: "images/place-cy.jpg",
     pos: [59.28, 32.54],
+    group: GROUP_CY_GR,
   },
   {
     code: "GR",
@@ -59,6 +65,7 @@ export const DESTINATIONS: Destination[] = [
     blurb: "מסעדות באתונה ובכרתים, ומוצרים כשרים בסופרים.",
     img: "images/place-gr.jpg",
     pos: [56.58, 30.43],
+    group: GROUP_CY_GR,
   },
   {
     code: "TH",
@@ -77,6 +84,7 @@ export const DESTINATIONS: Destination[] = [
     blurb: "היעד עם הכי הרבה מקומות בפיקוח, ורשימת מוצרים מאושרים לסופר.",
     img: "images/place-th.jpg",
     pos: [77.92, 48.04],
+    group: GROUP_EAST,
   },
   {
     code: "HU",

@@ -19,6 +19,7 @@ import { StatIcon } from "./StatIcon";
 import { countryPath } from "./paths";
 import { countryFaq } from "./faq";
 import { ALL_RABBIS } from "@/data/rabbis";
+import { WhatsAppIcon } from "../icons/WhatsAppIcon";
 import { t, tf, T, lang, DEFAULT_LANG } from "@/i18n";
 
 const TYPES: ("הכל" | KType)[] = ["הכל", "בשרי", "חלבי", "פרווה"];
@@ -269,6 +270,28 @@ export function CountryPage({ d, initialCity }: { d: Destination; initialCity?: 
               </a>
             ))}
           </nav>
+          )}
+
+          {d.group && (
+            <a
+              href={d.group.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-hero-in="220"
+              className="group -mx-[calc(20px-2.5vw)] mt-2 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] bg-[#E7F8EE] px-[clamp(16px,1.6vw,24px)] py-4 text-ink transition-colors duration-[250ms] hover:bg-[#D4F2E0] hover:text-ink cmp:mx-0 cmp:mt-3 cmp:flex-nowrap"
+            >
+              <span aria-hidden="true" className="grid h-12 w-12 flex-none place-items-center rounded-full bg-[#25D366] text-white">
+                <WhatsAppIcon size={26} />
+              </span>
+              <span className="flex min-w-0 flex-1 basis-[200px] flex-col gap-0.5">
+                <span className="text-[17px] font-bold leading-tight">{t(d.group.name)}</span>
+                <span className="text-[15px] leading-snug text-muted">{tf("קבוצת וואטסאפ לעדכוני כשרות ב{a}", { a: t(d.name), in: T.at(d.name) })}</span>
+              </span>
+              <span className="inline-flex h-11 w-full flex-none items-center justify-center gap-2 rounded-full bg-[#075E54] cmp:w-auto px-5 text-[15px] font-bold text-white transition-transform duration-[250ms] group-hover:-translate-y-px">
+                {t("הצטרפות לקבוצה")} <span aria-hidden="true">{t("←")}</span>
+              </span>
+              <span className="sr-only">{t("(נפתח בחלון חדש)")}</span>
+            </a>
           )}
         </div>
       </section>
