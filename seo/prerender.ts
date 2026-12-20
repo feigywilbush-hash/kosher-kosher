@@ -20,6 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createServer, loadEnv, type Plugin } from "vite";
+import { makeTranslator, type Translator } from "../src/i18n/core";
 
 type Dict = Record<string, any>;
 type PageMeta = {
@@ -39,9 +40,15 @@ type PageMeta = {
  * Site languages. Hebrew lives at the existing addresses; another language adds an entry with its
  * prefix ("/en") and the build writes its pages, hreflang links and sitemap entries.
  */
-export const LANGS: { code: string; prefix: string; locale: string; dir: "rtl" | "ltr" }[] = [{ code: "he", prefix: "", locale: "he_IL", dir: "rtl" }];
+export const LANGS: { code: string; prefix: string; locale: string; dir: "rtl" | "ltr" }[] = [
+  { code: "he", prefix: "", locale: "he_IL", dir: "rtl" },
+  { code: "en", prefix: "/en", locale: "en_US", dir: "ltr" },
+  { code: "fr", prefix: "/fr", locale: "fr_FR", dir: "ltr" },
+  { code: "el", prefix: "/el", locale: "el_GR", dir: "ltr" },
+];
+type Lang = (typeof LANGS)[number];
 const DEFAULT_LANG = LANGS[0];
-const langPath = (l: (typeof LANGS)[number], p: string) => (l.prefix ? l.prefix + (p === "/" ? "" : p) || "/" : p);
+const langPath = (l: Lang, p: string) => (l.prefix ? l.prefix + p : p);
 
 const SITE_NAME = "כשר כשר";
 const ORG_NAME = "ועד רבני אירופה";
@@ -122,13 +129,16 @@ function mergeLive(rows: Dict[] | null, data: Dict) {
   };
 }
 
-function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => string | undefined): PageMeta[] {
+function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => string | undefined, T: Translator): PageMeta[] {
+  const { t, tf, at } = T;
   const restaurants: Dict[] = d.restaurants.filter((r: Dict) => r?.id && r?.name);
   const slug = (r: Dict) => String(r.id).slice(-6).toLowerCase();
   const rPath = (r: Dict) => `/restaurants/${slug(r)}`;
   const qa: Dict[] = d.qa.filter((q: Dict) => q && !q.pending && q.a && q.q);
   const destinations: Dict[] = d.destinations;
   const rabbis: Dict[] = d.rabbis.filter((r: Dict) => r?.id && r?.name);
+  const SITE = t(SITE_NAME);
+  const ORG = t(ORG_NAME);
 
   const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
   const list = (items: string[]) => (items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>` : "");
@@ -137,80 +147,85 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
   const org = {
     "@type": "Organization",
     "@id": abs("/#org"),
-    name: ORG_NAME,
-    alternateName: [SITE_NAME, "כשרכשר", "Kosher Kosher", "Vaad Rabbanei Europe"],
+    name: ORG,
+    alternateName: [SITE_NAME, "כשרכשר", "Kosher Kosher", "Vaad Rabbanei Europe", ...(T.lang === "he" ? [] : [ORG_NAME])],
     url: abs("/"),
     logo: media("favicon-v5.svg"),
   };
   const crumbs = (...items: [string, string][]) => ({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [["ראשי", "/"], ...items].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(p) })),
+    itemListElement: [[t("ראשי"), "/"], ...items].map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(p) })),
   });
 
   const pages: PageMeta[] = [];
+  const worldOf = (x: Dict) => tf("כשרות ב{a}", { a: t(x.name), in: at(x.name) });
 
   pages.push({
     path: "/",
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESC,
+    title: t(DEFAULT_TITLE),
+    description: t(DEFAULT_DESC),
     priority: 1,
     jsonLd: [
       { "@context": "https://schema.org", ...org },
-      { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#site"), name: SITE_NAME, alternateName: "כשר כשר · ועד רבני אירופה", url: abs("/"), inLanguage: "he", publisher: { "@id": abs("/#org") } },
+      { "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#site"), name: SITE, alternateName: t(DEFAULT_TITLE), url: abs("/"), inLanguage: T.lang, publisher: { "@id": abs("/#org") } },
     ],
     body: section(
-      "כשר כשר · הבית שלכם לכשרות בעולם",
-      "מסעדות כשרות בחו״ל, מוצרים מאושרים בסופרמרקט, שאלות ותשובות בכשרות ורבני ועד רבני אירופה בכל יעד.",
-      `<h2>יעדים</h2>${list(destinations.map((x) => link(`/world/${x.code.toLowerCase()}`, `כשרות ב${x.name}`)))}`,
+      t("כשר כשר · הבית שלכם לכשרות בעולם"),
+      t("מסעדות כשרות בחו״ל, מוצרים מאושרים בסופרמרקט, שאלות ותשובות בכשרות ורבני ועד רבני אירופה בכל יעד."),
+      `<h2>${esc(t("יעדים"))}</h2>${list(destinations.map((x) => link(`/world/${x.code.toLowerCase()}`, worldOf(x))))}`,
     ),
   });
 
   pages.push({
     path: "/restaurants",
-    title: "מסעדות כשרות בחו״ל",
-    description: `${restaurants.length} מסעדות כשרות בחו״ל בהשגחת ועד רבני אירופה ובהמלצתו: תאילנד, קפריסין, יוון, דובאי ועוד. סוג הכשרות, המשגיח, שעות וכתובת לכל מסעדה.`,
+    title: t("מסעדות כשרות בחו״ל"),
+    description: tf("{n} מסעדות כשרות בחו״ל בהשגחת ועד רבני אירופה ובהמלצתו: תאילנד, קפריסין, יוון, דובאי ועוד. סוג הכשרות, המשגיח, שעות וכתובת לכל מסעדה.", { n: restaurants.length }),
     priority: 0.9,
     jsonLd: [
-      crumbs(["מסעדות כשרות", "/restaurants"]),
+      crumbs([t("מסעדות כשרות"), "/restaurants"]),
       {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: "מסעדות כשרות",
-        itemListElement: restaurants.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(rPath(r)), name: plain(r.name) })),
+        name: t("מסעדות כשרות"),
+        itemListElement: restaurants.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(rPath(r)), name: plain(t(r.name)) })),
       },
     ],
     body: section(
-      "מסעדות כשרות",
-      "מסעדות בכשרות ועד רבני אירופה ובהמלצתו. סננו לפי יעד וסוג, ובדקו את פרטי ההשגחה לפני שמגיעים.",
-      list(restaurants.map((r) => `${link(rPath(r), r.name)} · ${esc(r.city)}${r.country ? `, ${esc(r.country)}` : ""} · ${esc(r.type ?? "")}`)),
+      t("מסעדות כשרות"),
+      t("מסעדות בכשרות ועד רבני אירופה ובהמלצתו. סננו לפי יעד וסוג, ובדקו את פרטי ההשגחה לפני שמגיעים."),
+      list(restaurants.map((r) => `${link(rPath(r), t(r.name))} · ${esc(t(r.city))}${r.country ? `, ${esc(t(r.country))}` : ""} · ${esc(t(r.type ?? ""))}`)),
     ),
   });
 
   for (const r of restaurants) {
     const g = d.geo[r.id];
-    const where = [r.city, r.country].filter(Boolean).join(", ");
+    const where = [r.city, r.country].filter(Boolean).map((x) => t(x)).join(", ");
+    // "in Athens, Greece": the preposition goes on the town only.
+    const atWhere = [r.city ? at(r.city) : r.country ? at(r.country) : "", r.city && r.country ? t(r.country) : ""].filter(Boolean).join(", ");
+    const name = t(r.name);
+    const description = r.description ? t(r.description) : "";
     const desc =
-      clip(r.description) ||
-      clip(`${r.name}: מסעדה ${r.type ?? ""} כשרה ב${where}. בהשגחת ${r.supervisor || ORG_NAME}. כתובת, שעות פתיחה ופרטי הכשרות.`);
+      clip(description) ||
+      clip(tf("{a}: מסעדה {b} כשרה ב{c}. בהשגחת {d}. כתובת, שעות פתיחה ופרטי הכשרות.", { a: name, b: t(r.type ?? ""), c: where, in: atWhere, d: r.supervisor ? t(r.supervisor) : ORG }));
     const img = media(r.img);
     pages.push({
       path: rPath(r),
-      title: `${r.name} · מסעדה כשרה ב${r.city}`,
+      title: tf("{a} · מסעדה כשרה ב{b}", { a: name, b: t(r.city), in: at(r.city) }),
       description: desc,
       image: img,
       priority: 0.8,
       jsonLd: [
-        crumbs(["מסעדות כשרות", "/restaurants"], [plain(r.name), rPath(r)]),
+        crumbs([t("מסעדות כשרות"), "/restaurants"], [plain(name), rPath(r)]),
         {
           "@context": "https://schema.org",
           "@type": r.category && r.category !== "מסעדה" ? "FoodEstablishment" : "Restaurant",
-          name: plain(r.name),
+          name: plain(name),
           description: desc,
           url: abs(rPath(r)),
           ...(img ? { image: img } : {}),
-          servesCuisine: ["Kosher", "כשר"],
-          address: { "@type": "PostalAddress", ...(r.address ? { streetAddress: r.address } : {}), addressLocality: r.city, addressCountry: r.countryCode },
+          servesCuisine: T.lang === "he" ? ["Kosher", "כשר"] : ["Kosher"],
+          address: { "@type": "PostalAddress", ...(r.address ? { streetAddress: t(r.address) } : {}), addressLocality: t(r.city), addressCountry: r.countryCode },
           ...(r.phone ? { telephone: r.phone } : {}),
           ...(g && !g[2] ? { geo: { "@type": "GeoCoordinates", latitude: g[0], longitude: g[1] } } : {}),
           ...(r.website ? { sameAs: [r.website] } : {}),
@@ -218,15 +233,15 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
         },
       ],
       body: section(
-        `${r.name} · מסעדה כשרה ב${where}`,
-        r.description,
+        tf("{a} · מסעדה כשרה ב{b}", { a: name, b: where, in: atWhere }),
+        description,
         list(
           [
-            r.type && `סוג: ${r.type}${r.level ? ` · ${r.level}` : ""}`,
-            r.supervisor && `השגחה: ${r.supervisor}`,
-            r.rabbi && `רב אחראי: ${r.rabbi}`,
-            r.address && `כתובת: ${r.address}`,
-            r.hours && `שעות: ${r.hours}`,
+            r.type && tf("סוג: {a}", { a: `${t(r.type)}${r.level ? ` · ${t(r.level)}` : ""}` }),
+            r.supervisor && tf("השגחה: {a}", { a: t(r.supervisor) }),
+            r.rabbi && tf("רב אחראי: {a}", { a: t(r.rabbi) }),
+            r.address && tf("כתובת: {a}", { a: t(r.address) }),
+            r.hours && tf("שעות: {a}", { a: t(r.hours) }),
           ]
             .filter(Boolean)
             .map((x) => esc(x)),
@@ -234,22 +249,22 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
           `<p>${(() => {
             const x = destinations.find((y) => y.code === r.countryCode);
             const c = x && (x.cities as Dict[]).find((y) => y.name === cityOf(x, r.city));
-            return c ? `${link(`/world/${x.code.toLowerCase()}/${citySlug(c)}`, `עוד מסעדות כשרות ב${c.name}`)} · ` : "";
-          })()}${link(`/world/${String(r.countryCode).toLowerCase()}`, `כל הכשרות ב${r.country}`)} · ${link("/restaurants", "כל המסעדות הכשרות")}</p>`,
+            return c ? `${link(`/world/${x.code.toLowerCase()}/${citySlug(c)}`, tf("עוד מסעדות כשרות ב{a}", { a: t(c.name), in: at(c.name) }))} · ` : "";
+          })()}${link(`/world/${String(r.countryCode).toLowerCase()}`, tf("כל הכשרות ב{a}", { a: t(r.country), in: at(r.country) }))} · ${link("/restaurants", t("כל המסעדות הכשרות"))}</p>`,
       ),
     });
   }
 
   pages.push({
     path: "/world",
-    title: "כשרות לפי מדינות",
-    description: "לאן נוסעים? מדריך כשרות לפי מדינה: מסעדות כשרות, מוצרים מאושרים בסופר, מלונות ורב אחראי בתאילנד, קפריסין, יוון, הונגריה, דובאי ועוד.",
+    title: t("כשרות לפי מדינות"),
+    description: t("לאן נוסעים? מדריך כשרות לפי מדינה: מסעדות כשרות, מוצרים מאושרים בסופר, מלונות ורב אחראי בתאילנד, קפריסין, יוון, הונגריה, דובאי ועוד."),
     priority: 0.9,
-    jsonLd: [crumbs(["כשרות בעולם", "/world"])],
+    jsonLd: [crumbs([t("כשרות בעולם"), "/world"])],
     body: section(
-      "כשרות בעולם",
-      "חפשו מדינה, עיר או מסעדה, ותראו מה כשר שם לפני שאורזים.",
-      list(destinations.map((x) => `${link(`/world/${x.code.toLowerCase()}`, `כשרות ב${x.name}`)} · ${esc(x.blurb)}`)),
+      t("כשרות בעולם"),
+      t("חפשו מדינה, עיר או מסעדה, ותראו מה כשר שם לפני שאורזים."),
+      list(destinations.map((x) => `${link(`/world/${x.code.toLowerCase()}`, worldOf(x))} · ${esc(t(x.blurb))}`)),
     ),
   });
 
@@ -257,43 +272,48 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
     const here = restaurants.filter((r) => r.countryCode === x.code);
     const p = `/world/${x.code.toLowerCase()}`;
     const cities = (x.cities ?? []).map((c: Dict) => c.name);
+    const xn = t(x.name);
     // Same inputs as the FAQ on the country page (CountryPage.tsx), so both show the same answers.
     const counts = new Map<string, number>();
     for (const r of restaurants.filter((r) => r.country === x.name)) counts.set(cityOf(x, r.city), (counts.get(cityOf(x, r.city)) ?? 0) + 1);
     const faq: Dict[] = d.countryFaq
-      ? d.countryFaq({
-          country: x.name,
-          rests: restaurants.filter((r) => r.country === x.name),
-          cities: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c),
-          products: d.products.filter((pr: Dict) => pr.country === x.name).length,
-          chains: (d.supermarkets ?? []).filter((c: Dict) => c.country === x.name).map((c: Dict) => c.name),
-          rabbis,
-        })
+      ? d.countryFaq(
+          {
+            country: x.name,
+            rests: restaurants.filter((r) => r.country === x.name),
+            cities: [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c),
+            products: d.products.filter((pr: Dict) => pr.country === x.name).length,
+            chains: (d.supermarkets ?? []).filter((c: Dict) => c.country === x.name).map((c: Dict) => c.name),
+            rabbis,
+          },
+          T,
+        )
       : [];
+    const cityList = cities.slice(0, 4).map((c: string) => t(c)).join(", ");
     pages.push({
       path: p,
-      title: `כשרות ב${x.name}: מסעדות, מוצרים וסופרים`,
+      title: tf("כשרות ב{a}: מסעדות, מוצרים וסופרים", { a: xn, in: at(x.name) }),
       description: clip(
-        `מדריך כשרות ב${x.name}${here.length ? `: ${here.length} מסעדות כשרות` : ""}${cities.length ? ` ב${cities.slice(0, 4).join(", ")}` : ""}, מוצרים כשרים בסופרמרקט ורב אחראי. ${x.blurb ?? ""}`,
+        `${tf(here.length ? "מדריך כשרות ב{a}: {n} מסעדות כשרות" : "מדריך כשרות ב{a}", { a: xn, in: at(x.name), n: here.length })}${cities.length ? ` ${tf("ב{a}", { a: cityList, in: at(cities[0]) + (cities.length > 1 ? ", " + cities.slice(1, 4).map((c: string) => t(c)).join(", ") : "") })}` : ""}${t(", מוצרים כשרים בסופרמרקט ורב אחראי.")} ${t(x.blurb ?? "")}`,
         160,
       ),
       image: media(x.img),
       priority: 0.85,
       jsonLd: [
-        crumbs(["כשרות בעולם", "/world"], [`כשרות ב${x.name}`, p]),
+        crumbs([t("כשרות בעולם"), "/world"], [worldOf(x), p]),
         ...(faq.length
           ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f: Dict) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
           : []),
       ],
       body: section(
-        `כשרות ב${x.name}`,
-        x.blurb,
-        (here.length ? `<h2>מסעדות כשרות ב${esc(x.name)}</h2>${list(here.map((r) => `${link(rPath(r), r.name)} · ${esc(r.city)}`))}` : "") +
-          (faq.length ? `<h2>שאלות נפוצות</h2>${faq.map((f: Dict) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}` : "") +
+        worldOf(x),
+        t(x.blurb),
+        (here.length ? `<h2>${esc(tf("מסעדות כשרות ב{a}", { a: xn, in: at(x.name) }))}</h2>${list(here.map((r) => `${link(rPath(r), t(r.name))} · ${esc(t(r.city))}`))}` : "") +
+          (faq.length ? `<h2>${esc(t("שאלות נפוצות"))}</h2>${faq.map((f: Dict) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}` : "") +
           (cities.length
-            ? `<h2>ערים</h2>${list(
+            ? `<h2>${esc(t("ערים"))}</h2>${list(
                 (x.cities as Dict[]).map((c) =>
-                  here.some((r) => cityOf(x, r.city) === c.name) ? link(`${p}/${citySlug(c)}`, `מסעדות כשרות ב${c.name}`) : esc(c.name),
+                  here.some((r) => cityOf(x, r.city) === c.name) ? link(`${p}/${citySlug(c)}`, tf("מסעדות כשרות ב{a}", { a: t(c.name), in: at(c.name) })) : esc(t(c.name)),
                 ),
               )}`
             : ""),
@@ -305,33 +325,41 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
       const inCity = here.filter((r) => cityOf(x, r.city) === c.name);
       if (!inCity.length) continue;
       const cp = `${p}/${citySlug(c)}`;
-      const types = [...new Set(inCity.map((r) => r.type).filter(Boolean))].join(", ");
+      const cn = t(c.name);
+      const types = [...new Set(inCity.map((r) => r.type).filter(Boolean))].map((y) => t(y)).join(", ");
+      const title = tf("מסעדות כשרות ב{a}", { a: cn, in: at(c.name) });
       pages.push({
         path: cp,
-        title: `מסעדות כשרות ב${c.name}, ${x.name}`,
+        title: tf("מסעדות כשרות ב{a}, {b}", { a: cn, in: at(c.name), b: xn }),
         description: clip(
-          `${inCity.length} מסעדות כשרות ב${c.name}${types ? ` (${types})` : ""} בהשגחת ועד רבני אירופה ובהמלצתו: ${inCity
-            .slice(0, 3)
-            .map((r) => plain(r.name))
-            .join(", ")}. כתובת, שעות ופרטי ההשגחה.`,
+          tf("{n} מסעדות כשרות ב{a}{b} בהשגחת ועד רבני אירופה ובהמלצתו: {c}. כתובת, שעות ופרטי ההשגחה.", {
+            n: inCity.length,
+            a: cn,
+            in: at(c.name),
+            b: types ? ` (${types})` : "",
+            c: inCity
+              .slice(0, 3)
+              .map((r) => plain(t(r.name)))
+              .join(", "),
+          }),
           160,
         ),
         image: media(inCity.find((r) => r.img)?.img) ?? media(x.img),
         priority: 0.85,
         jsonLd: [
-          crumbs(["כשרות בעולם", "/world"], [`כשרות ב${x.name}`, p], [`מסעדות כשרות ב${c.name}`, cp]),
+          crumbs([t("כשרות בעולם"), "/world"], [worldOf(x), p], [title, cp]),
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
-            name: `מסעדות כשרות ב${c.name}`,
-            itemListElement: inCity.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(rPath(r)), name: plain(r.name) })),
+            name: title,
+            itemListElement: inCity.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: abs(rPath(r)), name: plain(t(r.name)) })),
           },
         ],
         body: section(
-          `מסעדות כשרות ב${c.name}`,
-          `${inCity.length} מסעדות ועסקי מזון כשרים ב${c.name}, ${x.name}, בהשגחת ועד רבני אירופה ובהמלצתו.`,
-          list(inCity.map((r) => `${link(rPath(r), r.name)} · ${esc(r.type ?? "")}${r.address ? ` · ${esc(r.address)}` : ""}`)) +
-            `<p>${link(p, `כל הכשרות ב${x.name}`)}</p>`,
+          title,
+          tf("{n} מסעדות ועסקי מזון כשרים ב{a}, {b}, בהשגחת ועד רבני אירופה ובהמלצתו.", { n: inCity.length, a: cn, in: at(c.name), b: xn }),
+          list(inCity.map((r) => `${link(rPath(r), t(r.name))} · ${esc(t(r.type ?? ""))}${r.address ? ` · ${esc(t(r.address))}` : ""}`)) +
+            `<p>${link(p, tf("כל הכשרות ב{a}", { a: xn, in: at(x.name) }))}</p>`,
         ),
       });
     }
@@ -339,91 +367,94 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
 
   pages.push({
     path: "/products",
-    title: "מוצרים כשרים בחו״ל",
-    description: "מאגר מוצרים כשרים מהסופרמרקט בחו״ל שנבדקו ואושרו ע״י רבני ועד רבני אירופה. חיפוש לפי שם או ברקוד, סינון לפי סוג ומדינה, ושליחת מוצר לבדיקה.",
+    title: t("מוצרים כשרים בחו״ל"),
+    description: t("מאגר מוצרים כשרים מהסופרמרקט בחו״ל שנבדקו ואושרו ע״י רבני ועד רבני אירופה. חיפוש לפי שם או ברקוד, סינון לפי סוג ומדינה, ושליחת מוצר לבדיקה."),
     priority: 0.8,
-    jsonLd: [crumbs(["מוצרים כשרים", "/products"])],
+    jsonLd: [crumbs([t("מוצרים כשרים"), "/products"])],
     body: section(
-      "מוצרים כשרים",
-      "מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים.",
+      t("מוצרים כשרים"),
+      t("מאגר מוצרים מהסופרמרקט שנבדקו ואושרו ע״י הרבנים."),
       list(
         d.products
           .filter((p: Dict) => p?.name)
-          .map((p: Dict) => esc([p.name, p.brand, p.category].filter(Boolean).join(" · "))),
+          .map((p: Dict) => esc([t(p.name), p.brand, t(p.category)].filter(Boolean).join(" · "))),
       ),
     ),
   });
 
   pages.push({
     path: "/qa",
-    title: "שאלות ותשובות בכשרות",
-    description: "שאלות נפוצות בכשרות עם תשובות מרבני ועד רבני אירופה: כשרות במסעדות ובחו״ל, בשר וחלב, ירקות עלים, יין, שבת ופסח. לא מצאתם? שאלו את הרב.",
+    title: t("שאלות ותשובות בכשרות"),
+    description: t("שאלות נפוצות בכשרות עם תשובות מרבני ועד רבני אירופה: כשרות במסעדות ובחו״ל, בשר וחלב, ירקות עלים, יין, שבת ופסח. לא מצאתם? שאלו את הרב."),
     priority: 0.8,
     jsonLd: [
-      crumbs(["שאלות ותשובות", "/qa"]),
+      crumbs([t("שאלות ותשובות"), "/qa"]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: qa.map((q) => ({ "@type": "Question", name: plain(q.q), acceptedAnswer: { "@type": "Answer", text: plain(q.a) } })),
+        mainEntity: qa.map((q) => ({ "@type": "Question", name: plain(t(q.q)), acceptedAnswer: { "@type": "Answer", text: plain(t(q.a)) } })),
       },
     ],
     body: section(
-      "שאלות ותשובות בכשרות",
-      "שאלות נפוצות בכשרות, עם תשובות מרבני ועד רבני אירופה.",
-      qa.map((q) => `<h2>${esc(q.q)}</h2><p>${esc(q.a)}</p>`).join(""),
+      t("שאלות ותשובות בכשרות"),
+      t("שאלות נפוצות בכשרות, עם תשובות מרבני ועד רבני אירופה."),
+      qa.map((q) => `<h2>${esc(t(q.q))}</h2><p>${esc(t(q.a))}</p>`).join(""),
     ),
   });
 
   pages.push({
     path: "/rabbis",
-    title: "רבני כשר כשר",
-    description: "רבני ועד רבני אירופה שע״י תפארת ישראל, המשגיחים והמפקחים: מי אחראי על הכשרות בכל יעד, ההסמכות והאזורים של כל רב.",
+    title: t("רבני כשר כשר"),
+    description: t("רבני ועד רבני אירופה שע״י תפארת ישראל, המשגיחים והמפקחים: מי אחראי על הכשרות בכל יעד, ההסמכות והאזורים של כל רב."),
     priority: 0.7,
-    jsonLd: [crumbs(["רבני כשר כשר", "/rabbis"])],
-    body: section("רבני כשר כשר", "ועד רבני אירופה שע״י תפארת ישראל", list(rabbis.map((r) => `${link(`/rabbis/${r.id}`, r.name)} · ${esc(r.title ?? "")}`))),
+    jsonLd: [crumbs([t("רבני כשר כשר"), "/rabbis"])],
+    body: section(t("רבני כשר כשר"), t("ועד רבני אירופה שע״י תפארת ישראל"), list(rabbis.map((r) => `${link(`/rabbis/${r.id}`, t(r.name))} · ${esc(t(r.title ?? ""))}`))),
   });
 
   for (const r of rabbis) {
     const p = `/rabbis/${r.id}`;
+    const name = t(r.name);
+    const bio = r.bio ? t(r.bio) : "";
+    const title = r.title ? t(r.title) : "";
     pages.push({
       path: p,
-      title: r.name,
-      description: clip(r.bio || `${r.name}, ${r.title ?? ""} · ${ORG_NAME}.`),
+      title: name,
+      description: clip(bio || `${name}, ${title} · ${ORG}.`),
       image: media(r.photo),
       type: "profile",
       priority: 0.6,
       jsonLd: [
-        crumbs(["רבני כשר כשר", "/rabbis"], [plain(r.name), p]),
+        crumbs([t("רבני כשר כשר"), "/rabbis"], [plain(name), p]),
         {
           "@context": "https://schema.org",
           "@type": "Person",
-          name: plain(r.name),
-          ...(r.title ? { jobTitle: r.title } : {}),
+          name: plain(name),
+          ...(title ? { jobTitle: title } : {}),
           ...(media(r.photo) ? { image: media(r.photo) } : {}),
-          ...(r.bio ? { description: r.bio } : {}),
+          ...(bio ? { description: bio } : {}),
           worksFor: { "@id": abs("/#org") },
           url: abs(p),
         },
       ],
-      body: section(r.name, r.title, (r.bio ? `<p>${esc(r.bio)}</p>` : "") + list((r.countries ?? []).map((c: string) => esc(c)))),
+      body: section(name, title, (bio ? `<p>${esc(bio)}</p>` : "") + list((r.countries ?? []).map((c: string) => esc(t(c))))),
     });
   }
 
   pages.push({
     path: "/updates",
-    title: "עדכוני כשרות",
-    description: "הודעות רשמיות של ועד רבני אירופה: הענקת כשרות, חידוש תעודות, השעיה או הסרה של כשרות והודעות אזהרה לציבור.",
+    title: t("עדכוני כשרות"),
+    description: t("הודעות רשמיות של ועד רבני אירופה: הענקת כשרות, חידוש תעודות, השעיה או הסרה של כשרות והודעות אזהרה לציבור."),
     priority: 0.7,
-    jsonLd: [crumbs(["עדכוני כשרות", "/updates"])],
-    body: section("עדכוני כשרות", "הודעות רשמיות של ועד רבני אירופה.", list(d.updates.map((u: Dict) => esc(`${u.date ?? ""} · ${u.text ?? ""}`)))),
+    jsonLd: [crumbs([t("עדכוני כשרות"), "/updates"])],
+    body: section(t("עדכוני כשרות"), t("הודעות רשמיות של ועד רבני אירופה."), list(d.updates.map((u: Dict) => esc(`${u.date ?? ""} · ${t(u.text ?? "")}`)))),
   });
 
   pages.push({
     path: "/join",
-    title: "הצטרפות להשגחה",
-    description: "בעלי מסעדה או עסק מזון בחו״ל? הגישו בקשה להצטרפות למערך הכשרות של ועד רבני אירופה או לקבלת המלצה והופעה באתר כשר כשר.",
+    title: t("הצטרפות להשגחה"),
+    description: t("בעלי מסעדה או עסק מזון בחו״ל? הגישו בקשה להצטרפות למערך הכשרות של ועד רבני אירופה או לקבלת המלצה והופעה באתר כשר כשר."),
     priority: 0.5,
-    body: section("הצטרפות להשגחה", "בעלי מסעדה? ועד רבני אירופה מזמין אתכם להגיש בקשה להצטרפות למערך הכשרות."),
+    body: section(t("הצטרפות להשגחה"), t("בעלי מסעדה? ועד רבני אירופה מזמין אתכם להגיש בקשה להצטרפות למערך הכשרות.")),
   });
 
   const legal: [string, string][] = [
@@ -431,10 +462,10 @@ function buildPages(d: Dict, abs: (p: string) => string, media: (p?: string) => 
     ["/privacy", "מדיניות פרטיות"],
     ["/accessibility", "הצהרת נגישות"],
   ];
-  for (const [p, t] of legal) pages.push({ path: p, title: t, description: `${t} · אתר כשר כשר של ועד רבני אירופה.`, priority: 0.2, body: section(t, "") });
+  for (const [p, h] of legal) pages.push({ path: p, title: t(h), description: tf("{a} · אתר כשר כשר של ועד רבני אירופה.", { a: t(h) }), priority: 0.2, body: section(t(h), "") });
 
   // Forms with no content of their own: keep out of search results.
-  pages.push({ path: "/suggest", title: "הצעת מלון", description: DEFAULT_DESC, noindex: true, body: section("הצעת מלון או סופרמרקט", "") });
+  pages.push({ path: "/suggest", title: t("הצעת מלון"), description: t(DEFAULT_DESC), noindex: true, body: section(t("הצעת מלון או סופרמרקט"), "") });
 
   // Fill in an image for every page that has none, so shared links always get a preview.
   const fallback = media("images/place-th.jpg");
@@ -453,17 +484,19 @@ const NAV: [string, string][] = [
   ["/join", "הצטרפות להשגחה"],
 ];
 
-function render(template: string, page: PageMeta, opts: { abs: (p: string) => string; href: (p: string) => string; index: boolean }) {
-  const fullTitle = page.path === "/" ? page.title : `${page.title} · ${SITE_NAME}`;
-  const url = opts.abs(page.path);
+function render(template: string, page: PageMeta, opts: { abs: (p: string) => string; href: (p: string) => string; index: boolean; lang: Lang; T: Translator }) {
+  const site = opts.T.t(SITE_NAME);
+  const fullTitle = page.path === "/" ? page.title : `${page.title} · ${site}`;
+  const url = opts.abs(langPath(opts.lang, page.path));
   const robots = !opts.index || page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large";
   const head = [
     `<title>${esc(fullTitle)}</title>`,
     `<meta name="description" content="${esc(page.description)}" />`,
     `<meta name="robots" content="${robots}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
-    `<meta property="og:site_name" content="${esc(SITE_NAME)}" />`,
-    `<meta property="og:locale" content="${DEFAULT_LANG.locale}" />`,
+    `<meta property="og:site_name" content="${esc(site)}" />`,
+    `<meta property="og:locale" content="${opts.lang.locale}" />`,
+    ...LANGS.filter((l) => l !== opts.lang).map((l) => `<meta property="og:locale:alternate" content="${l.locale}" />`),
     ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.code}" href="${esc(opts.abs(langPath(l, page.path)))}" />`),
     `<link rel="alternate" hreflang="x-default" href="${esc(opts.abs(langPath(DEFAULT_LANG, page.path)))}" />`,
     `<meta property="og:type" content="${page.type ?? (page.path === "/" ? "website" : "article")}" />`,
@@ -478,11 +511,14 @@ function render(template: string, page: PageMeta, opts: { abs: (p: string) => st
     .join("\n    ");
 
   // The copy is invisible (React swaps it out on start) but readable for crawlers without JavaScript.
-  const nav = `<nav>${NAV.map(([p, t]) => `<a href="${esc(opts.href(p))}">${esc(t)}</a>`).join(" · ")}</nav>`;
+  const nav = `<nav>${NAV.map(([p, t]) => `<a href="${esc(opts.href(p))}">${esc(opts.T.t(t))}</a>`).join(" · ")}</nav>`;
   const body = page.body.replace(/href="(\/[^"]*)"/g, (_, p) => `href="${esc(opts.href(p))}"`);
   const snapshot = `<div id="root"><div style="opacity:0">${nav}<main>${body}</main></div></div>`;
 
   return template
+    .replace(/<html[^>]*>/, `<html lang="${opts.lang.code}" dir="${opts.lang.dir}">`)
+    // French and Greek headings don't use Manhattan (see index.css), so they skip downloading it.
+    .replace(/\s*<link rel="preload" href="[^"]*Manhattan[^"]*"[^>]*>/, (m) => (opts.lang.code === "fr" || opts.lang.code === "el" ? "" : m))
     .replace(/<title>[\s\S]*?<\/title>\s*/, "")
     .replace(/<meta name="description"[^>]*>\s*/, "")
     .replace("</head>", `  ${head}\n  </head>`)
@@ -549,11 +585,27 @@ export function seoPrerender(): Plugin {
       data = mergeLive(await fetchLive(env), data);
 
       const template = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
-      const pages = buildPages({ ...data, countryFaq: faqModule.countryFaq }, abs, media);
-      for (const page of pages) {
-        const file = page.path === "/" ? path.join(outDir, "index.html") : path.join(outDir, page.path, "index.html");
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, render(template, page, { abs, href, index }));
+      // Every page in every language: /restaurants, /en/restaurants, /fr/restaurants, /el/restaurants.
+      const dicts: Record<string, Record<string, string>> = {};
+      for (const l of LANGS) {
+        const f = path.join(root, "src/i18n/dict", `${l.code}.json`);
+        dicts[l.code] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
+      }
+      let pages: PageMeta[] = [];
+      let written = 0;
+      for (const l of LANGS) {
+        const T = makeTranslator(l.code, dicts[l.code]);
+        const absL = (p: string) => abs(langPath(l, p));
+        const hrefL = (p: string) => href(langPath(l, p));
+        const built = buildPages({ ...data, countryFaq: faqModule.countryFaq }, absL, media, T);
+        if (l === DEFAULT_LANG) pages = built;
+        for (const page of built) {
+          const p = langPath(l, page.path);
+          const file = p === "/" ? path.join(outDir, "index.html") : path.join(outDir, p, "index.html");
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          fs.writeFileSync(file, render(template, page, { abs, href: hrefL, index, lang: l, T }));
+          written++;
+        }
       }
 
       // Addresses with no page of their own (report forms, unknown links) get the plain app, marked noindex.
@@ -611,6 +663,10 @@ export function seoPrerender(): Plugin {
           "## מסעדות",
           ...pages.filter((p) => p.path.startsWith("/restaurants/")).map((p) => line(p.path)),
           "",
+          "## Other languages",
+          "The whole site is also available in English, French and Greek, at the same addresses with a language prefix:",
+          ...LANGS.filter((l) => l !== DEFAULT_LANG).map((l) => `- [${makeTranslator(l.code, dicts[l.code]).t(DEFAULT_TITLE)}](${abs(langPath(l, "/"))}) (${l.code})`),
+          "",
         ]
           .filter((l, i, arr) => l !== "" || arr[i - 1] !== "")
           .join("\n"),
@@ -639,7 +695,7 @@ export function seoPrerender(): Plugin {
       fs.writeFileSync(path.join(outDir, "_redirects"), redirects.join("\n") + "\n");
 
       console.log(
-        `\n[seo] ${pages.length} pages, sitemap, robots, ${redirects.length} redirects · content: ${data.live ? "live (Supabase)" : "src/data"} · indexing: ${index ? `on (${origin})` : "off (preview, set SITE_URL to turn on)"}`,
+        `\n[seo] ${written} pages (${LANGS.length} languages), sitemap, robots, ${redirects.length} redirects · content: ${data.live ? "live (Supabase)" : "src/data"} · indexing: ${index ? `on (${origin})` : "off (preview, set SITE_URL to turn on)"}`,
       );
     },
   };

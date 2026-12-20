@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { RESTAURANTS, type Restaurant } from "@/data/restaurants";
 import { restaurantPath } from "./paths";
 import { restaurantPoint } from "./geo";
+import { langInfo, t, tf } from "@/i18n";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -37,19 +38,19 @@ export function RestaurantMap({ r, className }: { r: Restaurant; className?: str
         if (!p) continue;
         L.marker([p.lat, p.lon], {
           icon: L.divIcon({ className: "", html: `<span class="kk-dot${p.approx ? " kk-approx" : ""}"></span>`, iconSize: [16, 16], iconAnchor: [8, 8] }),
-          title: x.name,
+          title: t(x.name),
           keyboard: true,
         })
-          .bindTooltip(`<div dir="rtl"><b>${esc(x.name)}</b><br>${esc(x.type)}${p.approx ? " · מיקום משוער" : ""}<br><span class="kk-tip-link">לעמוד המסעדה ←</span></div>`, { direction: "top", offset: [0, -8] })
+          .bindTooltip(`<div dir="${langInfo.dir}"><b>${esc(t(x.name))}</b><br>${esc(t(x.type))}${p.approx ? ` · ${t("מיקום משוער")}` : ""}<br><span class="kk-tip-link">${esc(t("לעמוד המסעדה ←"))}</span></div>`, { direction: "top", offset: [0, -8] })
           .on("click", () => navigate(restaurantPath(x)))
           .addTo(map);
       }
       L.marker([here.lat, here.lon], {
         icon: L.divIcon({ className: "", html: `<span class="kk-pin-big"><span></span></span>`, iconSize: [40, 52], iconAnchor: [20, 50] }),
-        title: r.name,
+        title: t(r.name),
         zIndexOffset: 1000,
       })
-        .bindTooltip(`<div dir="rtl"><b>${esc(r.name)}</b>${here.approx ? "<br>מיקום משוער" : ""}</div>`, { direction: "top", offset: [0, -50], permanent: true, className: "kk-tip-main" })
+        .bindTooltip(`<div dir="${langInfo.dir}"><b>${esc(t(r.name))}</b>${here.approx ? `<br>${t("מיקום משוער")}` : ""}</div>`, { direction: "top", offset: [0, -50], permanent: true, className: "kk-tip-main" })
         .addTo(map);
       setReady(true);
     });
@@ -63,8 +64,8 @@ export function RestaurantMap({ r, className }: { r: Restaurant; className?: str
   if (!here) return null;
   return (
     <div className={className}>
-      <div ref={box} role="region" aria-label={`מפה: ${r.name} ומסעדות כשרות נוספות באזור`} dir="ltr" className="kk-map h-full w-full bg-tint" />
-      {!ready && <div className="absolute inset-0 grid place-items-center text-sm text-muted">טוען מפה…</div>}
+      <div ref={box} role="region" aria-label={tf("מפה: {a} ומסעדות כשרות נוספות באזור", { a: t(r.name) })} dir="ltr" className="kk-map h-full w-full bg-tint" />
+      {!ready && <div className="absolute inset-0 grid place-items-center text-sm text-muted">{t("טוען מפה…")}</div>}
     </div>
   );
 }

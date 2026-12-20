@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useModal } from "@/hooks/use-modal";
 import { X } from "lucide-react";
+import { t } from "@/i18n";
 
 /** YouTube id from any common link shape (watch, youtu.be, shorts, embed). */
 export const youTubeId = (url: string) => url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)?.[1];
@@ -18,7 +19,7 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
       ref={ref}
       role="dialog"
       aria-modal="true"
-      aria-label={media.title}
+      aria-label={t(media.title)}
       data-lenis-prevent
       onClick={onClose}
       className="fixed inset-0 z-[95] flex flex-col items-center justify-center gap-4 bg-ink/90 p-4 cmp:p-10"
@@ -26,9 +27,9 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
       <button
         type="button"
         onClick={onClose}
-        aria-label="סגירה"
+        aria-label={t("סגירה")}
         autoFocus
-        className="absolute left-4 top-4 grid h-12 w-12 cursor-pointer place-items-center rounded-full border-[1.5px] border-white/60 bg-transparent text-white hover:border-white"
+        className="absolute end-4 top-4 grid h-12 w-12 cursor-pointer place-items-center rounded-full border-[1.5px] border-white/60 bg-transparent text-white hover:border-white"
       >
         <X size={22} />
       </button>
@@ -37,7 +38,7 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
           yt ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0`}
-              title={media.title}
+              title={t(media.title)}
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
               className="aspect-video w-full rounded-[18px] border-0 bg-black"
@@ -46,12 +47,12 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
             <video src={media.video} controls autoPlay playsInline className="max-h-[78vh] w-full rounded-[18px] bg-black" />
           )
         ) : media.pdf ? (
-          <iframe src={media.pdf} title={media.title} className="h-[72vh] w-full rounded-[18px] border-0 bg-white" />
+          <iframe src={media.pdf} title={t(media.title)} className="h-[72vh] w-full rounded-[18px] border-0 bg-white" />
         ) : (
-          <img src={media.image} alt={media.title} className="max-h-[78vh] max-w-full rounded-[18px] bg-white object-contain" />
+          <img src={media.image} alt={t(media.title)} className="max-h-[78vh] max-w-full rounded-[18px] bg-white object-contain" />
         )}
-        {media.title && <p className="m-0 text-center text-lg font-bold text-white">{media.title}</p>}
-        {media.note && <p className="-mt-2 mb-0 text-center text-[15px] text-mist">{media.note}</p>}
+        {media.title && <p className="m-0 text-center text-lg font-bold text-white">{t(media.title)}</p>}
+        {media.note && <p className="-mt-2 mb-0 text-center text-[15px] text-mist">{t(media.note)}</p>}
         {media.pdf && !media.video && (
           <a
             href={media.pdf}
@@ -59,7 +60,7 @@ export function MediaViewer({ media, onClose }: { media: ViewerMedia; onClose: (
             rel="noopener noreferrer"
             className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold text-ink hover:bg-sky hover:text-ink"
           >
-            פתיחת הקובץ בחלון חדש <span aria-hidden="true">←</span>
+            {t("פתיחת הקובץ בחלון חדש")} <span aria-hidden="true">{t("←")}</span>
           </a>
         )}
       </div>

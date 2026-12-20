@@ -1,4 +1,6 @@
 /** Resolves a file in public/ against the deploy base path. */
+import { onLang, t } from "@/i18n";
+
 export const asset = (p: string) => (/^(data:|blob:|https?:|\/)/.test(p) ? p : import.meta.env.BASE_URL + p);
 
 export type KType = "בשרי" | "חלבי" | "פרווה";
@@ -80,3 +82,12 @@ export const NAV = [
 
 export const EASE_OUT = "cubic-bezier(.16,1,.3,1)";
 export const EASE_IO = "cubic-bezier(.76,0,.24,1)";
+
+// Display texts of the lists above (their codes, types and links stay as they are).
+onLang(() => {
+  for (const n of NAV) n.label = t(n.label);
+  for (const x of QS) Object.assign(x, { q: t(x.q), a: t(x.a) });
+  for (const r of RESTS) Object.assign(r, { name: t(r.name), city: t(r.city), level: t(r.level) });
+  for (const c of HERO_COUNTRIES as unknown as { name: string; cities: string }[]) Object.assign(c, { name: t(c.name), cities: t(c.cities) });
+  for (const d of Object.values(DISHES)) d.dish = t(d.dish);
+});

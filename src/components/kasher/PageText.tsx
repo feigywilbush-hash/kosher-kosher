@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { pageText } from "@/data/pages";
+import { t } from "@/i18n";
 
 /** A title with its *accent* words coloured (default: the site's blue). */
 export function Accent({ text, className = "text-blue" }: { text: string; className?: string }) {
@@ -9,10 +10,10 @@ export function Accent({ text, className = "text-blue" }: { text: string; classN
       {parts.map((p, i) =>
         i % 2 ? (
           <span key={i} className={className}>
-            {p}
+            {t(p)}
           </span>
         ) : (
-          <Fragment key={i}>{p}</Fragment>
+          <Fragment key={i}>{t(p)}</Fragment>
         ),
       )}
     </>
@@ -27,7 +28,7 @@ export function Lines({ text, brClassName }: { text: string; brClassName?: strin
       {lines.map((l, i) => (
         <Fragment key={i}>
           {i > 0 && <br className={brClassName} />}
-          {l}
+          {t(l)}
         </Fragment>
       ))}
     </>

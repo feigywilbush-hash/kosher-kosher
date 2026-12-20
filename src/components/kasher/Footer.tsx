@@ -6,6 +6,8 @@ import { pageText } from "@/data/pages";
 import { cn } from "@/lib/utils";
 import { NAV, asset } from "./data";
 import { SiteLink } from "./SiteLink";
+import { LangLinks } from "./LangSwitch";
+import { t, tf } from "@/i18n";
 
 const AMOUNTS = [
   { v: 18, goal: "בדיקת מוצר" },
@@ -59,7 +61,7 @@ export function Footer() {
           <p className="mb-0 mt-[22px] max-w-[500px] text-lg font-normal leading-[1.6]"><Lines text={pageText("footer", "donateText")} /></p>
         </div>
         <div data-reveal="150" className="relative rounded-[26px] bg-white p-[clamp(24px,2.6vw,36px)] text-ink">
-          <div role="group" aria-label="תדירות" className="grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
+          <div role="group" aria-label={t("תדירות")} className="grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
             {FREQS.map((f) => (
               <button
                 key={f.id}
@@ -68,12 +70,12 @@ export function Footer() {
                 aria-pressed={freq === f.id}
                 className={cn("h-11 cursor-pointer rounded-full border-none text-[15px] font-normal", freq === f.id ? "bg-ink text-white" : "bg-transparent text-ink")}
               >
-                {f.label}
+                {t(f.label)}
               </button>
             ))}
           </div>
-          <div className="mb-2.5 mt-[22px] text-sm font-normal">השותפות שלכם</div>
-          <div role="group" aria-label="סכום" className="grid grid-cols-2 gap-2 cmp:grid-cols-4">
+          <div className="mb-2.5 mt-[22px] text-sm font-normal">{t("השותפות שלכם")}</div>
+          <div role="group" aria-label={t("סכום")} className="grid grid-cols-2 gap-2 cmp:grid-cols-4">
             {AMOUNTS.map((a) => {
               const on = amount === a.v;
               return (
@@ -87,8 +89,8 @@ export function Footer() {
                     on ? "border-ink bg-ink text-white" : "border-ink/[.16] bg-white text-ink",
                   )}
                 >
-                  <span className="text-[22px] font-bold leading-none">₪{a.v}</span>
-                  <span className={cn("text-center text-xs font-normal leading-[1.25]", on ? "text-soft" : "text-muted")}>{a.goal}</span>
+                  <span className="text-[22px] font-bold leading-none">₪{t(a.v)}</span>
+                  <span className={cn("text-center text-xs font-normal leading-[1.25]", on ? "text-soft" : "text-muted")}>{t(a.goal)}</span>
                 </button>
               );
             })}
@@ -102,7 +104,7 @@ export function Footer() {
               )}
             >
               <span className="text-[22px] font-bold leading-none">₪ ?</span>
-              <span className={cn("text-center text-xs font-normal leading-[1.25]", isFree ? "text-soft" : "text-muted")}>סכום חופשי</span>
+              <span className={cn("text-center text-xs font-normal leading-[1.25]", isFree ? "text-soft" : "text-muted")}>{t("סכום חופשי")}</span>
             </button>
           </div>
           {isFree && (
@@ -113,8 +115,8 @@ export function Footer() {
                 inputMode="numeric"
                 min={1}
                 autoFocus
-                aria-label="סכום חופשי"
-                placeholder="הסכום שלכם"
+                aria-label={t("סכום חופשי")}
+                placeholder={t("הסכום שלכם")}
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
                 className="h-full w-full border-0 bg-transparent text-lg text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -125,9 +127,9 @@ export function Footer() {
             href="#donate"
             className="mt-[18px] flex h-16 items-center justify-center gap-2.5 rounded-full bg-accent text-lg font-normal text-white hover:bg-accent-hover hover:text-white"
           >
-            {shown ? `לתרומה של ₪${shown}${freq === "monthly" ? " בחודש" : ""}` : "לתרומה"} <span aria-hidden="true">←</span>
+            {shown ? tf("לתרומה של ₪{a}{b}", { a: t(shown), b: t(freq === "monthly" ? " בחודש" : "") }) : t("לתרומה")} <span aria-hidden="true">{t("←")}</span>
           </a>
-          <div className="mt-3 text-center text-[13px] text-muted">תשלום מאובטח · קבלה נשלחת במייל</div>
+          <div className="mt-3 text-center text-[13px] text-muted">{t("תשלום מאובטח · קבלה נשלחת במייל")}</div>
         </div>
       </div>
 
@@ -160,85 +162,89 @@ export function Footer() {
                     await sendRequest("message", e.currentTarget, "name");
                     setSent(true);
                   } catch {
-                    setSendErr(SEND_ERROR);
+                    setSendErr(t(SEND_ERROR));
                   }
                 }}
                 className="mt-9 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-x-7 gap-y-6"
               >
                 <div>
-                  <label htmlFor="c-name" className={fieldLabel}>שם מלא</label>
+                  <label htmlFor="c-name" className={fieldLabel}>{t("שם מלא")}</label>
                   <input id="c-name" name="name" required autoComplete="name" className={field} />
                 </div>
                 <div>
-                  <label htmlFor="c-phone" className={fieldLabel}>טלפון</label>
+                  <label htmlFor="c-phone" className={fieldLabel}>{t("טלפון")}</label>
                   <input id="c-phone" name="phone" type="tel" required autoComplete="tel" className={cn(field, "text-right [direction:ltr]")} />
                 </div>
                 <div className="col-span-full">
-                  <label htmlFor="c-topic" className={fieldLabel}>נושא הפנייה</label>
+                  <label htmlFor="c-topic" className={fieldLabel}>{t("נושא הפנייה")}</label>
                   <select id="c-topic" name="topic" className={field}>
-                    {TOPICS.map((t) => (
-                      <option key={t} className="text-ink">{t}</option>
+                    {TOPICS.map((x) => (
+<option key={x} value={x} className="text-ink">{t(x)}</option>
                     ))}
                   </select>
                 </div>
                 <div className="col-span-full">
-                  <label htmlFor="c-msg" className={fieldLabel}>הודעה</label>
+                  <label htmlFor="c-msg" className={fieldLabel}>{t("הודעה")}</label>
                   <textarea id="c-msg" name="message" required rows={3} className={cn(field, "h-auto resize-y py-3.5")} />
                 </div>
                 {sendErr && (
                   <p role="alert" className="col-span-full m-0 text-[15px] font-bold text-[#FFB4A6]">
-                    {sendErr}
+                    {t(sendErr)}
                   </p>
                 )}
                 <Consent dark />
                 <div className="col-span-full">
                   <button type="submit" className="inline-flex h-[60px] cursor-pointer items-center gap-2.5 rounded-full border-none bg-accent px-[34px] text-[17px] font-normal text-white hover:bg-accent-hover">
-                    שליחה <span aria-hidden="true">←</span>
+                    {t("שליחה")} <span aria-hidden="true">{t("←")}</span>
                   </button>
                 </div>
               </form>
             ) : (
               <div role="status" className="mt-9 flex items-center gap-5 rounded-3xl border-[1.5px] border-paper/25 p-7">
                 <span aria-hidden="true" className="grid h-16 w-16 flex-none -rotate-12 place-items-center rounded-full border-[3px] border-accent font-display text-[22px] text-accent">
-                  התקבל
+                  {t("התקבל")}
                 </span>
-                <span className="text-lg leading-[1.5]">תודה, הפנייה התקבלה. נציג יחזור אליכם בהקדם.</span>
+                <span className="text-lg leading-[1.5]">{t("תודה, הפנייה התקבלה. נציג יחזור אליכם בהקדם.")}</span>
               </div>
             )}
           </div>
           <div className="grid min-w-0 flex-[1_1_340px] grid-cols-1 content-end gap-10 sm:grid-cols-[repeat(3,max-content)] sm:justify-between pb-[84px]">
             <div>
-              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">פרטי התקשרות</div>
+              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">{t("פרטי התקשרות")}</div>
               {CONTACTS.map((c) => (
                 <div key={c.k} className="border-b border-paper/10 py-2.5">
-                  <div className="text-xs text-mist">{c.k}</div>
+                  <div className="text-xs text-mist">{t(c.k)}</div>
                   <div className="mt-1 text-[17px]">{pageText("footer", c.f)}</div>
                 </div>
               ))}
             </div>
             <div>
-              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">באתר</div>
-              <nav aria-label="ניווט תחתון" className="flex flex-col gap-1">
+              <div className="mb-[18px] font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none text-sky">{t("באתר")}</div>
+              <nav aria-label={t("ניווט תחתון")} className="flex flex-col gap-1">
                 {[...NAV, { label: "תרומות", href: "#donate" }].map((n) => (
                   <SiteLink key={n.label} to={n.href} className="py-2 text-[17px] text-paper hover:text-sky">
-                    {n.label}
+                    {t(n.label)}
                   </SiteLink>
                 ))}
               </nav>
             </div>
             <div>
               <div aria-hidden="true" className="invisible mb-[18px] hidden font-display text-[36px] sm:text-[clamp(26px,2.2vw,34px)] leading-none md:block">&nbsp;</div>
-              <nav aria-label="מידע משפטי" className="flex flex-col gap-1">
+              <nav aria-label={t("מידע משפטי")} className="flex flex-col gap-1">
                 {[
                   { l: "הצהרת נגישות", to: "/accessibility" },
                   { l: "מדיניות פרטיות", to: "/privacy" },
                   { l: "תקנון", to: "/terms" },
                 ].map(({ l, to }) => (
                   <SiteLink key={l} to={to} className="py-2 text-[17px] text-paper hover:text-sky">
-                    {l}
+                    {t(l)}
                   </SiteLink>
                 ))}
               </nav>
+              <LangLinks
+                className="mt-4 gap-x-4 gap-y-1"
+                itemClassName={(on) => cn("py-2 text-[17px]", on ? "text-sky hover:text-sky" : "text-paper hover:text-sky")}
+              />
             </div>
           </div>
         </div>
@@ -246,11 +252,11 @@ export function Footer() {
 
       <div aria-hidden="true" className="h-[clamp(110px,9vw,150px)]" />
       <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1480px] flex-wrap justify-between gap-x-6 gap-y-3 px-[clamp(20px,4.6vw,80px)] pb-12 pt-[22px] text-[17px] text-mist">
-        <span>© 2026 כשר כשר · ועד רבני אירופה</span>
+        <span>{t("© 2026 כשר כשר · ועד רבני אירופה")}</span>
         <span>
-          אפיון עיצוב ופיתוח:{" "}
+          {t("אפיון עיצוב ופיתוח:")}{" "}
           <a href="https://faigywilbush.com/" target="_blank" rel="noopener" className="text-mist underline-offset-4 hover:text-sky hover:underline">
-            פייגי וילבושביץ
+            {t("פייגי וילבושביץ")}
           </a>
         </span>
       </div>

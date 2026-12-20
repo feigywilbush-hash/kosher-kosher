@@ -16,6 +16,7 @@ import { DestinationCard } from "./DestinationCard";
 import { JoinCta } from "../JoinCta";
 import { countryPath } from "./paths";
 import { norm, searchWorld } from "./search";
+import { t, tf, T } from "@/i18n";
 
 /** Destinations with restaurants first (most first), then the ones still being prepared. */
 const ORDERED = [...DESTINATIONS].sort((a, b) => RESTAURANTS.filter((r) => r.country === b.name).length - RESTAURANTS.filter((r) => r.country === a.name).length);
@@ -68,14 +69,14 @@ export function WorldDirectory() {
         ...res.places.slice(0, 5).map((p) => ({
           key: `p-${p.dest.code}-${p.city?.name ?? ""}`,
           label: p.city ? p.city.name : p.dest.name,
-          sub: `${p.city ? `${p.dest.name} · ` : ""}${p.count ? `${p.count} מסעדות${res.type ? ` ${PLURAL[res.type]}` : ""}` : "המדריך בהכנה"}`,
+          sub: `${p.city ? `${t(p.dest.name)} · ` : ""}${p.count ? tf("{a} מסעדות{b}", { a: t(p.count), b: t(res.type ? ` ${PLURAL[res.type]}` : "") }) : t("המדריך בהכנה")}`,
           kind: "place" as const,
           go: () => navigate(countryPath(p.dest, p.city?.name)),
         })),
         ...restaurants.slice(0, 4).map((r) => ({
           key: `r-${r.id}`,
           label: r.name,
-          sub: `${r.city} · ${r.country}`,
+          sub: `${t(r.city)} · ${t(r.country)}`,
           kind: "restaurant" as const,
           go: () => navigate(restaurantPath(r)),
         })),
@@ -118,13 +119,13 @@ export function WorldDirectory() {
   return (
     <section id="world-directory" data-screen-label="World directory" className="relative bg-white pt-24 cmp:bg-transparent cmp:px-[2.5vw]">
       <div className="bg-white px-[clamp(20px,4.6vw,80px)] pb-[clamp(48px,7vw,112px)] pt-[clamp(28px,3.6vw,56px)] cmp:rounded-[32px]">
-        <nav aria-label="פירורי לחם" data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
+        <nav aria-label={t("פירורי לחם")} data-hero-in="0" className="flex items-center gap-2 text-sm text-muted">
           <SiteLink to="/" className="text-muted hover:text-blue">
-            דף הבית
+            {t("דף הבית")}
           </SiteLink>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-ink">
-            כשרות בעולם
+            {t("כשרות בעולם")}
           </span>
         </nav>
 
@@ -148,7 +149,7 @@ export function WorldDirectory() {
               ].map(([n, l]) => (
                 <div key={l}>
                   <dd className="m-0 font-display text-[34px] leading-none">{n}</dd>
-                  <dt className="mt-1 text-[13px] text-muted">{l}</dt>
+                  <dt className="mt-1 text-[13px] text-muted">{t(l)}</dt>
                 </div>
               ))}
             </dl>
@@ -160,9 +161,9 @@ export function WorldDirectory() {
           <div className="flex flex-wrap items-center gap-3">
             <div ref={boxRef} className="relative min-w-[min(100%,260px)] flex-1">
               <label htmlFor="world-q" className="sr-only">
-                חיפוש יעד, עיר או מסעדה
+                {t("חיפוש יעד, עיר או מסעדה")}
               </label>
-              <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-muted" />
+              <Search size={20} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 ref={inputRef}
                 id="world-q"
@@ -180,7 +181,7 @@ export function WorldDirectory() {
                 }}
                 onFocus={() => setOpen(true)}
                 onKeyDown={onKey}
-                placeholder="מדינה, עיר או מסעדה (גם באנגלית)"
+                placeholder={t("מדינה, עיר או מסעדה (גם באנגלית)")}
                 autoComplete="off"
                 enterKeyHint="search"
                 className="h-[60px] w-full rounded-full border-[1.5px] border-transparent bg-white pe-12 ps-[52px] text-[17px] text-ink outline-none transition-[border-color] duration-[250ms] focus:border-blue [&::-webkit-search-cancel-button]:hidden"
@@ -189,8 +190,8 @@ export function WorldDirectory() {
                 <button
                   type="button"
                   onClick={clear}
-                  aria-label="ניקוי החיפוש"
-                  className="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white"
+                  aria-label={t("ניקוי החיפוש")}
+                  className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-none bg-paper text-ink hover:bg-ink hover:text-white"
                 >
                   <X size={16} strokeWidth={2} />
                 </button>
@@ -200,7 +201,7 @@ export function WorldDirectory() {
                 <ul
                   id={listId}
                   role="listbox"
-                  aria-label="הצעות"
+                  aria-label={t("הצעות")}
                   className="absolute inset-x-0 top-[calc(100%+8px)] z-30 m-0 max-h-[min(420px,60vh)] list-none overflow-auto rounded-[22px] bg-white p-2 shadow-[0_30px_60px_-20px_rgba(12,23,51,.35)] ring-1 ring-ink/5"
                 >
                   {options.map((o, i) => {
@@ -208,7 +209,7 @@ export function WorldDirectory() {
                     return (
                       <li key={o.key} role="presentation">
                         {first && (
-                          <div className="px-3 pb-1 pt-2 text-xs text-muted">{o.kind === "place" ? (res?.onlyFuzzy || res?.corrected ? "אולי התכוונתם ל:" : "יעדים") : "מסעדות"}</div>
+                          <div className="px-3 pb-1 pt-2 text-xs text-muted">{o.kind === "place" ? (res?.onlyFuzzy || res?.corrected ? t("אולי התכוונתם ל:") : t("יעדים")) : t("מסעדות")}</div>
                         )}
                         <div
                           id={`${listId}-${i}`}
@@ -224,12 +225,12 @@ export function WorldDirectory() {
                           </span>
                           <span className="flex min-w-0 flex-col">
                             <span className="truncate text-[16px] text-ink">
-                              <Highlight text={o.label} terms={terms} />
+                              <Highlight text={t(o.label)} terms={terms} />
                             </span>
-                            <span className="truncate text-[13px] text-muted">{o.sub}</span>
+                            <span className="truncate text-[13px] text-muted">{t(o.sub)}</span>
                           </span>
                           <span aria-hidden="true" className="ms-auto text-muted">
-                            ←
+                            {t("←")}
                           </span>
                         </div>
                       </li>
@@ -239,7 +240,7 @@ export function WorldDirectory() {
               )}
             </div>
 
-            <div role="group" aria-label="סינון לפי אזור" className="flex w-full gap-1 overflow-x-auto rounded-full bg-white p-1 cmp:w-auto">
+            <div role="group" aria-label={t("סינון לפי אזור")} className="flex w-full gap-1 overflow-x-auto rounded-full bg-white p-1 cmp:w-auto">
               {(["הכל", ...REGIONS] as const).map((r) => {
                 const on = (res?.region ?? region) === r;
                 return (
@@ -253,7 +254,7 @@ export function WorldDirectory() {
                       on ? "bg-ink text-white" : "bg-transparent text-muted hover:text-ink",
                     )}
                   >
-                    {r}
+                    {t(r)}
                   </button>
                 );
               })}
@@ -262,23 +263,23 @@ export function WorldDirectory() {
 
         </div>
 
-        <h2 className="sr-only">רשימת המדינות</h2>
+        <h2 className="sr-only">{t("רשימת המדינות")}</h2>
         <p aria-live="polite" className="sr-only">
-          {query ? `${shown.length} יעדים ו־${restaurants.length} מסעדות נמצאו` : ""}
+          {query ? tf("{a} יעדים ו־{b} מסעדות נמצאו", { a: t(shown.length), b: t(restaurants.length) }) : ""}
         </p>
 
         <div id="world-results" className="scroll-mt-[110px]">
           {res?.corrected && (
             <p className="mb-0 mt-6 text-[16px] text-muted">
-              מציגים תוצאות עבור <strong className="font-bold text-ink">{res.corrected}</strong>. חיפשתם &quot;{query}&quot;.
+              {t("מציגים תוצאות עבור")} <strong className="font-bold text-ink">{t(res.corrected)}</strong>{t(". חיפשתם \"")}{t(query)}&quot;.
             </p>
           )}
           {fuzzyNames.length > 0 && (
             <p className="mb-0 mt-6 text-[16px] text-muted">
-              לא מצאנו בדיוק את &quot;{query}&quot;. אולי התכוונתם ל
+              {t("לא מצאנו בדיוק את \"")}{t(query)}{t("\". אולי התכוונתם ל")}
               {fuzzyNames.map((n, i) => (
                 <span key={n}>
-                  {i > 0 && " או "}
+                  {i > 0 && t(" או ")}
                   <button type="button" onClick={() => setRq(n)} className="cursor-pointer border-none bg-transparent p-0 text-[16px] text-blue underline underline-offset-4">
                     {n}
                   </button>
@@ -293,8 +294,8 @@ export function WorldDirectory() {
             <div className="mt-[clamp(28px,3vw,48px)]">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <h2 className="m-0 font-display text-[clamp(36px,3.6vw,56px)] font-normal leading-none">
-                  {restaurants.length} מסעדות{res?.type ? ` ${PLURAL[res.type]}` : ""}
-                  {topCity ? ` ב${topCity}` : oneCountry ? ` ב${oneCountry}` : ""}
+                  {restaurants.length} {t("מסעדות")}{res?.type ? ` ${PLURAL[res.type]}` : ""}
+                  {topCity ? tf(" ב{a}", { a: t(topCity), in: T.at(topCity) }) : oneCountry ? tf(" ב{a}", { a: t(oneCountry), in: T.at(oneCountry) }) : ""}
                 </h2>
                 {restaurants.length > REST_LIMIT && (
                   <button
@@ -302,7 +303,7 @@ export function WorldDirectory() {
                     onClick={() => toAllRestaurants(oneCountry)}
                     className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-ink bg-transparent px-5 text-[15px] hover:bg-ink hover:text-white"
                   >
-                    לכל המסעדות <span aria-hidden="true">←</span>
+                    {t("לכל המסעדות")} <span aria-hidden="true">{t("←")}</span>
                   </button>
                 )}
               </div>
@@ -317,7 +318,7 @@ export function WorldDirectory() {
           {shown.length > 0 ? (
             <div className="mt-[clamp(32px,3.6vw,56px)]">
               {(query || restaurants.length > 0) && (
-                <h2 className="m-0 mb-5 font-display text-[clamp(36px,3.6vw,56px)] font-normal leading-none">{shown.length === 1 ? "היעד" : "יעדים"}</h2>
+                <h2 className="m-0 mb-5 font-display text-[clamp(36px,3.6vw,56px)] font-normal leading-none">{shown.length === 1 ? t("היעד") : t("יעדים")}</h2>
               )}
               <div className="-mx-[calc(20px-2.5vw)] grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-[clamp(14px,1.6vw,24px)] cmp:mx-0 dsk:grid-cols-4">
                 {shown.map((d) => (
@@ -329,16 +330,16 @@ export function WorldDirectory() {
             !restaurants.length && (
               <div className="py-16 text-center">
                 <Globe2 size={40} strokeWidth={1.5} className="mx-auto text-blue" aria-hidden="true" />
-                <div className="mt-4 font-display text-4xl">עוד אין לנו מדריך ל&quot;{query}&quot;</div>
+                <div className="mt-4 font-display text-4xl">{t("עוד אין לנו מדריך ל\"")}{t(query)}&quot;</div>
                 <p className="mx-auto mb-0 mt-3 max-w-[460px] text-base leading-[1.6] text-muted [text-wrap:pretty]">
-                  נוסעים לשם? שלחו שאלה לרב ונבדוק עבורכם אילו מקומות ומוצרים כשרים יש ביעד.
+                  {t("נוסעים לשם? שלחו שאלה לרב ונבדוק עבורכם אילו מקומות ומוצרים כשרים יש ביעד.")}
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <SiteLink to="/qa" className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-[22px] font-bold text-white hover:bg-accent-hover hover:text-white">
-                    שאלה לרב <span aria-hidden="true">←</span>
+                    {t("שאלה לרב")} <span aria-hidden="true">{t("←")}</span>
                   </SiteLink>
                   <button type="button" onClick={clear} className="h-12 cursor-pointer rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-bold hover:bg-ink hover:text-white">
-                    לכל היעדים
+                    {t("לכל היעדים")}
                   </button>
                 </div>
               </div>
@@ -351,11 +352,11 @@ export function WorldDirectory() {
           className="-mx-[calc(20px-2.5vw)] mt-[clamp(48px,6vw,96px)] cmp:mx-0"
           title={
             <>
-              יש לכם עסק <span className="text-sky">בחו״ל?</span>
+              {t("יש לכם עסק")} <span className="text-sky">{t("בחו״ל?")}</span>
             </>
           }
-          text="מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות."
-          cta="בקשת כשרות לעסק"
+          text={t("מסעדה, מלון, מפעל או קייטרינג: ועד רבני אירופה מעניק פיקוח, ליווי ותעודת כשרות מוכרת בכל יעד, ופותח את העסק לאלפי מטיילים וקהילות.")}
+          cta={t("בקשת כשרות לעסק")}
         />
       </div>
     </section>

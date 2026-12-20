@@ -1,5 +1,6 @@
 import { RESTAURANTS, type Restaurant } from "@/data/restaurants";
 import { RESTAURANT_GEO } from "@/data/restaurant-geo";
+import { t, tf } from "@/i18n";
 
 export type Point = { lat: number; lon: number; approx: boolean };
 
@@ -23,4 +24,4 @@ export function km(a: [number, number], b: [number, number]) {
   const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
-export const fmtKm = (n: number) => (n < 1 ? `${Math.round(n * 1000)} מ׳` : n < 100 ? `${n.toFixed(1)} ק״מ` : `${Math.round(n)} ק״מ`);
+export const fmtKm = (n: number) => (n < 1 ? tf("{a} מ׳", { a: t(Math.round(n * 1000)) }) : n < 100 ? tf("{a} ק״מ", { a: t(n.toFixed(1)) }) : tf("{a} ק״מ", { a: t(Math.round(n)) }));

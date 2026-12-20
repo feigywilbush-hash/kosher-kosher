@@ -9,12 +9,9 @@ type Named = { name: string; title?: string; countries?: string[] };
 
 export type FaqItem = { q: string; a: string };
 
-/** "א, ב וג": the last item takes "ו", with a hyphen before a Latin name ("Makro ו-Tops"). */
-const joinHe = (xs: string[]) => {
-  if (xs.length < 2) return xs.join("");
-  const last = xs[xs.length - 1];
-  return `${xs.slice(0, -1).join(", ")} ו${/^[A-Za-z0-9]/.test(last) ? "-" : ""}${last}`;
-};
+import { joinList, type Translator } from "@/i18n/core";
+
+const HE: Translator = { lang: "he", t: (s) => s, tf: (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? "")), at: (x) => `ב${x}` };
 
 export function countryFaq(opts: {
   country: string;
@@ -24,42 +21,56 @@ export function countryFaq(opts: {
   products: number;
   chains: string[];
   rabbis: Named[];
-}): FaqItem[] {
+}, /** The page's language; the texts are written in Hebrew and looked up in its dictionary. */ T: Translator = HE): FaqItem[] {
   const { country, rests, cities, products, chains, rabbis } = opts;
+  const { t, tf } = T;
+  const c = t(country);
+  const at = T.at(country);
+  const and = (xs: string[]) => joinList(xs, T.lang);
   const out: FaqItem[] = [];
   if (rests.length) {
     const vaad = rests.filter((r) => r.authority === "vaad").length;
     const rec = rests.length - vaad;
+    const where = cities.length ? and(cities.slice(0, 5).map((x) => T.at(x))) : "";
     out.push({
-      q: `כמה מסעדות כשרות יש ב${country}?`,
+      q: tf("כמה מסעדות כשרות יש ב{a}?", { a: c, in: at }),
       a:
-        `באתר כשר כשר רשומות ${rests.length} מסעדות ועסקי מזון כשרים ב${country}` +
-        (cities.length ? `, ${joinHe(cities.slice(0, 5).map((c) => `ב${c}`))}` : "") +
-        `. ` +
-        (vaad && rec ? `${vaad} מהן בפיקוח ועד רבני אירופה ו-${rec} בהמלצתו. ` : vaad ? `כולן בפיקוח ועד רבני אירופה. ` : `כולן בהמלצת ועד רבני אירופה. `) +
-        `בכל מסעדה מופיעים סוג הכשרות, הרב האחראי ופרטי ההשגחה.`,
+        tf(where ? "באתר כשר כשר רשומות {n} מסעדות ועסקי מזון כשרים ב{a}, {b}." : "באתר כשר כשר רשומות {n} מסעדות ועסקי מזון כשרים ב{a}.", { n: rests.length, a: c, in: at, b: where }) +
+        " " +
+        (vaad && rec
+          ? tf("{a} מהן בפיקוח ועד רבני אירופה ו-{b} בהמלצתו.", { a: vaad, b: rec })
+          : vaad
+            ? t("כולן בפיקוח ועד רבני אירופה.")
+            : t("כולן בהמלצת ועד רבני אירופה.")) +
+        " " +
+        t("בכל מסעדה מופיעים סוג הכשרות, הרב האחראי ופרטי ההשגחה."),
     });
   }
   if (products) {
     out.push({
-      q: `איפה קונים מוצרים כשרים ב${country}?`,
+      q: tf("איפה קונים מוצרים כשרים ב{a}?", { a: c, in: at }),
       a:
-        `${products} מוצרים מהסופרמרקט ב${country} נבדקו ואושרו ע״י רבני ועד רבני אירופה` +
-        (chains.length ? `, והם נמכרים ברשתות ${joinHe(chains)}` : "") +
-        `. אפשר לחפש מוצר לפי שם או לסרוק את הברקוד שלו בעמוד המוצרים.`,
+        tf(chains.length ? "{n} מוצרים מהסופרמרקט ב{a} נבדקו ואושרו ע״י רבני ועד רבני אירופה, והם נמכרים ברשתות {b}." : "{n} מוצרים מהסופרמרקט ב{a} נבדקו ואושרו ע״י רבני ועד רבני אירופה.", {
+          n: products,
+          a: c,
+          in: at,
+          b: and(chains.map(t)),
+        }) +
+        " " +
+        t("אפשר לחפש מוצר לפי שם או לסרוק את הברקוד שלו בעמוד המוצרים."),
     });
   }
   const responsible = rabbis.filter((r) => r.countries?.includes(country));
   if (responsible.length) {
     out.push({
-      q: `מי הרב האחראי על הכשרות ב${country}?`,
-      a: `${joinHe(responsible.map((r) => (r.title ? `${r.name} (${r.title})` : r.name)))}. אפשר לשלוח שאלה לרב דרך עמוד שאלות ותשובות.`,
+      q: tf("מי הרב האחראי על הכשרות ב{a}?", { a: c, in: at }),
+      a: `${and(responsible.map((r) => (r.title ? `${t(r.name)} (${t(r.title)})` : t(r.name))))}. ${t("אפשר לשלוח שאלה לרב דרך עמוד שאלות ותשובות.")}`,
     });
   }
   if (out.length) {
     out.push({
-      q: `מה עושים אם מסעדה או מוצר ב${country} לא מופיעים ברשימה?`,
-      a: `מסעדה שלא מופיעה ברשימה אינה בפיקוח ועד רבני אירופה או בהמלצתו. מוצר שלא מופיע אפשר לשלוח לבדיקה בעמוד המוצרים, ועל כל שאלה אחרת אפשר לשאול את הרב.`,
+      q: tf("מה עושים אם מסעדה או מוצר ב{a} לא מופיעים ברשימה?", { a: c, in: at }),
+      a: t("מסעדה שלא מופיעה ברשימה אינה בפיקוח ועד רבני אירופה או בהמלצתו. מוצר שלא מופיע אפשר לשלוח לבדיקה בעמוד המוצרים, ועל כל שאלה אחרת אפשר לשאול את הרב."),
     });
   }
   return out;

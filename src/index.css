@@ -5,6 +5,15 @@
 @font-face { font-family: "Manhattan"; src: url("/fonts/Manhattan-650.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Polin"; src: url("/fonts/Polin-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Polin"; src: url("/fonts/Polin-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/*
+ * Manhattan has no French accents or Greek letters, so French and Greek set their headings in Fira Sans
+ * Extra Condensed (SIL Open Font License), a narrow face close to it. The browser downloads it only on
+ * those pages, and only the parts (Latin, accents, Greek) that the page uses.
+ */
+@font-face { font-family: "KK Display Intl"; src: url("/fonts/FiraSansExtraCondensed-500-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "KK Display Intl"; src: url("/fonts/FiraSansExtraCondensed-500-latin-ext.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+A720-A7FF; }
+@font-face { font-family: "KK Display Intl"; src: url("/fonts/FiraSansExtraCondensed-500-greek.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+html:is([lang="fr"], [lang="el"]) .font-display { font-family: "KK Display Intl", "Polin", system-ui, sans-serif; }
 
 @layer base {
   :root {
@@ -110,7 +119,7 @@
 .kk-dot:hover { transform: scale(1.35); opacity: 1; }
 .kk-pin-big { position: relative; display: block; width: 40px; height: 40px; border-radius: 50% 50% 50% 0; background: #d04128; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 6px 16px rgba(12,23,51,.45); }
 .kk-pin-big > span { position: absolute; inset: 11px; border-radius: 9999px; background: #fff; }
-.kk-map .leaflet-tooltip { text-align: right; font-family: inherit; font-size: 13px; line-height: 1.45; border-radius: 10px; padding: 6px 10px; color: #0c1733; }
+.kk-map .leaflet-tooltip { text-align: start; font-family: inherit; font-size: 13px; line-height: 1.45; border-radius: 10px; padding: 6px 10px; color: #0c1733; }
 .kk-map .kk-tip-main { font-size: 14px; background: #0c1733; color: #fff; border: none; }
 .kk-map .kk-tip-main::before { border-top-color: #0c1733; }
 .kk-tip-link { color: #1f3fbf; }
