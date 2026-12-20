@@ -39,7 +39,6 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`${t("שפה")}: ${cur.label}`}
         className={cn(
           "inline-flex h-12 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] bg-transparent px-3.5 text-[15px] transition-colors duration-[250ms]",
           dark ? "border-paper/40 text-paper hover:border-paper" : "border-ink/20 text-ink hover:border-ink",
@@ -47,6 +46,7 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
       >
         <Globe size={17} strokeWidth={1.8} aria-hidden="true" />
         <span className="font-bold tracking-[.04em]">{cur.short}</span>
+        <span className="sr-only">{` · ${t("שפה")}: ${cur.label}`}</span>
       </button>
       {open && (
         <ul className="absolute end-0 top-[calc(100%+8px)] z-[60] m-0 min-w-[168px] list-none overflow-hidden rounded-[18px] bg-white p-1.5 shadow-[0_24px_50px_-18px_rgba(12,23,51,.35),0_0_0_1px_rgba(12,23,51,.06)]">

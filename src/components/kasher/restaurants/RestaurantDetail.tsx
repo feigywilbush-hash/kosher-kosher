@@ -34,7 +34,7 @@ const actionsFor = (r: Restaurant) =>
   [
     r.maps && { href: r.maps, label: "ניווט למסעדה", Icon: MapPin, primary: true },
     r.whatsapp && { href: waLink(r.whatsapp), label: "וואטסאפ", Icon: WhatsAppIcon as unknown as typeof MapPin },
-    r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag, brand: "border-[#009DE0] bg-[#009DE0] text-white hover:border-[#0089C4] hover:bg-[#0089C4] hover:text-white" },
+    r.wolt && { href: r.wolt, label: "הזמנה בוולט", Icon: ShoppingBag, brand: "border-[#0077B6] bg-[#0077B6] text-white hover:border-[#00699E] hover:bg-[#00699E] hover:text-white" },
     r.phone && { href: `tel:${r.phone.replace(/[^\d+]/g, "")}`, label: r.phone, Icon: Phone, ltr: true },
     r.website && { href: r.website, label: "אתר המסעדה", Icon: Globe },
   ].filter(Boolean) as Action[];
