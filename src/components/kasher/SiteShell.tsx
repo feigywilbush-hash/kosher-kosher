@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { A11yWidget } from "./A11yWidget";
 import { lang, langInfo } from "@/i18n";
 
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -9,6 +10,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <Header />
       <main id="main">{children}</main>
       <Footer />
+      <A11yWidget />
     </div>
   );
 }

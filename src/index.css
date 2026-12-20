@@ -127,3 +127,22 @@ html:is([lang="fr"], [lang="el"]) .font-display { font-family: "KK Display Intl"
 /* Keyboard focus ring wins over component "outline-none" (WCAG 2.4.7). */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid hsl(var(--accent)) !important; outline-offset: 2px; }
 [tabindex="-1"]:focus-visible { outline: none !important; }
+
+/* Accessibility panel choices (src/lib/a11y.ts). Sizes in the site are in px, so text grows with zoom. */
+html.kk-zoom-1 :is(#main, footer) { zoom: 1.1; }
+html.kk-zoom-2 :is(#main, footer) { zoom: 1.2; }
+html.kk-zoom-3 :is(#main, footer) { zoom: 1.3; }
+html.kk-zoom-4 :is(#main, footer) { zoom: 1.4; }
+html.kk-contrast { filter: contrast(1.6); }
+html.kk-gray { filter: grayscale(1); }
+html.kk-gray.kk-contrast { filter: grayscale(1) contrast(1.6); }
+html.kk-invert { filter: invert(1) hue-rotate(180deg); }
+html.kk-gray.kk-invert { filter: grayscale(1) invert(1); }
+html.kk-invert :is(img, video, iframe, picture, .kk-map) { filter: invert(1) hue-rotate(180deg); }
+html.kk-links a:not(.kk-a11y-skip) { text-decoration: underline !important; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+html.kk-links a:focus, html.kk-links a:hover { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+html.kk-font, html.kk-font *:not(svg *) { font-family: Arial, "Helvetica Neue", system-ui, sans-serif !important; letter-spacing: normal !important; }
+html.kk-still *, html.kk-still *::before, html.kk-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+/* Above the bottom action bar on a restaurant page (mobile). */
+body:has(.kk-bottom-bar) .kk-a11y-btn { bottom: 88px; }
+@media (min-width: 760px) { body:has(.kk-bottom-bar) .kk-a11y-btn { bottom: 16px; } }
