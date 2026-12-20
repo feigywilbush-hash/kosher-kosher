@@ -9,10 +9,11 @@ import { SiteLink } from "./SiteLink";
 import { LangLinks } from "./LangSwitch";
 import { t, tf } from "@/i18n";
 
+/** Suggested amounts for supporting the council's public work. A donation, not a fee for a service. */
 const AMOUNTS = [
-  { v: 18, goal: "בדיקת מוצר" },
-  { v: 180, goal: "בדיקת 10 מוצרים" },
-  { v: 360, goal: "בדיקת 20 מוצרים" },
+  { v: 18, goal: "תמיכה בפעילות" },
+  { v: 180, goal: "שותפות בפעילות" },
+  { v: 360, goal: "שותפות מורחבת" },
 ];
 const FREE = 0;
 const FREQS = [
@@ -74,7 +75,7 @@ export function Footer() {
               </button>
             ))}
           </div>
-          <div className="mb-2.5 mt-[22px] text-sm font-normal">{t("השותפות שלכם")}</div>
+          <div className="mb-2.5 mt-[22px] text-sm font-normal">{t("סכומים מוצעים לתמיכה")}</div>
           <div role="group" aria-label={t("סכום")} className="grid grid-cols-2 gap-2 cmp:grid-cols-4">
             {AMOUNTS.map((a) => {
               const on = amount === a.v;
@@ -107,6 +108,7 @@ export function Footer() {
               <span className={cn("text-center text-xs font-normal leading-[1.25]", isFree ? "text-soft" : "text-muted")}>{t("סכום חופשי")}</span>
             </button>
           </div>
+          <p className="mb-0 mt-2.5 text-[13px] leading-[1.5] text-muted">{t("הסכומים הם הצעה בלבד. התרומה תומכת בפעילות הציבורית של הוועד, ואינה תשלום עבור שירות.")}</p>
           {isFree && (
             <div className="mt-2 flex h-14 items-center gap-2 rounded-2xl border-[1.5px] border-ink/[.16] px-4 focus-within:border-ink">
               <span className="text-lg font-bold">₪</span>
@@ -129,7 +131,7 @@ export function Footer() {
           >
             {shown ? tf("לתרומה של ₪{a}{b}", { a: t(shown), b: t(freq === "monthly" ? " בחודש" : "") }) : t("לתרומה")} <span aria-hidden="true">{t("←")}</span>
           </a>
-          <div className="mt-3 text-center text-[13px] text-muted">{t("תשלום מאובטח · קבלה נשלחת במייל")}</div>
+          <div className="mt-3 text-center text-[13px] text-muted">{t("תרומה מאובטחת · קבלה נשלחת במייל")}</div>
         </div>
       </div>
 
