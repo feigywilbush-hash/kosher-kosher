@@ -47,6 +47,7 @@ const App = () => {
         <Route path="/rabbis/:id" element={<RabbiPage />} />
         <Route path="/world" element={<WorldPage />} />
         <Route path="/world/:code" element={<CountryRoute />} />
+        <Route path="/world/:code/:city" element={<CountryRoute />} />
         <Route path="/updates" element={<KashrutUpdatesPage />} />
         <Route path="/join" element={<JoinPage />} />
         <Route path="/suggest" element={<SuggestPage />} />

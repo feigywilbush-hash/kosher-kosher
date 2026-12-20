@@ -16,6 +16,9 @@ import { HotelCard } from "../hotels/HotelCard";
 import { ProductCard, productStores } from "../products/ProductCard";
 import { citiesWithRestaurants, norm } from "./search";
 import { StatIcon } from "./StatIcon";
+import { countryPath } from "./paths";
+import { countryFaq } from "./faq";
+import { ALL_RABBIS } from "@/data/rabbis";
 
 const TYPES: ("הכל" | KType)[] = ["הכל", "בשרי", "חלבי", "פרווה"];
 const REST_STEP = 12;
@@ -64,7 +67,7 @@ const chip = (on: boolean) =>
     on ? "bg-ink text-white" : "bg-paper text-ink hover:bg-tint",
   );
 
-export function CountryPage({ d }: { d: Destination }) {
+export function CountryPage({ d, initialCity }: { d: Destination; initialCity?: string }) {
   const [params] = useSearchParams();
   const rests = useMemo(() => RESTAURANTS.filter((r) => r.country === d.name), [d]);
   const products = useMemo(() => PRODUCTS.filter((p) => p.country === d.name), [d]);
@@ -81,7 +84,8 @@ export function CountryPage({ d }: { d: Destination }) {
     });
     return list;
   }, [d, cities, chains]);
-  const cityParam = params.get("city");
+  // The city comes from the address ("/world/th/bangkok"), or from an older "?city=" link.
+  const cityParam = initialCity ?? params.get("city");
   // A town with nothing in it yet (from the search) shows the whole country.
   const [city, setCityState] = useState(() => (cityParam && areas.some((a) => a.name === cityParam) ? cityParam : "הכל"));
   const area = areas.find((a) => a.name === city);
@@ -91,8 +95,11 @@ export function CountryPage({ d }: { d: Destination }) {
     setGeo({ status: "idle" });
     // Straight to history: a router navigation would scroll the page back to the top.
     const url = new URL(window.location.href);
-    if (c === "הכל") url.searchParams.delete("city");
-    else url.searchParams.set("city", c);
+    url.searchParams.delete("city");
+    const p = countryPath(d, c === "הכל" ? undefined : c);
+    const [path, query] = p.split("?");
+    url.pathname = import.meta.env.BASE_URL.replace(/\/$/, "") + path;
+    if (query) url.search = "?" + query;
     window.history.replaceState(window.history.state, "", url);
   };
   const [rtype, setRtype] = useState<"הכל" | KType>("הכל");
@@ -155,6 +162,10 @@ export function CountryPage({ d }: { d: Destination }) {
   ];
 
   const soon = !rests.length && !products.length && !chains.length;
+  const faq = useMemo(
+    () => countryFaq({ country: d.name, rests, cities: cities.map(([c]) => c), products: products.length, chains: chains.map((c) => c.name), rabbis: ALL_RABBIS }),
+    [d, rests, cities, products, chains],
+  );
 
   return (
     <>
@@ -170,14 +181,26 @@ export function CountryPage({ d }: { d: Destination }) {
               כשרות בעולם
             </SiteLink>
             <span aria-hidden="true">/</span>
-            <span aria-current="page" className="text-ink">
-              {d.name}
-            </span>
+            {city === "הכל" ? (
+              <span aria-current="page" className="text-ink">
+                {d.name}
+              </span>
+            ) : (
+              <>
+                <SiteLink to={countryPath(d)} className="text-muted hover:text-blue">
+                  {d.name}
+                </SiteLink>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" className="text-ink">
+                  {city}
+                </span>
+              </>
+            )}
           </nav>
 
           <div className="relative -mx-[calc(20px-2.5vw)] mt-[clamp(24px,3vw,44px)] overflow-hidden rounded-[28px] bg-ink text-white cmp:mx-0">
             <div data-map className="absolute inset-0">
-              {d.img ? <img src={asset(d.img)} alt="" className="h-full w-full object-cover" /> : <div className="h-full w-full bg-deep" />}
+              {d.img ? <img src={asset(d.img)} alt={`נוף ב${d.name}`} className="h-full w-full object-cover" /> : <div className="h-full w-full bg-deep" />}
             </div>
             <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(12,23,51,.92)_0,rgba(12,23,51,.35)_55%,rgba(12,23,51,.15)_100%)]" />
             <div className="relative flex min-h-[clamp(340px,38vw,560px)] flex-col justify-end gap-6 p-[clamp(20px,3.4vw,56px)]">
@@ -185,6 +208,8 @@ export function CountryPage({ d }: { d: Destination }) {
                 <h1 className="m-0 font-display text-[clamp(72px,12vw,210px)] font-normal leading-[.84]">
                   <span className="block overflow-hidden pb-[.06em]">
                     <span data-line className="block">
+                      {/* Read by Google and screen readers: the page's subject in words, the design shows only the name. */}
+                      <span className="sr-only">{city === "הכל" ? "כשרות ב" : `מסעדות כשרות ב${city}, `}</span>
                       {d.name}
                     </span>
                   </span>
@@ -615,6 +640,28 @@ export function CountryPage({ d }: { d: Destination }) {
           )}
         </div>
       </section>
+
+      {/* Frequently asked: direct answers for travellers, Google and AI assistants */}
+      {faq.length > 0 && (
+        <section id="faq" aria-labelledby="h-faq" className="scroll-mt-[90px] bg-white cmp:mx-[2.5vw] cmp:mt-6 cmp:rounded-[32px]">
+          <div className="px-[clamp(20px,4.6vw,80px)] py-[clamp(40px,5vw,88px)]">
+            <SectionHead id="h-faq" title="שאלות נפוצות" />
+            <div className="mt-[clamp(20px,2.4vw,36px)] grid gap-3">
+              {faq.map((f) => (
+                <details key={f.q} className="group rounded-[24px] bg-paper px-[clamp(20px,2.4vw,32px)] py-5 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+                    <h3 className="m-0 text-[clamp(18px,1.4vw,22px)] font-medium leading-[1.4]">{f.q}</h3>
+                    <span aria-hidden="true" className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white text-xl leading-none transition-transform duration-300 group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <p className="mb-0 mt-3 max-w-[760px] text-base leading-[1.7] text-muted [text-wrap:pretty]">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       </>
       )}

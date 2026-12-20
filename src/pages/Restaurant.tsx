@@ -7,7 +7,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 const RestaurantPage = () => {
   const { slug } = useParams();
   const r = findRestaurant(slug);
-  usePageTitle(r ? `${r.name} · ${r.city} · מסעדות כשרות` : "המסעדה לא נמצאה", { noindex: !r });
+  usePageTitle(r ? `${r.name} · מסעדה כשרה ב${r.city}` : "המסעדה לא נמצאה", { noindex: !r });
   return (
     <SiteShell>
       {/* Room at the bottom on phones for the sticky action bar. */}

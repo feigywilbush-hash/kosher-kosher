@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild, so content edited in the admin reaches the pages Google reads and the sitemap.
+  schedule:
+    - cron: "15 3 * * *"
 
 permissions:
   contents: read
@@ -30,7 +33,9 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      - run: cp dist/index.html dist/404.html
+          # Empty on the GitHub Pages preview (pages stay out of Google). Set the repository variable
+          # SITE_URL to the official domain on launch day to turn indexing on.
+          SITE_URL: ${{ vars.SITE_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

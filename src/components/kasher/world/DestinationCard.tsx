@@ -10,7 +10,7 @@ const DOTS = `url(${asset("images/world-dots.svg")})`;
 
 /** The place's photo, or the dotted world map centred on it with a pin. */
 function DestinationImage({ d }: { d: Destination }) {
-  if (d.img) return <img src={asset(d.img)} alt="" loading="lazy" className="h-full w-full object-cover" />;
+  if (d.img) return <img src={asset(d.img)} alt={`נוף ב${d.name}`} loading="lazy" className="h-full w-full object-cover" />;
   const [px, py] = d.pos;
   return (
     <div aria-hidden="true" className="relative h-full w-full overflow-hidden bg-ink">

@@ -6,7 +6,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 
 const RestaurantsPage = () => {
   useKasherMotion();
-  usePageTitle("מסעדות כשרות");
+  usePageTitle("מסעדות כשרות בחו״ל");
   return (
     <SiteShell>
       {/* On phones the whole page sits on white instead of tinted boxes. */}

@@ -1,15 +1,15 @@
 import { Link, useParams } from "react-router-dom";
 import { SiteShell } from "@/components/kasher/SiteShell";
 import { CountryPage } from "@/components/kasher/world/CountryPage";
-import { findDestination } from "@/components/kasher/world/paths";
+import { findCity, findDestination } from "@/components/kasher/world/paths";
 import type { Destination } from "@/data/destinations";
 import { useKasherMotion } from "@/hooks/use-kasher-motion";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 /** Keyed per country, so the intro motion replays when moving between countries. */
-function Country({ d }: { d: Destination }) {
+function Country({ d, city }: { d: Destination; city?: string }) {
   useKasherMotion();
-  return <CountryPage d={d} />;
+  return <CountryPage d={d} initialCity={city} />;
 }
 
 /** An unknown country code says so (instead of silently jumping to the list), with a way back. */
@@ -41,12 +41,17 @@ function CountryNotFound() {
 }
 
 const CountryRoute = () => {
-  const { code } = useParams();
+  const { code, city: cityParam } = useParams();
   const d = findDestination(code);
-  usePageTitle(d ? `כשרות ב${d.name}` : "היעד לא נמצא", { noindex: !d });
+  const city = d && cityParam ? findCity(d, cityParam) : undefined;
+  const missing = !d || (!!cityParam && !city);
+  usePageTitle(
+    missing ? "היעד לא נמצא" : city ? `מסעדות כשרות ב${city.name}, ${d.name}` : `כשרות ב${d.name}: מסעדות, מוצרים וסופרים`,
+    { noindex: missing },
+  );
   return (
     <SiteShell>
-      <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">{d ? <Country key={d.code} d={d} /> : <CountryNotFound />}</div>
+      <div className="flow-root bg-white pb-8 cmp:bg-transparent cmp:pb-0">{d && !missing ? <Country key={d.code + (city?.name ?? "")} d={d} city={city?.name} /> : <CountryNotFound />}</div>
     </SiteShell>
   );
 };

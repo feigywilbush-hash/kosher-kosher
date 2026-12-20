@@ -25,7 +25,7 @@ export function RabbiPhoto({ rabbi, dark, size = "md" }: { rabbi: Rabbi; dark?: 
         {showPhoto ? (
           <img
             src={rabbi.photo}
-            alt=""
+            alt={rabbi.name}
             loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
